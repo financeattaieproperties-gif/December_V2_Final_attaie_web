@@ -189,8 +189,7 @@ export const PromoBanner = ({
 
             <Link
               to={ctaHref}
-              className="inline-flex items-center gap-2 self-start px-6 py-3.5 rounded-xl font-bold text-sm text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
-              style={{ background: 'var(--color-brand-gold)', boxShadow: 'var(--gold-glow-md)' }}
+              className="ap-ui-primary inline-flex items-center gap-2 self-start text-sm"
             >
               {ctaLabel}
               <ArrowRight size={17} strokeWidth={2.4} className="rtl:rotate-180" />

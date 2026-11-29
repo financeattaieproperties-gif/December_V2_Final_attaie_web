@@ -69,21 +69,21 @@ export const LandingBackgroundSettings: React.FC = () => {
     }
   };
 
-  if (loading) return <p style={{ fontSize: '0.85rem', color: '#64748b' }}>Loading hero background settings…</p>;
+  if (loading) return <p style={{ fontSize: '0.85rem', color: 'var(--ap-muted)' }}>Loading hero background settings…</p>;
 
   return (
-    <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '1.5rem', border: '1px solid #E2E8F0', marginBottom: '1.5rem' }}>
+    <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '1.5rem', border: '1px solid var(--ap-border)', marginBottom: '1.5rem' }}>
       <div style={{ marginBottom: '1rem' }}>
-        <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0F172A' }}>
+        <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
           Public Landing Page Hero Background
         </h3>
-        <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#64748B' }}>
+        <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: 'var(--ap-muted)' }}>
           Customize the high-resolution background photo displayed across the main homepage hero banner.
         </p>
       </div>
 
       <div style={{ marginBottom: '1rem' }}>
-        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#334155', marginBottom: '0.4rem' }}>
+        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--ap-ink)', marginBottom: '0.4rem' }}>
           Hero Image (1920x1080 Recommended)
         </label>
         <ImageUpload
@@ -95,7 +95,7 @@ export const LandingBackgroundSettings: React.FC = () => {
 
       {heroConfig.imageUrl && (
         <div style={{ marginBottom: '1.25rem' }}>
-          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#334155', marginBottom: '0.4rem' }}>
+          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--ap-ink)', marginBottom: '0.4rem' }}>
             Focal Point Alignment (for mobile & tablet responsive cropping)
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', maxWidth: 360 }}>
@@ -112,9 +112,9 @@ export const LandingBackgroundSettings: React.FC = () => {
                   style={{
                     padding: '0.45rem',
                     borderRadius: 6,
-                    border: isSelected ? '1px solid #0F172A' : '1px solid #CBD5E1',
-                    background: isSelected ? '#0F172A' : '#F8FAFC',
-                    color: isSelected ? '#FFFFFF' : '#475569',
+                    border: isSelected ? '1px solid var(--ap-ink)' : '1px solid var(--admin-control-border)',
+                    background: isSelected ? 'var(--ap-ink)' : 'var(--ap-canvas)',
+                    color: isSelected ? '#FFFFFF' : 'var(--ap-muted)',
                     fontSize: '0.75rem',
                     fontWeight: isSelected ? 600 : 500,
                     cursor: 'pointer',
@@ -137,7 +137,7 @@ export const LandingBackgroundSettings: React.FC = () => {
             padding: '0.55rem 1.4rem',
             borderRadius: 6,
             border: 'none',
-            background: '#0F172A',
+            background: 'var(--ap-ink)',
             color: '#FFFFFF',
             fontWeight: 600,
             fontSize: '0.85rem',
@@ -155,9 +155,9 @@ export const LandingBackgroundSettings: React.FC = () => {
             style={{
               padding: '0.55rem 1rem',
               borderRadius: 6,
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--ap-border)',
               background: '#FFFFFF',
-              color: '#475569',
+              color: 'var(--ap-muted)',
               fontWeight: 600,
               fontSize: '0.85rem',
               cursor: saving ? 'not-allowed' : 'pointer',

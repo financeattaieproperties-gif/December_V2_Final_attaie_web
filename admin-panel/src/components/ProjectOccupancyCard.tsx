@@ -32,8 +32,8 @@ interface TooltipPayloadItem {
 }
 
 const COLORS = {
-  sold: '#0072BC',
-  available: '#14A850',
+  sold: 'var(--ap-primary)',
+  available: 'var(--ap-positive)',
 };
 
 function ChartTooltip({
@@ -52,18 +52,18 @@ function ChartTooltip({
       <div
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 8,
           padding: '0.5rem 0.7rem',
           boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
           fontSize: '0.78rem',
-          color: '#1E293B',
+          color: 'var(--ap-ink)',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
         <div style={{ fontWeight: 700, marginBottom: '0.15rem' }}>{item.label}</div>
-        <div style={{ color: '#818285' }}>
-          <strong style={{ color: '#1E293B' }}>{item.pct}%</strong> ({item.count} units)
+        <div style={{ color: 'var(--ap-muted)' }}>
+          <strong style={{ color: 'var(--ap-ink)' }}>{item.pct}%</strong> ({item.count} units)
         </div>
       </div>
     );
@@ -74,23 +74,23 @@ function ChartTooltip({
       <div
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 8,
           padding: '0.55rem 0.75rem',
           boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
           fontSize: '0.78rem',
-          color: '#1E293B',
+          color: 'var(--ap-ink)',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
         <div style={{ fontWeight: 700, marginBottom: '0.25rem' }}>{item.fullName}</div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', color: '#0072BC' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', color: 'var(--admin-link)' }}>
           <span>Sold</span>
           <strong>
             {item.soldPct}% ({item.sold})
           </strong>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', color: '#14A850' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', color: 'var(--admin-positive-text)' }}>
           <span>Available</span>
           <strong>
             {item.availablePct}% ({item.available})
@@ -166,7 +166,7 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
       data-testid="admin-projects-occupancy-chart"
       style={{
         background: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        border: '1px solid var(--ap-border)',
         borderRadius: 10,
         padding: '1.15rem 1.25rem',
         marginBottom: '1.15rem',
@@ -188,12 +188,12 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
               margin: 0,
               fontSize: '0.98rem',
               fontWeight: 700,
-              color: '#1E293B',
+              color: 'var(--ap-ink)',
             }}
           >
             Project Unit Occupancy Status
           </h2>
-          <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#818285' }}>
+          <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: 'var(--ap-muted)' }}>
             Percentage of sold vs. available apartments across project inventory
           </p>
         </div>
@@ -201,8 +201,8 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
         <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
           <div
             style={{
-              background: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              background: 'var(--ap-canvas)',
+              border: '1px solid var(--ap-border)',
               borderRadius: 8,
               padding: '0.45rem 0.75rem',
               minWidth: 108,
@@ -216,7 +216,7 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
                 gap: '0.35rem',
                 fontSize: '0.72rem',
                 fontWeight: 600,
-                color: '#64748B',
+                color: 'var(--ap-muted)',
               }}
             >
               <span
@@ -230,18 +230,18 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
               />
               Sold
             </div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1E293B' }}>
+            <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
               {stats.soldPct}%
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#818285' }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--ap-muted)' }}>
               {stats.soldUnits} / {stats.totalUnits} units
             </div>
           </div>
 
           <div
             style={{
-              background: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              background: 'var(--ap-canvas)',
+              border: '1px solid var(--ap-border)',
               borderRadius: 8,
               padding: '0.45rem 0.75rem',
               minWidth: 108,
@@ -255,7 +255,7 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
                 gap: '0.35rem',
                 fontSize: '0.72rem',
                 fontWeight: 600,
-                color: '#818285',
+                color: 'var(--ap-muted)',
               }}
             >
               <span
@@ -269,10 +269,10 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
               />
               Available
             </div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#14A850' }}>
+            <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--admin-positive-text)' }}>
               {stats.availablePct}%
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#818285' }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--ap-muted)' }}>
               {stats.availableUnits} / {stats.totalUnits} units
             </div>
           </div>
@@ -282,13 +282,13 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
       {stats.totalUnits === 0 ? (
         <div
           style={{
-            border: '1px dashed #CBD5E1',
+            border: '1px dashed var(--admin-control-border)',
             borderRadius: 8,
             padding: '1rem',
             textAlign: 'center',
-            color: '#64748B',
+            color: 'var(--ap-muted)',
             fontSize: '0.82rem',
-            background: '#F8FAFC',
+            background: 'var(--ap-canvas)',
           }}
         >
           No project units recorded yet. Add projects with unit counts to display occupancy charts.
@@ -304,8 +304,8 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
         >
           <div
             style={{
-              border: '1px solid #F1F5F9',
-              background: '#F8FAFC',
+              border: '1px solid var(--ap-canvas)',
+              background: 'var(--ap-canvas)',
               borderRadius: 8,
               padding: '0.85rem',
               minWidth: 0,
@@ -315,7 +315,7 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
               style={{
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                color: '#475569',
+                color: 'var(--ap-muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
                 marginBottom: '0.25rem',
@@ -361,10 +361,10 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                <strong style={{ fontSize: '1.1rem', color: '#1E293B', lineHeight: 1.1 }}>
+                <strong style={{ fontSize: '1.1rem', color: 'var(--ap-ink)', lineHeight: 1.1 }}>
                   {stats.availablePct}%
                 </strong>
-                <span style={{ fontSize: '0.68rem', color: '#818285', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--ap-muted)', fontWeight: 600 }}>
                   Available
                 </span>
               </div>
@@ -373,8 +373,8 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
 
           <div
             style={{
-              border: '1px solid #F1F5F9',
-              background: '#F8FAFC',
+              border: '1px solid var(--ap-canvas)',
+              background: 'var(--ap-canvas)',
               borderRadius: 8,
               padding: '0.85rem',
               minWidth: 0,
@@ -384,7 +384,7 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
               style={{
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                color: '#475569',
+                color: 'var(--ap-muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
                 marginBottom: '0.25rem',
@@ -404,20 +404,20 @@ export function ProjectOccupancyCard({ projects }: ProjectOccupancyCardProps) {
                   layout="vertical"
                   margin={{ top: 6, right: 14, left: 6, bottom: 6 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--ap-border)" />
                   <XAxis
                     type="number"
                     domain={[0, 100]}
                     tickFormatter={(v) => `${v}%`}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
-                    axisLine={{ stroke: '#E2E8F0' }}
+                    tick={{ fontSize: 11, fill: 'var(--ap-muted)' }}
+                    axisLine={{ stroke: 'var(--ap-border)' }}
                     tickLine={false}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={105}
-                    tick={{ fontSize: 11, fill: '#1E293B', fontWeight: 600 }}
+                    tick={{ fontSize: 11, fill: 'var(--ap-ink)', fontWeight: 600 }}
                     axisLine={false}
                     tickLine={false}
                   />

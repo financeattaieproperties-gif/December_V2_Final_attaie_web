@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attaie Properties V2 — 24-Screen Android UI/UX Design System</title>
+
+    <!-- Google Fonts: Inter & Manrope (English) + Vazirmatn (Future Dari/Persian RTL Readiness) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Official Brand Palette Configuration (Strictly Blue #298FCE, Green #19A64F, Gray #666666 + Neutrals) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['Manrope', 'Inter', 'sans-serif'],
+                        rtl: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        brandBlue: '#298FCE',
+                        brandBlueHover: '#217AB3',
+                        brandBlueSoft: '#EAF4FB',
+                        brandGreen: '#19A64F',
+                        brandGreenHover: '#148A41',
+                        brandGreenSoft: '#E8F7EE',
+                        brandGray: '#666666',
+                        ink: '#171A1F',
+                        muted: '#666666',
+                        subtle: '#8A8F98',
+                        canvas: '#F7F8FA',
+                        surface: '#FFFFFF',
+                        line: '#E5E7EB',
+                        danger: '#C62828',
+                        dangerSoft: '#FDECEC',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Clean scrollbars inside 393x852 Android screens */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Subtle skeleton shimmer for loading states */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #ECEEF2 25%, #F5F6F8 50%, #ECEEF2 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s infinite linear;
+        }
+
+        /* Understated Material 3 screen transition */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.24s cubic-bezier(0.2, 0, 0, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#F2F4F7] text-ink font-sans min-h-screen">
+
+    <!-- =========================================================================
+         TOP SPECIFICATION & NAVIGATION BAR
+         ========================================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-line">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3.5">
+                <div id="topbar-logo" class="shrink-0"></div>
+                <div class="hidden lg:block h-7 w-px bg-line"></div>
+                <div class="hidden lg:block">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-ink tracking-tight">ATTAIE PROPERTIES V2</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brandBlueSoft text-brandBlue">24 Android Screens</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brandGreenSoft text-brandGreen">393 × 852 dp</span>
+                    </div>
+                    <p class="text-[11px] text-brandGray">Modern Architectural Luxury • Afghan Real Estate Marketplace • Fictional Sample Data</p>
+                </div>
+            </div>
+
+            <!-- Primary Workspace Mode Switcher -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex p-1 rounded-xl bg-canvas border border-line">
+                    <button id="tab-gallery" onclick="setWorkspace('gallery')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-brandBlue text-white">
+                        All 24 Screens
+                    </button>
+                    <button id="tab-focus" onclick="setWorkspace('focus')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors text-brandGray hover:text-ink">
+                        1:1 Full-Res Focus
+                    </button>
+                    <button id="tab-system" onclick="setWorkspace('system')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors text-brandGray hover:text-ink">
+                        Design System & States
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Flow Filter Bar (Visible in Gallery Mode) -->
+        <div id="flow-filter-bar" class="border-t border-line/70 bg-white">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-[11px] font-semibold text-brandGray uppercase tracking-wider mr-1 shrink-0">Flows:</span>
+                <button onclick="setFlowFilter('all')" data-flow="all" class="flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-brandBlue text-white">All 24</button>
+                <button onclick="setFlowFilter('auth')" data-flow="auth" class="flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium text-brandGray hover:bg-canvas">01–05 Onboarding & Auth</button>
+                <button onclick="setFlowFilter('explore')" data-flow="explore" class="flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium text-brandGray hover:bg-canvas">06–11 Explore & Details</button>
+                <button onclick="setFlowFilter('listings')" data-flow="listings" class="flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium text-brandGray hover:bg-canvas">12–15 Customer Listings</button>
+                <button onclick="setFlowFilter('agency')" data-flow="agency" class="flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium text-brandGray hover:bg-canvas">16–20 Agency Verification</button>
+                <button onclick="setFlowFilter('account')" data-flow="account" class="flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium text-brandGray hover:bg-canvas">21–24 Inquiries & Profile</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         MAIN WORKSPACE
+         ========================================================================= -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-8 py-8">
+
+        <!-- VIEW 1: ALL 24 INDIVIDUALLY READABLE SCREENS -->
+        <section id="workspace-gallery" class="space-y-8 animate-fade">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <h1 class="font-display text-2xl font-bold text-ink tracking-tight">Individually Readable Android Screens (01–24)</h1>
+                    <p class="text-sm text-brandGray mt-1">
+                        Each screen is rendered at full 393 dp width with Material 3 geometry, exact brand colors (<span class="font-semibold text-brandBlue">#298FCE</span>, <span class="font-semibold text-brandGreen">#19A64F</span>, <span class="font-semibold text-brandGray">#666666</span>), and interactive state controls.
+                    </p>
+                </div>
+                <div class="text-xs text-brandGray bg-white px-3.5 py-2 rounded-xl border border-line shrink-0">
+                    All property titles, prices & names are <strong>fictional sample data</strong> for UI visualization.
+                </div>
+            </div>
+
+            <!-- Grid of Full-Width (393px) Readable Android Mobile Frames -->
+            <div id="screens-grid" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-x-10 gap-y-14 justify-items-center">
+                <!-- 24 Android Screens injected here -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: 1:1 FULL-RESOLUTION FOCUS & INTERACTION ANNOTATIONS -->
+        <section id="workspace-focus" class="hidden animate-fade">
+            <div class="flex flex-col lg:flex-row items-start justify-center gap-8">
+                <!-- Left: 24-Screen Directory -->
+                <aside class="w-full lg:w-80 bg-white rounded-2xl border border-line p-4 max-h-[852px] overflow-y-auto no-scrollbar">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-brandGray px-2 mb-2">Select Screen (01–24)</p>
+                    <div id="focus-screen-list" class="space-y-1">
+                        <!-- Buttons injected by JS -->
+                    </div>
+                </aside>
+
+                <!-- Center: Full 393x852 Android Viewport -->
+                <div id="focus-device-slot" class="shrink-0 mx-auto"></div>
+
+                <!-- Right: Interaction & Engineering Annotations -->
+                <aside id="focus-annotations" class="w-full lg:w-80 bg-white rounded-2xl border border-line p-5 space-y-4">
+                    <!-- Dynamic screen specs & interaction notes -->
+                </aside>
+            </div>
+        </section>
+
+        <!-- VIEW 3: UNIFIED DESIGN SYSTEM, COMPONENT STATES & MOTION SPECS -->
+        <section id="workspace-system" class="hidden animate-fade space-y-8">
+            <div id="design-system-root"></div>
+        </section>
+
+    </main>
+
+    <!-- Material 3 Snackbar (Never uses alert()) -->
+    <div id="snackbar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-medium shadow-lg flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-brandGreen"></span>
+        <span id="snackbar-text">Updated</span>
+    </div>
+
+    <!-- =========================================================================
+         APPLICATION SCRIPT: OFFICIAL LOGO, SAMPLE DATA & ALL 24 SCREENS
+         ========================================================================= -->
+    <script>
+        /* =========================================================================
+           1. OFFICIAL ATTAIE PROPERTIES LOGO (Exact Blue #298FCE, Green #19A64F, Gray #666666)
+           Production Android Note: Use untouched `R.drawable.attaie_logo` with ContentScale.Fit.
+           ========================================================================= */
+        function attaieMark(cls = 'w-9 h-9') {
+            return `
+                <svg class="${cls}" viewBox="0 0 120 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Attaie Properties Logo">
+                    <path d="M51 14V6M49 14H53L56 19H62V27H69V65L51 51L35 63V34H41V22H46V19L49 14Z" fill="#298FCE"/>
+                    <rect x="44" y="25" width="4" height="2" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="53" y="22" width="6" height="2" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="44" y="30" width="4" height="2" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="53" y="29" width="12" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="38" y="38" width="8" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="53" y="36" width="12" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="38" y="44" width="8" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="53" y="43" width="12" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="38" y="50" width="8" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="53" y="50" width="12" height="2.4" rx="0.5" fill="#FFFFFF"/>
+                    <rect x="38" y="56" width="6" height="2.2" rx="0.5" fill="#FFFFFF"/>
+                    <path d="M31 44C14 55 8 79 20 98C33 117 61 120 82 103C61 112 37 109 25 91C16 76 19 56 31 44Z" fill="#298FCE"/>
+                    <path d="M72 47C88 58 93 80 81 97C78 100 74 102 70 103C77 99 83 91 85 81C88 68 82 55 72 47Z" fill="#19A64F"/>
+                    <path d="M18 85L26 78V66H34V71L51 56L84 85L77 93L51 70L25 93L18 85Z" fill="#19A64F"/>
+                    <rect x="43" y="79" width="6.5" height="6.5" rx="1" fill="#298FCE"/>
+                    <rect x="52" y="79" width="6.5" height="6.5" rx="1" fill="#19A64F"/>
+                    <rect x="43" y="88" width="6.5" height="6.5" rx="1" fill="#19A64F"/>
+                    <rect x="52" y="88" width="6.5" height="6.5" rx="1" fill="#298FCE"/>
+                    <g fill="#666666">
+                        <path d="M88 99C92 98 96 101 96 105C96 107 95 108.5 94 109.5L106 118L102 122L99 120L98 121.5L94.5 119L95.5 117.5L88.5 112.5C84.5 113 80.5 110 80.5 106C80.5 102 84 99 88 99ZM86 104C85 105 85.5 106.5 87 107C88.5 107.5 90 106.5 90 105C90 103.5 87.5 102.5 86 104Z"/>
+                        <path d="M82 108L90 121L85 123.5L83.5 121L81.5 122L79 118L81 117L76 109.5C75.5 106.5 78 105 82 108Z" opacity="0.88"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        function attaieLogo(size = 'md') {
+            if (size === 'sm') {
+                return `
+                    <div class="inline-flex items-center gap-2 select-none">
+                        ${attaieMark('w-8 h-8 shrink-0')}
+                        <div class="leading-none">
+                            <div class="font-display font-extrabold tracking-wide text-[14px] text-brandGreen">ATTAIE</div>
+                            <div class="font-sans font-medium tracking-[0.2em] text-[8px] text-brandGray mt-0.5">PROPERTIES</div>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="inline-flex items-center gap-2.5 select-none">
+                    ${attaieMark('w-12 h-12 shrink-0')}
+                    <div class="text-left leading-none">
+                        <div class="font-display font-extrabold tracking-[0.06em] text-[20px] text-brandGreen leading-none">ATTAIE</div>
+                        <div class="font-sans font-medium tracking-[0.24em] text-[10px] text-brandGray mt-1">PROPERTIES</div>
+                        <div class="font-sans font-medium text-[8.5px] text-brandGray mt-1">Gateway of Transparent Dealings</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function fallbackImg(label = 'Sample+Property') {
+            return `https://placehold.co/780x520/E5E7EB/666666?text=${encodeURIComponent(label)}`;
+        }
+
+        /* =========================================================================
+           2. FICTIONAL SAMPLE DATA (Afghan Real Estate Context — For Visualization Only)
+           ========================================================================= */
+        const sampleProperties = [
+            {
+                id: 'p1',
+                title: 'Modern Courtyard Villa',
+                district: 'Wazir Akbar Khan, District 10',
+                city: 'Kabul',
+                dealType: 'For Sale',
+                price: '$420,000',
+                category: 'Villa',
+                beds: 5,
+                baths: 4,
+                area: '480 sqm',
+                floor: '2 Floors + Basement',
+                status: 'Published',
+                img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
+                gallery: [
+                    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
+                    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',
+                    'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80'
+                ],
+                desc: 'Sample listing: Contemporary stone-and-glass family residence with sunlit central courtyard, central heating, backup solar power, and landscaped perimeter garden.',
+                amenities: ['Central Heating', 'Solar Backup', '2-Car Garage', 'Guest Suite', 'Deep Well', '24h Security'],
+                seller: 'Sample Agency A (Kabul)'
+            },
+            {
+                id: 'p2',
+                title: 'Shahr-e-Naw Residence Apartment',
+                district: 'Shahr-e-Naw, District 4',
+                city: 'Kabul',
+                dealType: 'For Rent',
+                price: '$1,150 / mo',
+                category: 'Apartment',
+                beds: 3,
+                baths: 2,
+                area: '185 sqm',
+                floor: 'Floor 6 of 9',
+                status: 'Pending',
+                img: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=80',
+                gallery: [
+                    'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=80'
+                ],
+                desc: 'Sample listing: Bright 3-bedroom modern apartment overlooking Shahr-e-Naw Park with elevator access, double-glazed windows, and fitted kitchen.',
+                amenities: ['Elevator', 'Park View', 'Underground Parking', 'Central Heating'],
+                seller: 'Sample Owner Account'
+            },
+            {
+                id: 'p3',
+                title: 'Kart-e-Char Contemporary Townhouse',
+                district: 'Kart-e-Char, District 3',
+                city: 'Kabul',
+                dealType: 'For Sale',
+                price: '$265,000',
+                category: 'House',
+                beds: 4,
+                baths: 3,
+                area: '320 sqm',
+                floor: '3 Levels',
+                status: 'Draft',
+                img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
+                gallery: [
+                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80'
+                ],
+                desc: 'Sample listing: Architectural townhouse designed for multi-generational living with private rooftop terrace and natural limestone facade.',
+                amenities: ['Roof Terrace', 'Private Courtyard', 'Storage Room'],
+                seller: 'Sample Owner Account'
+            },
+            {
+                id: 'p4',
+                title: 'Taimani Commercial Office Floor',
+                district: 'Taimani, District 4',
+                city: 'Kabul',
+                dealType: 'For Rent',
+                price: '$2,400 / mo',
+                category: 'Commercial',
+                beds: 0,
+                baths: 2,
+                area: '290 sqm',
+                floor: 'Floor 3 of 6',
+                status: 'Rejected',
+                img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+                gallery: [
+                    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80'
+                ],
+                desc: 'Sample listing: Open-plan commercial office floorplate with dedicated reception, fiber readiness, and street-facing signage.',
+                amenities: ['Elevator', 'Backup Generator', 'Conference Room'],
+                seller: 'Sample Agency B (Herat)'
+            }
+        ];
+
+        /* =========================================================================
+           3. SCREEN DIRECTORY & INTERACTION ANNOTATIONS (ALL 24 SCREENS)
+           ========================================================================= */
+        const screensCatalog = [
+            { num: '01', flow: 'auth', title: 'Welcome / Onboarding', nav: null, notes: 'Full-bleed architectural hero, crisp logo lockup, language selector (EN / future Dari-Pashto RTL), and clear Explore / Sign In / Create Account hierarchy.' },
+            { num: '02', flow: 'auth', title: 'Login', nav: null, notes: 'Clean architectural form without decorative cards. Includes email/phone input, password visibility toggle, Remember Me, Forgot Password, and Green primary CTA.' },
+            { num: '03', flow: 'auth', title: 'Create Account', nav: null, notes: 'Structured registration with inline password requirements checklist, Terms & Privacy acknowledgement, and live validation feedback.' },
+            { num: '04', flow: 'auth', title: 'Account Verification', nav: null, notes: 'Interactive toggle between Email Verification and Phone OTP 6-digit input, resend countdown timer, and Error / Success states.' },
+            { num: '05', flow: 'auth', title: 'Account Type Selection', nav: null, notes: 'Two clear selection cards (Individual Account vs. Real Estate Agency) with Blue active border and Green Continue CTA.' },
+            { num: '06', flow: 'explore', title: 'Home / Explore', nav: 'home', notes: 'Flagship editorial screen: greeting, notifications, prominent search bar, Buy/Rent pills, featured architectural hero card, recommended listings, and 5-tab bottom nav.' },
+            { num: '07', flow: 'explore', title: 'Property Search', nav: 'search', notes: 'Focused search experience with clear action, recent searches, Kabul/Herat/Mazar district suggestions, property type chips, and live results preview.' },
+            { num: '08', flow: 'explore', title: 'Search Results', nav: 'search', notes: 'Result summary & count, Sort & Filter controls, List/Map toggle, favorite buttons, plus interactive Loading (skeleton) and Empty state previews.' },
+            { num: '09', flow: 'explore', title: 'Advanced Filters', nav: null, notes: 'Rounded Material 3 filter sheet: Buy/Rent, City & District, Min/Max Price, Category, Bedrooms, Bathrooms, Area, Floor number, Clear All & Show Results.' },
+            { num: '10', flow: 'explore', title: 'Property Details', nav: null, notes: 'Cinematic photography centerpiece with interactive gallery dots, Sale/Rent pill, architectural specs, description, amenities, map preview, seller card, and Contact Seller CTA.' },
+            { num: '11', flow: 'explore', title: 'Saved Properties', nav: 'saved', notes: 'Searchable saved listings with one-tap favorite removal and toggleable Empty State with Explore Properties CTA.' },
+            { num: '12', flow: 'listings', title: 'Individual Customer Dashboard', nav: 'dashboard', notes: 'Clean KPI summary cards (Draft, Pending, Published) without chart clutter, verification status badge, Add Property CTA, and recent listing activity.' },
+            { num: '13', flow: 'listings', title: 'My Properties', nav: 'dashboard', notes: 'Filterable tabs (All, Draft, Pending, Published, Rejected) plus Sold/Rented status indicators, Edit & View Details actions, and Add New Property button.' },
+            { num: '14', flow: 'listings', title: 'Add / Edit Property', nav: null, notes: '6-step progress wizard (1. Info, 2. Location, 3. Pricing, 4. Specs, 5. Photos, 6. Review & Submit) with Save Draft, Back/Continue, and Submit for Review.' },
+            { num: '15', flow: 'listings', title: 'Listing Review Status', nav: null, notes: 'Shows submission date, review decision, rejection reason variant, Edit & Resubmit CTA, and explicit notice that submitting does not auto-publish.' },
+            { num: '16', flow: 'agency', title: 'Agency Registration', nav: null, notes: 'Step 1 of 3 agency onboarding: business name, registration number, address, representative name, business details, and Save & Continue.' },
+            { num: '17', flow: 'agency', title: 'Agency Business Contacts', nav: null, notes: 'Step 2 of 3: Dedicated business email & phone clearly separated from the verified account-owner contact indicator.' },
+            { num: '18', flow: 'agency', title: 'Agency Document Upload', nav: null, notes: 'Step 3 of 3: Registration & License upload cards with file preview, upload progress bar, replace action, and format requirements.' },
+            { num: '19', flow: 'agency', title: 'Agency Verification Status', nav: null, notes: 'Interactive state switcher for Draft, Pending Review, Approved, and Rejected with submission history and notice that approval does not auto-publish listings.' },
+            { num: '20', flow: 'agency', title: 'Agency Correction & Resubmission', nav: null, notes: 'Reassuring correction workflow: rejection reason callout, editable fields, document replacement controls, revision progress, and Resubmit CTA.' },
+            { num: '21', flow: 'account', title: 'Inquiries (Planned Feature)', nav: 'dashboard', notes: 'Clearly labeled planned-feature preview: property thumbnails, fictional sample inquiries, read/unread indicator, and empty-state toggle.' },
+            { num: '22', flow: 'account', title: 'Inquiry Details', nav: null, notes: 'Property context card, fictional sample inquiry message, status pill, and structured Call / Message contact actions.' },
+            { num: '23', flow: 'account', title: 'Notifications', nav: 'home', notes: 'Grouped updates for Agency verification, Property review decisions, and Inquiries with timestamps, read/unread dots, and settings link.' },
+            { num: '24', flow: 'account', title: 'Profile & Settings', nav: 'profile', notes: 'Avatar, account type & verification badge, Edit Profile, Agency Profile, Language (EN + future Dari/Pashto RTL), Notifications, Privacy, Support, and Log Out.' }
+        ];
+
+        /* =========================================================================
+           4. INTERACTIVE UI STATE
+           ========================================================================= */
+        const ui = {
+            workspace: 'gallery', // 'gallery' | 'focus' | 'system'
+            flowFilter: 'all',
+            focusScreenNum: '01',
+            // Screen-specific interactive states
+            s02ShowPwd: false,
+            s04Mode: 'otp', // 'otp' | 'email'
+            s04Status: 'default', // 'default' | 'error' | 'success'
+            s05Selected: 'individual', // 'individual' | 'agency'
+            s06DealTab: 'Buy', // 'Buy' | 'Rent'
+            s08Mode: 'results', // 'results' | 'loading' | 'empty'
+            s10GalleryIdx: 0,
+            s11Empty: false,
+            s13Tab: 'All',
+            s14Step: 1, // 1..6
+            s15Decision: 'rejected', // 'pending' | 'rejected' | 'published'
+            s19Status: 'pending', // 'draft' | 'pending' | 'approved' | 'rejected'
+            s21Empty: false,
+            savedIds: new Set(['p1', 'p2'])
+        };
+
+        let snackTimer = null;
+        function toast(msg) {
+            const el = document.getElementById('snackbar');
+            const txt = document.getElementById('snackbar-text');
+            if (!el || !txt) return;
+            txt.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-3');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(snackTimer);
+            snackTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-3');
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        function toggleFav(e, id) {
+            if (e) e.stopPropagation();
+            if (ui.savedIds.has(id)) {
+                ui.savedIds.delete(id);
+                toast('Removed from Saved Properties');
+            } else {
+                ui.savedIds.add(id);
+                toast('Added to Saved Properties');
+            }
+            renderApp();
+        }
+
+        /* =========================================================================
+           5. SHARED ANDROID DEVICE FRAME & 5-TAB BOTTOM NAVIGATION
+           ========================================================================= */
+        function bottomNavBar(activeTab) {
+            const tabs = [
+                { key: 'home', icon: 'home', label: 'Home', target: '06' },
+                { key: 'search', icon: 'search', label: 'Search', target: '07' },
+                { key: 'saved', icon: 'heart', label: 'Saved', target: '11' },
+                { key: 'dashboard', icon: 'layout-grid', label: 'Dashboard', target: '12' },
+                { key: 'profile', icon: 'user', label: 'Profile', target: '24' }
+            ];
+            return `
+                <nav class="shrink-0 bg-white border-t border-line px-2 pt-2 pb-3">
+                    <div class="grid grid-cols-5">
+                        ${tabs.map(t => {
+                            const active = activeTab === t.key;
+                            return `
+                                <button onclick="jumpFocus('${t.target}')" class="flex flex-col items-center gap-0.5 py-0.5 ${active ? 'text-brandBlue' : 'text-brandGray'}">
+                                    <div class="px-3 py-1 rounded-full ${active ? 'bg-brandBlueSoft' : ''}">
+                                        <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-[10px] ${active ? 'font-bold text-brandBlue' : 'font-medium text-brandGray'}">${t.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="mt-2 flex justify-center">
+                        <div class="w-28 h-1 rounded-full bg-ink/15"></div>
+                    </div>
+                </nav>
+            `;
+        }
+
+        function androidFrame(meta, bodyHtml, darkStatus = false) {
+            const statusColor = darkStatus ? 'text-white bg-transparent absolute top-0 inset-x-0 z-20' : 'text-ink bg-white border-b border-line/50';
+            const footer = meta.nav
+                ? bottomNavBar(meta.nav)
+                : `<div class="shrink-0 py-2.5 flex justify-center ${darkStatus ? 'bg-[#11161C]' : 'bg-white border-t border-line/40'}"><div class="w-28 h-1 rounded-full ${darkStatus ? 'bg-white/30' : 'bg-ink/15'}"></div></div>`;
+
+            return `
+                <div class="flex flex-col items-center w-full max-w-[393px]">
+                    <!-- Screen Header Label -->
+                    <div class="w-full flex items-center justify-between mb-2.5 px-1">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-brandBlue">Screen ${meta.num}</span>
+                            <h3 class="font-display text-sm font-bold text-ink truncate">${meta.title}</h3>
+                        </div>
+                        <button onclick="openFocus('${meta.num}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-line text-[11px] font-semibold text-brandGray hover:text-brandBlue hover:border-brandBlue transition-colors">
+                            Inspect
+                        </button>
+                    </div>
+
+                    <!-- 393 x 852 dp Reference Android Frame -->
+                    <div class="relative w-full h-[800px] bg-canvas rounded-[38px] border-[8px] border-[#1E2329] shadow-[0_18px_45px_-18px_rgba(23,26,31,0.22)] overflow-hidden flex flex-col">
+                        <!-- Android Status Bar -->
+                        <div class="shrink-0 h-10 px-6 flex items-center justify-between text-[11px] font-semibold select-none ${statusColor}">
+                            <span>09:41</span>
+                            <div class="w-3 h-3 rounded-full bg-[#111418]"></div>
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="signal" class="w-3 h-3"></i>
+                                <i data-lucide="wifi" class="w-3 h-3"></i>
+                                <i data-lucide="battery-full" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Screen Content -->
+                        <div class="relative flex-1 overflow-y-auto no-scrollbar bg-canvas">
+                            ${bodyHtml}
+                        </div>
+
+                        <!-- Consistent Bottom Navigation or Gesture Bar -->
+                        ${footer}
+                    </div>
+                </div>
+            `;
+        }
+
+        function topAppBar(title, rightHtml = '', backTarget = null) {
+            return `
+                <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm px-4 py-3 border-b border-line flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${backTarget ? `<button onclick="jumpFocus('${backTarget}')" class="w-8 h-8 rounded-full hover:bg-canvas flex items-center justify-center text-ink shrink-0"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>` : ''}
+                        <h4 class="font-display text-[15px] font-bold text-ink truncate">${title}</h4>
+                    </div>
+                    <div class="shrink-0">${rightHtml}</div>
+                </div>
+            `;
+        }
+
+        function statusBadge(status) {
+            const map = {
+                Published: 'bg-brandGreenSoft text-brandGreen',
+                Approved: 'bg-brandGreenSoft text-brandGreen',
+                Verified: 'bg-brandGreenSoft text-brandGreen',
+                Pending: 'bg-brandBlueSoft text-brandBlue',
+                'Pending Review': 'bg-brandBlueSoft text-brandBlue',
+                Draft: 'bg-[#ECEEF2] text-brandGray',
+                Rejected: 'bg-dangerSoft text-danger',
+                Sold: 'bg-[#ECEEF2] text-ink',
+                Rented: 'bg-[#ECEEF2] text-ink'
+            };
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${map[status] || 'bg-canvas text-brandGray'}">${status}</span>`;
+        }
+
+        function propertyCard(p, compact = false) {
+            const fav = ui.savedIds.has(p.id);
+            if (compact) {
+                return `
+                    <div onclick="jumpFocus('10')" class="cursor-pointer bg-white rounded-2xl border border-line p-2.5 flex gap-3 hover:border-brandBlue/50 transition-colors">
+                        <div class="w-24 h-24 rounded-xl overflow-hidden bg-canvas shrink-0">
+                            <img src="${p.img}" alt="${p.title}" onerror="this.onerror=null;this.src='${fallbackImg(p.title)}';" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                            <div class="flex items-start justify-between gap-1">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-semibold text-brandBlue">${p.dealType} • ${p.category}</span>
+                                    <h5 class="font-display text-xs font-bold text-ink truncate mt-0.5">${p.title}</h5>
+                                    <p class="text-[11px] text-brandGray truncate flex items-center gap-1 mt-0.5">
+                                        <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i> ${p.district}
+                                    </p>
+                                </div>
+                                <button onclick="toggleFav(event, '${p.id}')" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0">
+                                    <i data-lucide="heart" class="w-4 h-4 ${fav ? 'fill-brandGreen text-brandGreen' : 'text-brandGray'}"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-xs font-bold text-ink">${p.price}</span>
+                                <span class="text-[10px] text-brandGray">${p.area}${p.beds ? ' • ' + p.beds + ' bd' : ''}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div onclick="jumpFocus('10')" class="cursor-pointer bg-white rounded-2xl border border-line overflow-hidden hover:border-brandBlue/50 transition-colors">
+                    <div class="relative aspect-[16/10] bg-canvas">
+                        <img src="${p.img}" alt="${p.title}" onerror="this.onerror=null;this.src='${fallbackImg(p.title)}';" class="w-full h-full object-cover">
+                        <div class="absolute top-3 inset-x-3 flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/95 text-ink text-[10px] font-bold">${p.dealType}</span>
+                            <button onclick="toggleFav(event, '${p.id}')" class="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow-sm">
+                                <i data-lucide="heart" class="w-4 h-4 ${fav ? 'fill-brandGreen text-brandGreen' : 'text-brandGray'}"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-ink/85 text-white text-xs font-bold">
+                            ${p.price}
+                        </div>
+                    </div>
+                    <div class="p-3.5 space-y-2">
+                        <div>
+                            <h5 class="font-display text-sm font-bold text-ink">${p.title}</h5>
+                            <p class="text-xs text-brandGray flex items-center gap-1 mt-0.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brandBlue"></i> ${p.district}, ${p.city}
+                            </p>
+                        </div>
+                        <div class="pt-2 border-t border-line flex items-center justify-between text-[11px] text-brandGray">
+                            <span class="flex items-center gap-1"><i data-lucide="bed-double" class="w-3.5 h-3.5"></i> ${p.beds || 'Open'} Beds</span>
+                            <span class="flex items-center gap-1"><i data-lucide="bath" class="w-3.5 h-3.5"></i> ${p.baths} Baths</span>
+                            <span class="flex items-center gap-1"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ${p.area}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           6. ALL 24 SCREEN RENDER FUNCTIONS
+           ========================================================================= */
+        function renderScreenContent(num) {
+            const p1 = sampleProperties[0];
+            const p2 = sampleProperties[1];
+            const p3 = sampleProperties[2];
+            const p4 = sampleProperties[3];
+
+            switch (num) {
+                /* --- SCREEN 01: WELCOME / ONBOARDING --- */
+                case '01': return `
+                    <div class="relative min-h-full flex flex-col justify-between bg-[#11161C] text-white">
+                        <div class="absolute inset-0">
+                            <img src="${p1.img}" alt="Architectural Residence" onerror="this.onerror=null;this.src='${fallbackImg('Attaie+Architecture')}';" class="w-full h-full object-cover opacity-60">
+                            <div class="absolute inset-0 bg-gradient-to-b from-[#11161C]/75 via-[#11161C]/35 to-[#11161C]"></div>
+                        </div>
+
+                        <!-- Top Bar: Language Selector -->
+                        <div class="relative z-10 pt-12 px-5 flex justify-end">
+                            <button onclick="toast('Language: English (Dari/Pashto RTL ready)')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-ink text-[11px] font-semibold">
+                                <i data-lucide="globe" class="w-3.5 h-3.5 text-brandBlue"></i>
+                                <span>English</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3 text-brandGray"></i>
+                            </button>
+                        </div>
+
+                        <!-- Bottom Editorial Welcome Block -->
+                        <div class="relative z-10 px-6 pb-6 pt-24 space-y-5">
+                            <!-- Clean White Plate for Official Unaltered Logo -->
+                            <div class="inline-flex bg-white rounded-2xl px-4 py-3 shadow-sm">
+                                ${attaieLogo('md')}
+                            </div>
+
+                            <div class="space-y-2">
+                                <h2 class="font-display text-[26px] font-bold leading-tight text-white">
+                                    Refined Real Estate Across Afghanistan.
+                                </h2>
+                                <p class="text-xs leading-relaxed text-white/80">
+                                    Discover residential villas, apartments, and commercial spaces through a transparent, professionally curated marketplace.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2.5 pt-1">
+                                <button onclick="jumpFocus('06')" class="w-full py-3.5 rounded-xl bg-brandGreen hover:bg-brandGreenHover text-white text-xs font-bold tracking-wide transition-colors">
+                                    Explore Properties
+                                </button>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <button onclick="jumpFocus('02')" class="py-3 rounded-xl bg-white text-brandBlue text-xs font-bold">
+                                        Sign In
+                                    </button>
+                                    <button onclick="jumpFocus('03')" class="py-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-semibold">
+                                        Create Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 02: LOGIN --- */
+                case '02': return `
+                    <div class="min-h-full bg-white px-6 py-8 flex flex-col justify-between">
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between">
+                                <button onclick="jumpFocus('01')" class="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toast('English (RTL ready)')" class="text-xs font-medium text-brandGray flex items-center gap-1">
+                                    <i data-lucide="globe" class="w-3.5 h-3.5 text-brandBlue"></i> EN
+                                </button>
+                            </div>
+
+                            <!-- Appropriate-size Official Logo (No decorative card) -->
+                            <div class="pt-1">${attaieLogo('md')}</div>
+
+                            <div>
+                                <h2 class="font-display text-2xl font-bold text-ink">Welcome Back</h2>
+                                <p class="text-xs text-brandGray mt-1">Sign in to manage saved homes, listings, and inquiries.</p>
+                            </div>
+
+                            <!-- Minimal Outlined Form -->
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1.5">Email or Phone Number</label>
+                                    <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl border border-line focus-within:border-brandBlue bg-white">
+                                        <i data-lucide="mail" class="w-4 h-4 text-brandGray"></i>
+                                        <input type="text" value="sample.user@example.af" class="w-full text-xs text-ink outline-none bg-transparent">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1.5">Password</label>
+                                    <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl border border-line focus-within:border-brandBlue bg-white">
+                                        <i data-lucide="lock" class="w-4 h-4 text-brandGray"></i>
+                                        <input type="${ui.s02ShowPwd ? 'text' : 'password'}" value="Attaie2026!" class="w-full text-xs text-ink outline-none bg-transparent">
+                                        <button onclick="ui.s02ShowPwd=!ui.s02ShowPwd;renderApp()" class="text-brandGray hover:text-brandBlue">
+                                            <i data-lucide="${ui.s02ShowPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-0.5">
+                                    <label class="inline-flex items-center gap-2 text-xs text-brandGray cursor-pointer">
+                                        <input type="checkbox" checked class="accent-brandBlue rounded">
+                                        <span>Remember me</span>
+                                    </label>
+                                    <button onclick="toast('Password reset link flow')" class="text-xs font-semibold text-brandBlue">Forgot password?</button>
+                                </div>
+
+                                <button onclick="jumpFocus('06')" class="w-full py-3.5 rounded-xl bg-brandGreen hover:bg-brandGreenHover text-white text-xs font-bold tracking-wide transition-colors">
+                                    Sign In
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 text-center">
+                            <p class="text-xs text-brandGray">
+                                Don't have an account?
+                                <button onclick="jumpFocus('03')" class="font-bold text-brandBlue ml-1">Create Account</button>
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 03: CREATE ACCOUNT --- */
+                case '03': return `
+                    <div class="min-h-full bg-white px-6 py-5 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <button onclick="jumpFocus('01')" class="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            </button>
+                            ${attaieLogo('sm')}
+                        </div>
+
+                        <div>
+                            <h2 class="font-display text-xl font-bold text-ink">Create Account</h2>
+                            <p class="text-xs text-brandGray mt-1">Register as an individual customer or agency representative.</p>
+                        </div>
+
+                        <div class="space-y-3.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-ink mb-1">Full Name</label>
+                                <input type="text" value="Ahmad Sample" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none focus:border-brandBlue">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-ink mb-1">Email Address</label>
+                                <input type="email" value="ahmad.sample@example.af" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none focus:border-brandBlue">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-ink mb-1">Phone Number</label>
+                                <input type="tel" value="+93 70 000 0000" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none focus:border-brandBlue">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-ink mb-1">Password</label>
+                                <input type="password" value="StrongPass#9" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none focus:border-brandBlue">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-ink mb-1">Confirm Password</label>
+                                <input type="password" value="StrongPass#9" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none focus:border-brandBlue">
+                            </div>
+
+                            <!-- Password Requirements Checklist -->
+                            <div class="p-3 rounded-xl bg-canvas border border-line space-y-1.5">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-brandGray">Password Requirements</p>
+                                <div class="grid grid-cols-2 gap-1 text-[11px] text-brandGreen font-medium">
+                                    <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 8+ characters</span>
+                                    <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 1 uppercase</span>
+                                    <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 1 number</span>
+                                    <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Passwords match</span>
+                                </div>
+                            </div>
+
+                            <label class="flex items-start gap-2.5 text-[11px] text-brandGray cursor-pointer pt-1">
+                                <input type="checkbox" checked class="mt-0.5 accent-brandBlue">
+                                <span>I agree to the <span class="text-brandBlue font-semibold">Terms of Service</span> and <span class="text-brandBlue font-semibold">Privacy Policy</span>.</span>
+                            </label>
+
+                            <button onclick="jumpFocus('04')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                Create Account
+                            </button>
+
+                            <p class="text-center text-xs text-brandGray pt-1">
+                                Already have an account? <button onclick="jumpFocus('02')" class="font-bold text-brandBlue">Sign In</button>
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 04: ACCOUNT VERIFICATION --- */
+                case '04': return `
+                    <div class="min-h-full bg-white px-6 py-6 flex flex-col justify-between">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <button onclick="jumpFocus('03')" class="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                <!-- Variant Switcher (OTP vs Email) -->
+                                <div class="inline-flex p-0.5 rounded-lg bg-canvas border border-line text-[10px] font-semibold">
+                                    <button onclick="ui.s04Mode='otp';renderApp()" class="px-2.5 py-1 rounded-md ${ui.s04Mode==='otp' ? 'bg-brandBlue text-white' : 'text-brandGray'}">Phone OTP</button>
+                                    <button onclick="ui.s04Mode='email';renderApp()" class="px-2.5 py-1 rounded-md ${ui.s04Mode==='email' ? 'bg-brandBlue text-white' : 'text-brandGray'}">Email</button>
+                                </div>
+                            </div>
+
+                            <div class="w-12 h-12 rounded-2xl bg-brandBlueSoft text-brandBlue flex items-center justify-center">
+                                <i data-lucide="${ui.s04Mode==='otp' ? 'smartphone' : 'mail-check'}" class="w-6 h-6"></i>
+                            </div>
+
+                            <div>
+                                <h2 class="font-display text-xl font-bold text-ink">
+                                    ${ui.s04Mode==='otp' ? 'Verify Phone Number' : 'Verify Your Email'}
+                                </h2>
+                                <p class="text-xs text-brandGray mt-1.5 leading-relaxed">
+                                    ${ui.s04Mode==='otp'
+                                        ? 'Enter the 6-digit verification code sent to <strong>+93 70 000 0000</strong>.'
+                                        : 'We sent a verification link to <strong>ahmad.sample@example.af</strong>. Open your inbox and tap the confirmation link.'}
+                                </p>
+                            </div>
+
+                            ${ui.s04Mode === 'otp' ? `
+                                <div class="space-y-3">
+                                    <div class="grid grid-cols-6 gap-2">
+                                        ${['4','8','2','9','1',''].map((d, i) => `
+                                            <div class="h-12 rounded-xl border ${i===5 ? 'border-brandBlue ring-2 ring-brandBlue/15' : 'border-line'} flex items-center justify-center font-display text-base font-bold text-ink bg-white">
+                                                ${d}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-brandGray">Resend available in <strong class="text-ink">00:42</strong></span>
+                                        <button onclick="toast('Verification code resent')" class="font-semibold text-brandBlue">Resend Code</button>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="p-4 rounded-xl bg-canvas border border-line space-y-2">
+                                    <p class="text-xs font-semibold text-ink">Haven't received the email?</p>
+                                    <p class="text-[11px] text-brandGray">Check your spam folder or request a fresh verification link below.</p>
+                                    <button onclick="toast('Verification email resent')" class="text-xs font-semibold text-brandBlue pt-1">Resend Verification Email</button>
+                                </div>
+                            `}
+
+                            <!-- Interactive State Preview (Error / Success) -->
+                            <div class="flex items-center gap-1.5 text-[10px]">
+                                <span class="text-brandGray">State preview:</span>
+                                <button onclick="ui.s04Status='default';renderApp()" class="px-2 py-0.5 rounded border ${ui.s04Status==='default' ? 'border-brandBlue text-brandBlue font-semibold' : 'border-line text-brandGray'}">Default</button>
+                                <button onclick="ui.s04Status='error';renderApp()" class="px-2 py-0.5 rounded border ${ui.s04Status==='error' ? 'border-danger text-danger font-semibold' : 'border-line text-brandGray'}">Error</button>
+                                <button onclick="ui.s04Status='success';renderApp()" class="px-2 py-0.5 rounded border ${ui.s04Status==='success' ? 'border-brandGreen text-brandGreen font-semibold' : 'border-line text-brandGray'}">Success</button>
+                            </div>
+
+                            ${ui.s04Status === 'error' ? `
+                                <div class="p-3 rounded-xl bg-dangerSoft border border-danger/20 flex items-center gap-2 text-xs text-danger">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                                    <span>Invalid or expired code. Please try again.</span>
+                                </div>
+                            ` : ''}
+                            ${ui.s04Status === 'success' ? `
+                                <div class="p-3 rounded-xl bg-brandGreenSoft border border-brandGreen/20 flex items-center gap-2 text-xs text-brandGreen font-medium">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                                    <span>Account verified successfully.</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <button onclick="jumpFocus('05')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                            Continue
+                        </button>
+                    </div>
+                `;
+
+                /* --- SCREEN 05: ACCOUNT TYPE SELECTION --- */
+                case '05': return `
+                    <div class="min-h-full bg-white px-6 py-6 flex flex-col justify-between">
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between">
+                                <button onclick="jumpFocus('04')" class="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                ${attaieLogo('sm')}
+                            </div>
+
+                            <div>
+                                <h2 class="font-display text-xl font-bold text-ink">Choose Account Type</h2>
+                                <p class="text-xs text-brandGray mt-1">Select how you plan to use Attaie Properties.</p>
+                            </div>
+
+                            <div class="space-y-3.5">
+                                <!-- Individual Account Card -->
+                                <button onclick="ui.s05Selected='individual';renderApp()" class="w-full text-left p-4 rounded-2xl border-2 transition-colors ${ui.s05Selected==='individual' ? 'border-brandBlue bg-brandBlueSoft/40' : 'border-line bg-white'}">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="w-11 h-11 rounded-xl ${ui.s05Selected==='individual' ? 'bg-brandBlue text-white' : 'bg-canvas text-brandGray'} flex items-center justify-center shrink-0">
+                                            <i data-lucide="user" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${ui.s05Selected==='individual' ? 'border-brandBlue' : 'border-line'}">
+                                            ${ui.s05Selected==='individual' ? '<div class="w-2.5 h-2.5 rounded-full bg-brandBlue"></div>' : ''}
+                                        </div>
+                                    </div>
+                                    <h3 class="font-display text-sm font-bold text-ink mt-3">Individual Account</h3>
+                                    <p class="text-xs text-brandGray mt-1 leading-relaxed">
+                                        For customers who browse, save, and manage their own properties.
+                                    </p>
+                                </button>
+
+                                <!-- Real Estate Agency Card -->
+                                <button onclick="ui.s05Selected='agency';renderApp()" class="w-full text-left p-4 rounded-2xl border-2 transition-colors ${ui.s05Selected==='agency' ? 'border-brandBlue bg-brandBlueSoft/40' : 'border-line bg-white'}">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="w-11 h-11 rounded-xl ${ui.s05Selected==='agency' ? 'bg-brandBlue text-white' : 'bg-canvas text-brandGray'} flex items-center justify-center shrink-0">
+                                            <i data-lucide="building-2" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${ui.s05Selected==='agency' ? 'border-brandBlue' : 'border-line'}">
+                                            ${ui.s05Selected==='agency' ? '<div class="w-2.5 h-2.5 rounded-full bg-brandBlue"></div>' : ''}
+                                        </div>
+                                    </div>
+                                    <h3 class="font-display text-sm font-bold text-ink mt-3">Real Estate Agency</h3>
+                                    <p class="text-xs text-brandGray mt-1 leading-relaxed">
+                                        For professional agencies that manage listings and require business verification.
+                                    </p>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="jumpFocus(ui.s05Selected==='agency' ? '16' : '06')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                            Continue
+                        </button>
+                    </div>
+                `;
+
+                /* --- SCREEN 06: HOME / EXPLORE (FLAGSHIP) --- */
+                case '06': return `
+                    <div class="px-4 pt-3 pb-6 space-y-5">
+                        <!-- Top Greeting & Notification -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-brandGray">Good Evening</p>
+                                <h2 class="font-display text-lg font-bold text-ink">Explore Kabul & Beyond</h2>
+                            </div>
+                            <button onclick="jumpFocus('23')" class="relative w-10 h-10 rounded-full bg-white border border-line flex items-center justify-center text-ink">
+                                <i data-lucide="bell" class="w-4 h-4"></i>
+                                <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-brandBlue"></span>
+                            </button>
+                        </div>
+
+                        <!-- Prominent Search Bar -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="jumpFocus('07')" class="flex-1 flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-line text-left">
+                                <i data-lucide="search" class="w-4 h-4 text-brandBlue"></i>
+                                <span class="text-xs text-brandGray">Search district, city, or property type...</span>
+                            </button>
+                            <button onclick="jumpFocus('09')" class="w-11 h-11 rounded-xl bg-brandBlue text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Buy & Rent Category Toggle -->
+                        <div class="flex items-center gap-2">
+                            ${['Buy', 'Rent'].map(tab => `
+                                <button onclick="ui.s06DealTab='${tab}';renderApp()" class="px-5 py-2 rounded-full text-xs font-semibold transition-colors ${ui.s06DealTab===tab ? 'bg-brandBlue text-white' : 'bg-white border border-line text-brandGray'}">
+                                    ${tab}
+                                </button>
+                            `).join('')}
+                            <span class="ml-auto text-[11px] font-medium text-brandGray flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brandBlue"></i> Kabul, AF
+                            </span>
+                        </div>
+
+                        <!-- Featured Architectural Property -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display text-xs font-bold uppercase tracking-wider text-brandGray">Featured Residence</h3>
+                                <button onclick="jumpFocus('08')" class="text-xs font-semibold text-brandBlue">See All</button>
+                            </div>
+                            ${propertyCard(ui.s06DealTab === 'Rent' ? p2 : p1, false)}
+                        </div>
+
+                        <!-- Recommended Properties -->
+                        <div class="space-y-2.5">
+                            <h3 class="font-display text-xs font-bold uppercase tracking-wider text-brandGray">Recommended For You</h3>
+                            <div class="space-y-3">
+                                ${propertyCard(p2, true)}
+                                ${propertyCard(p3, true)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 07: PROPERTY SEARCH --- */
+                case '07': return `
+                    <div class="min-h-full bg-white px-4 pt-3 pb-6 space-y-5">
+                        <!-- Focused Search Input -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="jumpFocus('06')" class="w-9 h-9 rounded-full hover:bg-canvas flex items-center justify-center text-ink shrink-0">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl border border-brandBlue bg-white">
+                                <i data-lucide="search" class="w-4 h-4 text-brandBlue"></i>
+                                <input type="text" value="Wazir Akbar Khan" class="w-full text-xs text-ink outline-none">
+                                <button onclick="toast('Search cleared')" class="text-brandGray"><i data-lucide="x" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Searches -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-brandGray">Recent Searches</span>
+                                <button onclick="toast('Recent searches cleared')" class="text-[11px] font-semibold text-brandBlue">Clear</button>
+                            </div>
+                            <div class="divide-y divide-line">
+                                ${['Shahr-e-Naw 3 Bed Apartment', 'Kart-e-Char Villa for Sale', 'Herat Commercial Office'].map(q => `
+                                    <button onclick="jumpFocus('08')" class="w-full py-2.5 flex items-center justify-between text-xs text-ink">
+                                        <span class="flex items-center gap-2.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-brandGray"></i> ${q}</span>
+                                        <i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-brandGray"></i>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Location Suggestions -->
+                        <div class="space-y-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brandGray">Popular Districts</span>
+                            <div class="flex flex-wrap gap-2">
+                                ${['Wazir Akbar Khan', 'Shahr-e-Naw', 'Kart-e-Char', 'Taimani', 'Darul Aman', 'Herat City', 'Mazar-i-Sharif'].map(loc => `
+                                    <button onclick="jumpFocus('08')" class="px-3 py-1.5 rounded-full bg-canvas border border-line text-xs text-ink hover:border-brandBlue">
+                                        ${loc}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Property Type Suggestions -->
+                        <div class="space-y-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brandGray">Property Types</span>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${[
+                                    { icon: 'home', label: 'Villa' },
+                                    { icon: 'building', label: 'Apartment' },
+                                    { icon: 'briefcase', label: 'Commercial' }
+                                ].map(t => `
+                                    <button onclick="jumpFocus('08')" class="p-3 rounded-xl bg-canvas border border-line flex flex-col items-center gap-1.5 text-xs font-medium text-ink">
+                                        <i data-lucide="${t.icon}" class="w-4 h-4 text-brandBlue"></i>
+                                        <span>${t.label}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Live Results Preview -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-brandGray">Matching Preview</span>
+                                <button onclick="jumpFocus('08')" class="text-xs font-semibold text-brandBlue">View Results</button>
+                            </div>
+                            ${propertyCard(p1, true)}
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 08: SEARCH RESULTS --- */
+                case '08': return `
+                    <div class="min-h-full flex flex-col">
+                        ${topAppBar('Wazir Akbar Khan', `<button onclick="jumpFocus('09')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brandBlue text-brandBlue text-xs font-semibold"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filters</button>`, '07')}
+
+                        <div class="px-4 py-3 space-y-3.5">
+                            <!-- Summary, Sort & List/Map Toggle -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-bold text-ink">Sample Results (3)</p>
+                                    <p class="text-[10px] text-brandGray">For Sale & Rent • Kabul</p>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="toast('Sorted by: Newest')" class="px-2.5 py-1.5 rounded-lg bg-white border border-line text-[11px] font-medium text-ink flex items-center gap-1">
+                                        <i data-lucide="arrow-up-down" class="w-3 h-3 text-brandBlue"></i> Sort
+                                    </button>
+                                    <div class="inline-flex p-0.5 rounded-lg bg-white border border-line">
+                                        <span class="px-2 py-1 rounded bg-brandBlue text-white text-[10px] font-semibold">List</span>
+                                        <button onclick="toast('Map view preview')" class="px-2 py-1 text-[10px] font-medium text-brandGray">Map</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- State Preview Switcher (Results / Loading Skeleton / Empty) -->
+                            <div class="flex items-center gap-1.5 text-[10px]">
+                                <span class="text-brandGray">State:</span>
+                                ${['results', 'loading', 'empty'].map(m => `
+                                    <button onclick="ui.s08Mode='${m}';renderApp()" class="px-2 py-0.5 rounded border capitalize ${ui.s08Mode===m ? 'border-brandBlue text-brandBlue font-semibold bg-white' : 'border-line text-brandGray'}">${m}</button>
+                                `).join('')}
+                            </div>
+
+                            ${ui.s08Mode === 'loading' ? `
+                                <div class="space-y-3">
+                                    ${[1,2].map(() => `
+                                        <div class="bg-white rounded-2xl border border-line p-3 space-y-2.5">
+                                            <div class="h-36 rounded-xl skeleton"></div>
+                                            <div class="h-4 w-2/3 rounded skeleton"></div>
+                                            <div class="h-3 w-1/2 rounded skeleton"></div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ui.s08Mode === 'empty' ? `
+                                <div class="bg-white rounded-2xl border border-line p-8 text-center space-y-3 mt-4">
+                                    <div class="w-12 h-12 rounded-full bg-canvas mx-auto flex items-center justify-center text-brandGray">
+                                        <i data-lucide="search-x" class="w-5 h-5"></i>
+                                    </div>
+                                    <p class="text-sm font-bold text-ink">No matching properties</p>
+                                    <p class="text-xs text-brandGray">Try adjusting your price range, district, or property category.</p>
+                                    <button onclick="ui.s08Mode='results';renderApp()" class="px-4 py-2 rounded-xl bg-brandBlue text-white text-xs font-semibold">Reset Filters</button>
+                                </div>
+                            ` : `
+                                <div class="space-y-3.5 pb-4">
+                                    ${propertyCard(p1, false)}
+                                    ${propertyCard(p2, true)}
+                                    ${propertyCard(p3, true)}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 09: ADVANCED FILTERS --- */
+                case '09': return `
+                    <div class="min-h-full bg-white flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Filters', `<button onclick="toast('All filters cleared')" class="text-xs font-semibold text-brandBlue">Clear All</button>`, '08')}
+
+                            <div class="px-5 py-4 space-y-5">
+                                <!-- Buy / Rent -->
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-ink">Listing Type</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button class="py-2.5 rounded-xl bg-brandBlue text-white text-xs font-semibold">Buy</button>
+                                        <button class="py-2.5 rounded-xl bg-canvas border border-line text-brandGray text-xs font-semibold">Rent</button>
+                                    </div>
+                                </div>
+
+                                <!-- Location & District -->
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">City</label>
+                                        <div class="px-3 py-2.5 rounded-xl border border-line text-xs text-ink flex justify-between items-center">
+                                            <span>Kabul</span><i data-lucide="chevron-down" class="w-3.5 h-3.5 text-brandGray"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">District</label>
+                                        <div class="px-3 py-2.5 rounded-xl border border-line text-xs text-ink flex justify-between items-center">
+                                            <span>District 10</span><i data-lucide="chevron-down" class="w-3.5 h-3.5 text-brandGray"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Price Range -->
+                                <div class="space-y-1.5">
+                                    <label class="text-xs font-bold text-ink">Price Range (USD)</label>
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        <input type="text" value="$100,000" placeholder="Min" class="px-3 py-2.5 rounded-xl border border-line text-xs text-ink outline-none">
+                                        <input type="text" value="$500,000" placeholder="Max" class="px-3 py-2.5 rounded-xl border border-line text-xs text-ink outline-none">
+                                    </div>
+                                </div>
+
+                                <!-- Property Category -->
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-ink">Property Category</label>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${['Villa', 'Apartment', 'House', 'Commercial', 'Land'].map((c, i) => `
+                                            <span class="px-3 py-1.5 rounded-full text-xs font-medium ${i===0 ? 'bg-brandBlue text-white' : 'bg-canvas border border-line text-brandGray'}">${c}</span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Bedrooms & Bathrooms -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="space-y-1.5">
+                                        <label class="text-xs font-bold text-ink">Bedrooms</label>
+                                        <div class="flex gap-1.5">
+                                            ${['Any','2+','3+','4+'].map((b,i) => `<span class="flex-1 py-2 text-center rounded-lg text-[11px] font-semibold ${i===2 ? 'bg-brandBlue text-white' : 'bg-canvas text-brandGray'}">${b}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="text-xs font-bold text-ink">Bathrooms</label>
+                                        <div class="flex gap-1.5">
+                                            ${['Any','2+','3+'].map((b,i) => `<span class="flex-1 py-2 text-center rounded-lg text-[11px] font-semibold ${i===1 ? 'bg-brandBlue text-white' : 'bg-canvas text-brandGray'}">${b}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Area & Floor Number -->
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">Area (sqm)</label>
+                                        <input type="text" value="150 – 500" class="w-full px-3 py-2.5 rounded-xl border border-line text-xs text-ink outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">Floor Number</label>
+                                        <input type="text" value="Any Floor" class="w-full px-3 py-2.5 rounded-xl border border-line text-xs text-ink outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-line bg-white">
+                            <button onclick="jumpFocus('08')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                Show Results
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 10: PROPERTY DETAILS --- */
+                case '10': {
+                    const img = p1.gallery[ui.s10GalleryIdx] || p1.img;
+                    const fav = ui.savedIds.has(p1.id);
+                    return `
+                        <div class="min-h-full bg-white flex flex-col">
+                            <!-- Cinematic Gallery Centerpiece -->
+                            <div class="relative aspect-[4/3.2] bg-canvas shrink-0">
+                                <img src="${img}" alt="${p1.title}" onclick="ui.s10GalleryIdx=(ui.s10GalleryIdx+1)%3;renderApp()" onerror="this.onerror=null;this.src='${fallbackImg(p1.title)}';" class="w-full h-full object-cover cursor-pointer">
+                                <div class="absolute top-3 inset-x-4 flex items-center justify-between">
+                                    <button onclick="jumpFocus('08')" class="w-9 h-9 rounded-full bg-white/95 flex items-center justify-center text-ink shadow-sm"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="toast('Listing link copied')" class="w-9 h-9 rounded-full bg-white/95 flex items-center justify-center text-ink shadow-sm"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+                                        <button onclick="toggleFav(event, '${p1.id}')" class="w-9 h-9 rounded-full bg-white/95 flex items-center justify-center shadow-sm"><i data-lucide="heart" class="w-4 h-4 ${fav ? 'fill-brandGreen text-brandGreen' : 'text-ink'}"></i></button>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
+                                    ${[0,1,2].map(i => `<span class="h-1.5 rounded-full ${i===ui.s10GalleryIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/60'}"></span>`).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Details Body -->
+                            <div class="px-5 py-4 space-y-5 flex-1">
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-brandBlueSoft text-brandBlue text-[10px] font-bold">${p1.dealType}</span>
+                                        <span class="font-display text-lg font-extrabold text-ink">${p1.price}</span>
+                                    </div>
+                                    <h2 class="font-display text-lg font-bold text-ink mt-1.5">${p1.title}</h2>
+                                    <p class="text-xs text-brandGray flex items-center gap-1 mt-0.5">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brandBlue"></i> ${p1.district}, ${p1.city}
+                                    </p>
+                                </div>
+
+                                <!-- Specs Grid -->
+                                <div class="grid grid-cols-4 gap-2 text-center">
+                                    ${[
+                                        { v: p1.area, l: 'Area' },
+                                        { v: p1.beds, l: 'Beds' },
+                                        { v: p1.baths, l: 'Baths' },
+                                        { v: '2 Flr', l: 'Floors' }
+                                    ].map(s => `
+                                        <div class="p-2.5 rounded-xl bg-canvas border border-line">
+                                            <p class="text-xs font-bold text-ink">${s.v}</p>
+                                            <p class="text-[10px] text-brandGray">${s.l}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Description -->
+                                <div class="space-y-1.5">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-brandGray">Description</h3>
+                                    <p class="text-xs leading-relaxed text-ink/85">${p1.desc}</p>
+                                </div>
+
+                                <!-- Amenities -->
+                                <div class="space-y-2">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-brandGray">Amenities</h3>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${p1.amenities.map(a => `<span class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-[11px] text-ink">${a}</span>`).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Location Map Preview -->
+                                <div class="p-3 rounded-xl bg-canvas border border-line flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-9 h-9 rounded-lg bg-brandBlueSoft text-brandBlue flex items-center justify-center"><i data-lucide="map" class="w-4 h-4"></i></div>
+                                        <div>
+                                            <p class="text-xs font-bold text-ink">District 10, Kabul</p>
+                                            <p class="text-[10px] text-brandGray">Approximate district location</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="toast('Opening map pin')" class="text-xs font-semibold text-brandBlue">View Map</button>
+                                </div>
+
+                                <!-- Seller / Agency Card -->
+                                <div class="p-3 rounded-xl border border-line flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-10 h-10 rounded-full bg-brandBlueSoft text-brandBlue font-bold text-xs flex items-center justify-center">SA</div>
+                                        <div>
+                                            <p class="text-xs font-bold text-ink">${p1.seller}</p>
+                                            <p class="text-[10px] text-brandGray">Listed via Attaie Properties</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-brandGreen">Verified</span>
+                                </div>
+                            </div>
+
+                            <!-- Sticky Contact Seller Footer -->
+                            <div class="sticky bottom-0 p-4 bg-white border-t border-line flex items-center gap-2.5">
+                                <button onclick="jumpFocus('22')" class="flex-1 py-3 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                    Contact Seller
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                /* --- SCREEN 11: SAVED PROPERTIES --- */
+                case '11': {
+                    const savedList = ui.s11Empty ? [] : sampleProperties.filter(p => ui.savedIds.has(p.id));
+                    return `
+                        <div class="min-h-full">
+                            ${topAppBar('Saved Properties', `<button onclick="ui.s11Empty=!ui.s11Empty;renderApp()" class="text-[10px] font-semibold text-brandBlue">${ui.s11Empty ? 'Show Sample' : 'Preview Empty'}</button>`)}
+
+                            <div class="px-4 py-4 space-y-4">
+                                <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-line">
+                                    <i data-lucide="search" class="w-4 h-4 text-brandGray"></i>
+                                    <span class="text-xs text-brandGray">Search saved listings...</span>
+                                </div>
+
+                                ${savedList.length === 0 ? `
+                                    <div class="bg-white rounded-2xl border border-line p-8 text-center space-y-3 mt-6">
+                                        <div class="w-12 h-12 rounded-full bg-canvas mx-auto flex items-center justify-center text-brandGray">
+                                            <i data-lucide="heart" class="w-5 h-5"></i>
+                                        </div>
+                                        <h3 class="font-display text-sm font-bold text-ink">No saved properties yet</h3>
+                                        <p class="text-xs text-brandGray">Save properties you like to compare them later.</p>
+                                        <button onclick="jumpFocus('06')" class="px-5 py-2.5 rounded-xl bg-brandGreen text-white text-xs font-bold">Explore Properties</button>
+                                    </div>
+                                ` : `
+                                    <div class="space-y-3">
+                                        ${savedList.map(p => propertyCard(p, true)).join('')}
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                /* --- SCREEN 12: INDIVIDUAL CUSTOMER DASHBOARD --- */
+                case '12': return `
+                    <div class="px-4 pt-4 pb-6 space-y-5">
+                        <!-- Customer Greeting & Verification Status -->
+                        <div class="bg-white rounded-2xl border border-line p-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-brandGray">Customer Dashboard</p>
+                                <h2 class="font-display text-base font-bold text-ink">Ahmad Sample</h2>
+                                <div class="mt-1.5">${statusBadge('Verified')}</div>
+                            </div>
+                            <button onclick="jumpFocus('14')" class="px-3.5 py-2.5 rounded-xl bg-brandGreen text-white text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Property
+                            </button>
+                        </div>
+
+                        <!-- My Properties Summary Cards (No excessive charts) -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-brandGray">My Properties Summary</h3>
+                                <button onclick="jumpFocus('13')" class="text-xs font-semibold text-brandBlue">Manage All</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div onclick="jumpFocus('13')" class="cursor-pointer bg-white rounded-2xl border border-line p-3.5">
+                                    <p class="font-display text-xl font-extrabold text-brandGray">1</p>
+                                    <p class="text-[11px] font-medium text-brandGray mt-0.5">Draft</p>
+                                </div>
+                                <div onclick="jumpFocus('13')" class="cursor-pointer bg-white rounded-2xl border border-line p-3.5">
+                                    <p class="font-display text-xl font-extrabold text-brandBlue">1</p>
+                                    <p class="text-[11px] font-medium text-brandGray mt-0.5">Pending</p>
+                                </div>
+                                <div onclick="jumpFocus('13')" class="cursor-pointer bg-white rounded-2xl border border-line p-3.5">
+                                    <p class="font-display text-xl font-extrabold text-brandGreen">2</p>
+                                    <p class="text-[11px] font-medium text-brandGray mt-0.5">Published</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Listing Activity -->
+                        <div class="space-y-2.5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-brandGray">Recent Listing Activity</h3>
+                            <div class="bg-white rounded-2xl border border-line divide-y divide-line">
+                                ${[
+                                    { title: 'Shahr-e-Naw Residence', note: 'Submitted for review', status: 'Pending', target: '15' },
+                                    { title: 'Modern Courtyard Villa', note: 'Published to marketplace', status: 'Published', target: '15' },
+                                    { title: 'Kart-e-Char Townhouse', note: 'Saved as draft', status: 'Draft', target: '14' }
+                                ].map(a => `
+                                    <button onclick="jumpFocus('${a.target}')" class="w-full p-3.5 flex items-center justify-between text-left hover:bg-canvas/60">
+                                        <div class="min-w-0 pr-2">
+                                            <p class="text-xs font-bold text-ink truncate">${a.title}</p>
+                                            <p class="text-[11px] text-brandGray">${a.note}</p>
+                                        </div>
+                                        ${statusBadge(a.status)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Planned Inquiries Shortcut -->
+                        <button onclick="jumpFocus('21')" class="w-full bg-white rounded-2xl border border-line p-3.5 flex items-center justify-between">
+                            <span class="flex items-center gap-2.5 text-xs font-semibold text-ink">
+                                <i data-lucide="message-square" class="w-4 h-4 text-brandBlue"></i> Property Inquiries (Preview)
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-brandGray"></i>
+                        </button>
+                    </div>
+                `;
+
+                /* --- SCREEN 13: MY PROPERTIES --- */
+                case '13': {
+                    const tabs = ['All', 'Draft', 'Pending', 'Published', 'Rejected'];
+                    const list = ui.s13Tab === 'All' ? sampleProperties : sampleProperties.filter(p => p.status === ui.s13Tab);
+                    return `
+                        <div class="min-h-full">
+                            ${topAppBar('My Properties', `<button onclick="jumpFocus('14')" class="px-3 py-1.5 rounded-lg bg-brandGreen text-white text-[11px] font-bold">+ Add New</button>`, '12')}
+
+                            <div class="px-4 py-3 space-y-3.5">
+                                <!-- Status Tabs -->
+                                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                                    ${tabs.map(t => `
+                                        <button onclick="ui.s13Tab='${t}';renderApp()" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold ${ui.s13Tab===t ? 'bg-brandBlue text-white' : 'bg-white border border-line text-brandGray'}">${t}</button>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Property Management Cards -->
+                                <div class="space-y-3">
+                                    ${list.map(p => `
+                                        <div class="bg-white rounded-2xl border border-line p-3 space-y-3">
+                                            <div class="flex gap-3">
+                                                <img src="${p.img}" alt="${p.title}" onerror="this.onerror=null;this.src='${fallbackImg(p.title)}';" class="w-20 h-20 rounded-xl object-cover shrink-0">
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="flex items-center justify-between gap-1">
+                                                        ${statusBadge(p.status)}
+                                                        <span class="text-[10px] text-brandGray">${p.dealType}</span>
+                                                    </div>
+                                                    <h5 class="font-display text-xs font-bold text-ink truncate mt-1">${p.title}</h5>
+                                                    <p class="text-[11px] text-brandGray truncate">${p.district}</p>
+                                                    <p class="text-xs font-bold text-ink mt-1">${p.price}</p>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line">
+                                                <button onclick="jumpFocus('14')" class="py-2 rounded-lg border border-line text-[11px] font-semibold text-ink">Edit</button>
+                                                <button onclick="jumpFocus('15')" class="py-2 rounded-lg border border-brandBlue text-[11px] font-semibold text-brandBlue">View Status</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Note accommodating Sold & Rented -->
+                                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-line text-[11px] text-brandGray">
+                                    <span>Archived statuses supported:</span>
+                                    <div class="flex gap-1.5">${statusBadge('Sold')} ${statusBadge('Rented')}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                /* --- SCREEN 14: ADD / EDIT PROPERTY (6-STEP FORM) --- */
+                case '14': {
+                    const stepNames = ['Property Info', 'Location', 'Pricing', 'Features & Specs', 'Photos', 'Review & Submit'];
+                    return `
+                        <div class="min-h-full bg-white flex flex-col justify-between">
+                            <div>
+                                ${topAppBar('Add Property', `<button onclick="toast('Listing saved as Draft')" class="text-xs font-semibold text-brandBlue">Save Draft</button>`, '13')}
+
+                                <!-- 6-Step Progress Bar -->
+                                <div class="px-5 pt-4 pb-2 space-y-2 border-b border-line">
+                                    <div class="flex items-center justify-between text-[11px]">
+                                        <span class="font-bold text-brandBlue">Step ${ui.s14Step} of 6: ${stepNames[ui.s14Step - 1]}</span>
+                                        <span class="text-brandGray">${Math.round((ui.s14Step/6)*100)}%</span>
+                                    </div>
+                                    <div class="grid grid-cols-6 gap-1">
+                                        ${[1,2,3,4,5,6].map(s => `
+                                            <button onclick="ui.s14Step=${s};renderApp()" class="h-1.5 rounded-full ${s <= ui.s14Step ? 'bg-brandBlue' : 'bg-line'}"></button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Step Body -->
+                                <div class="px-5 py-4 space-y-3.5">
+                                    ${ui.s14Step === 1 ? `
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-ink mb-1">Property Title *</label>
+                                            <input type="text" value="Modern 4-Bed Villa in Kart-e-Char" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-ink mb-1">Purpose *</label>
+                                                <div class="px-3 py-2.5 rounded-xl border border-brandBlue bg-brandBlueSoft/40 text-xs font-semibold text-brandBlue">For Sale</div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-ink mb-1">Category *</label>
+                                                <div class="px-3 py-2.5 rounded-xl border border-line text-xs text-ink">Villa</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-ink mb-1">Description *</label>
+                                            <textarea rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink outline-none">Sample architectural description highlighting layout, daylight, and construction quality.</textarea>
+                                        </div>
+                                    ` : ui.s14Step === 2 ? `
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-ink mb-1">Province / City *</label>
+                                            <input type="text" value="Kabul" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-ink mb-1">District / Neighborhood *</label>
+                                            <input type="text" value="Kart-e-Char, District 3" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                        </div>
+                                        <div class="p-4 rounded-xl bg-canvas border border-line text-center text-xs text-brandGray">
+                                            <i data-lucide="map-pin" class="w-5 h-5 text-brandBlue mx-auto mb-1"></i>
+                                            Pin approximate location on map
+                                        </div>
+                                    ` : ui.s14Step === 3 ? `
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-ink mb-1">Asking Price (USD) *</label>
+                                            <input type="text" value="$265,000" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs font-bold text-ink">
+                                        </div>
+                                        <label class="flex items-center gap-2 text-xs text-brandGray">
+                                            <input type="checkbox" checked class="accent-brandBlue"> Price negotiable upon inspection
+                                        </label>
+                                    ` : ui.s14Step === 4 ? `
+                                        <div class="grid grid-cols-2 gap-2.5">
+                                            <div><label class="block text-[11px] font-semibold text-ink mb-1">Area (sqm)</label><input type="text" value="320" class="w-full px-3 py-2.5 rounded-xl border border-line text-xs"></div>
+                                            <div><label class="block text-[11px] font-semibold text-ink mb-1">Floors</label><input type="text" value="3" class="w-full px-3 py-2.5 rounded-xl border border-line text-xs"></div>
+                                            <div><label class="block text-[11px] font-semibold text-ink mb-1">Bedrooms</label><input type="text" value="4" class="w-full px-3 py-2.5 rounded-xl border border-line text-xs"></div>
+                                            <div><label class="block text-[11px] font-semibold text-ink mb-1">Bathrooms</label><input type="text" value="3" class="w-full px-3 py-2.5 rounded-xl border border-line text-xs"></div>
+                                        </div>
+                                    ` : ui.s14Step === 5 ? `
+                                        <div class="border-2 border-dashed border-brandBlue/40 rounded-2xl p-6 text-center bg-brandBlueSoft/30 space-y-1.5">
+                                            <i data-lucide="image-plus" class="w-6 h-6 text-brandBlue mx-auto"></i>
+                                            <p class="text-xs font-bold text-ink">Upload Architectural Photos</p>
+                                            <p class="text-[10px] text-brandGray">JPG or PNG • Up to 12 high-resolution images</p>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <img src="${p3.img}" onerror="this.onerror=null;this.src='${fallbackImg('Photo+1')}';" class="h-20 w-full rounded-xl object-cover">
+                                            <img src="${p1.img}" onerror="this.onerror=null;this.src='${fallbackImg('Photo+2')}';" class="h-20 w-full rounded-xl object-cover">
+                                            <div class="h-20 rounded-xl bg-canvas border border-line flex items-center justify-center text-brandGray text-xs">+ Add</div>
+                                        </div>
+                                    ` : `
+                                        <div class="p-3.5 rounded-xl bg-canvas border border-line space-y-2 text-xs">
+                                            <p class="font-bold text-ink">Ready to Submit for Review</p>
+                                            <p class="text-[11px] text-brandGray">Listings are reviewed by the Attaie Properties team before publication. Submitting does not immediately publish your listing.</p>
+                                        </div>
+                                        ${propertyCard(p3, true)}
+                                    `}
+                                </div>
+                            </div>
+
+                            <!-- Bottom Wizard Controls -->
+                            <div class="p-4 border-t border-line bg-white flex items-center gap-2.5">
+                                ${ui.s14Step > 1 ? `<button onclick="ui.s14Step--;renderApp()" class="px-4 py-3 rounded-xl border border-line text-xs font-semibold text-ink">Back</button>` : ''}
+                                ${ui.s14Step < 6
+                                    ? `<button onclick="ui.s14Step++;renderApp()" class="flex-1 py-3 rounded-xl bg-brandGreen text-white text-xs font-bold">Continue</button>`
+                                    : `<button onclick="jumpFocus('15')" class="flex-1 py-3 rounded-xl bg-brandGreen text-white text-xs font-bold">Submit for Review</button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }
+
+                /* --- SCREEN 15: LISTING REVIEW STATUS --- */
+                case '15': return `
+                    <div class="min-h-full flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Listing Review Status', '', '13')}
+
+                            <div class="px-4 py-4 space-y-4">
+                                <!-- Interactive Decision Variant Switcher -->
+                                <div class="flex items-center gap-1.5 text-[10px]">
+                                    <span class="text-brandGray">Variant:</span>
+                                    ${['pending','rejected','published'].map(d => `
+                                        <button onclick="ui.s15Decision='${d}';renderApp()" class="px-2.5 py-1 rounded-lg border capitalize ${ui.s15Decision===d ? 'border-brandBlue text-brandBlue font-semibold bg-white' : 'border-line text-brandGray'}">${d}</button>
+                                    `).join('')}
+                                </div>
+
+                                ${propertyCard(p4, true)}
+
+                                <div class="bg-white rounded-2xl border border-line p-4 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-ink">Current Status</span>
+                                        ${statusBadge(ui.s15Decision === 'pending' ? 'Pending Review' : ui.s15Decision === 'rejected' ? 'Rejected' : 'Published')}
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-line">
+                                        <div><p class="text-brandGray">Submitted On</p><p class="font-semibold text-ink">Nov 24, 2026</p></div>
+                                        <div><p class="text-brandGray">Publication Status</p><p class="font-semibold text-ink">${ui.s15Decision==='published' ? 'Live in Marketplace' : 'Not Published'}</p></div>
+                                    </div>
+
+                                    ${ui.s15Decision === 'rejected' ? `
+                                        <div class="p-3 rounded-xl bg-dangerSoft border border-danger/20 space-y-1">
+                                            <p class="text-[11px] font-bold text-danger">Review Decision: Action Required</p>
+                                            <p class="text-[11px] text-ink/80">Please upload clearer exterior photographs and confirm the district floor count before resubmitting.</p>
+                                        </div>
+                                    ` : ui.s15Decision === 'pending' ? `
+                                        <div class="p-3 rounded-xl bg-brandBlueSoft/60 text-[11px] text-ink/85">
+                                            Your listing is queued for moderation. Submitting a listing does not automatically publish it.
+                                        </div>
+                                    ` : `
+                                        <div class="p-3 rounded-xl bg-brandGreenSoft text-[11px] text-brandGreen font-medium">
+                                            Approved and live on Attaie Properties.
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-white border-t border-line">
+                            <button onclick="jumpFocus('14')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                ${ui.s15Decision === 'rejected' ? 'Edit and Resubmit' : 'Edit Listing Details'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 16: AGENCY REGISTRATION --- */
+                case '16': return `
+                    <div class="min-h-full bg-white flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Agency Registration', '<span class="text-[11px] font-bold text-brandBlue">Step 1 / 3</span>', '05')}
+                            <div class="h-1 bg-line"><div class="h-full w-1/3 bg-brandBlue"></div></div>
+
+                            <div class="px-5 py-4 space-y-3.5">
+                                <div>
+                                    <h3 class="font-display text-base font-bold text-ink">Business Information</h3>
+                                    <p class="text-xs text-brandGray mt-0.5">Provide official registration details for agency verification.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1">Agency Business Name *</label>
+                                    <input type="text" value="Sample Horizon Real Estate" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1">Registration / License Number *</label>
+                                    <input type="text" value="REG-SAMPLE-2041" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1">Business Address *</label>
+                                    <input type="text" value="Street 4, Shahr-e-Naw, Kabul" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1">Authorized Representative *</label>
+                                    <input type="text" value="Ahmad Sample" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-ink mb-1">Business Overview</label>
+                                    <textarea rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">Residential and commercial brokerage operating in Kabul.</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-line">
+                            <button onclick="jumpFocus('17')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                Save and Continue
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 17: AGENCY BUSINESS CONTACTS --- */
+                case '17': return `
+                    <div class="min-h-full bg-white flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Business Contacts', '<span class="text-[11px] font-bold text-brandBlue">Step 2 / 3</span>', '16')}
+                            <div class="h-1 bg-line"><div class="h-full w-2/3 bg-brandBlue"></div></div>
+
+                            <div class="px-5 py-4 space-y-4">
+                                <div class="p-3.5 rounded-xl bg-canvas border border-line space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-ink">Account Owner Contact</span>
+                                        ${statusBadge('Verified')}
+                                    </div>
+                                    <p class="text-[11px] text-brandGray">ahmad.sample@example.af • +93 70 000 0000</p>
+                                    <p class="text-[10px] text-brandGray pt-1">Your agency's public business contact remains distinct from your personal verified account contact.</p>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">Agency Business Email *</label>
+                                        <input type="email" value="office@sampleagency.af" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">Agency Business Phone *</label>
+                                        <input type="tel" value="+93 20 000 1122" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">Representative Title / Role *</label>
+                                        <input type="text" value="Managing Director" class="w-full px-3.5 py-2.5 rounded-xl border border-line text-xs text-ink">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-line">
+                            <button onclick="jumpFocus('18')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 18: AGENCY DOCUMENT UPLOAD --- */
+                case '18': return `
+                    <div class="min-h-full bg-white flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Upload Documents', '<span class="text-[11px] font-bold text-brandBlue">Step 3 / 3</span>', '17')}
+                            <div class="h-1 bg-line"><div class="h-full w-full bg-brandBlue"></div></div>
+
+                            <div class="px-5 py-4 space-y-4">
+                                <div class="p-3 rounded-xl bg-canvas border border-line text-[11px] text-brandGray">
+                                    Upload clear scans in <strong>PDF, JPG, or PNG</strong> (max 10 MB per document).
+                                </div>
+
+                                <!-- Registration Document (Uploaded Preview) -->
+                                <div class="p-3.5 rounded-2xl border border-line space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-ink">1. Business Registration Certificate</span>
+                                        <span class="text-[10px] font-semibold text-brandGreen">Uploaded</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-canvas flex items-center justify-between">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <i data-lucide="file-text" class="w-4 h-4 text-brandBlue shrink-0"></i>
+                                            <span class="text-[11px] text-ink truncate">registration_sample.pdf (1.4 MB)</span>
+                                        </div>
+                                        <button onclick="toast('Select replacement file')" class="text-[11px] font-semibold text-brandBlue shrink-0 ml-2">Replace</button>
+                                    </div>
+                                </div>
+
+                                <!-- License Document (Upload Progress State) -->
+                                <div class="p-3.5 rounded-2xl border border-brandBlue/50 bg-brandBlueSoft/20 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-ink">2. Real Estate Operating License</span>
+                                        <span class="text-[10px] font-semibold text-brandBlue">Uploading 72%</span>
+                                    </div>
+                                    <div class="h-1.5 w-full rounded-full bg-line overflow-hidden">
+                                        <div class="h-full w-[72%] bg-brandBlue rounded-full"></div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[10px] text-brandGray">
+                                        <span>agency_license_scan.jpg</span>
+                                        <button onclick="toast('Upload paused')" class="font-semibold text-brandGray">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-line">
+                            <button onclick="jumpFocus('19')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                Submit Application
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 19: AGENCY VERIFICATION STATUS --- */
+                case '19': {
+                    const labels = { draft: 'Draft', pending: 'Pending Review', approved: 'Approved', rejected: 'Rejected' };
+                    return `
+                        <div class="min-h-full flex flex-col justify-between">
+                            <div>
+                                ${topAppBar('Agency Verification', '', '18')}
+
+                                <div class="px-4 py-4 space-y-4">
+                                    <!-- Variant Switcher -->
+                                    <div class="flex flex-wrap gap-1.5 text-[10px]">
+                                        ${Object.keys(labels).map(k => `
+                                            <button onclick="ui.s19Status='${k}';renderApp()" class="px-2.5 py-1 rounded-lg border ${ui.s19Status===k ? 'border-brandBlue text-brandBlue font-semibold bg-white' : 'border-line text-brandGray'}">${labels[k]}</button>
+                                        `).join('')}
+                                    </div>
+
+                                    <!-- Status Card -->
+                                    <div class="bg-white rounded-2xl border border-line p-4 space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="font-display text-sm font-bold text-ink">Sample Horizon Real Estate</h3>
+                                            ${statusBadge(labels[ui.s19Status])}
+                                        </div>
+                                        <p class="text-xs text-brandGray leading-relaxed">
+                                            ${ui.s19Status==='approved'
+                                                ? 'Your agency profile is verified. Note: Individual property listings still undergo standard review and are not auto-published.'
+                                                : ui.s19Status==='rejected'
+                                                ? 'Admin review outcome: Operating license expiry date was unreadable. Please update and resubmit.'
+                                                : ui.s19Status==='draft'
+                                                ? 'Your agency application is saved as a draft. Complete all 3 steps to submit for verification.'
+                                                : 'Our verification team is reviewing your submitted documents. You will be notified once a decision is made.'}
+                                        </p>
+                                    </div>
+
+                                    <!-- Submission History -->
+                                    <div class="bg-white rounded-2xl border border-line p-4 space-y-2.5">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-brandGray">Submission History</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="flex justify-between"><span class="text-ink font-medium">Documents Uploaded</span><span class="text-brandGray">Nov 25, 2026</span></div>
+                                            <div class="flex justify-between"><span class="text-ink font-medium">Business Details Saved</span><span class="text-brandGray">Nov 24, 2026</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-white border-t border-line">
+                                <button onclick="jumpFocus(ui.s19Status==='rejected' ? '20' : '12')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                    ${ui.s19Status==='rejected' ? 'Correct and Resubmit' : 'Return to Dashboard'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                /* --- SCREEN 20: AGENCY CORRECTION & RESUBMISSION --- */
+                case '20': return `
+                    <div class="min-h-full bg-white flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Correction & Resubmission', '', '19')}
+
+                            <div class="px-5 py-4 space-y-4">
+                                <!-- Reassuring Rejection Explanation -->
+                                <div class="p-3.5 rounded-xl bg-dangerSoft border border-danger/20 space-y-1">
+                                    <p class="text-xs font-bold text-danger">Items Requiring Correction</p>
+                                    <p class="text-[11px] text-ink/85">1. Operating license scan is blurry.<br>2. Confirm street address matches registration certificate.</p>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-ink mb-1">Business Address</label>
+                                        <input type="text" value="Street 4, Shahr-e-Naw, District 4, Kabul" class="w-full px-3.5 py-2.5 rounded-xl border border-brandBlue text-xs text-ink">
+                                    </div>
+
+                                    <div class="p-3 rounded-xl border border-line flex items-center justify-between">
+                                        <div class="min-w-0 pr-2">
+                                            <p class="text-xs font-bold text-ink">Operating License Document</p>
+                                            <p class="text-[10px] text-brandGreen font-medium">Replaced • license_clear_v2.pdf</p>
+                                        </div>
+                                        <button onclick="toast('Replace document picker')" class="px-3 py-1.5 rounded-lg border border-brandBlue text-brandBlue text-[11px] font-semibold shrink-0">Replace</button>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-canvas border border-line flex items-center justify-between text-[11px]">
+                                    <span class="text-brandGray">Revision Progress</span>
+                                    <span class="font-bold text-brandGreen">2 of 2 resolved</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-line">
+                            <button onclick="ui.s19Status='pending';jumpFocus('19')" class="w-full py-3.5 rounded-xl bg-brandGreen text-white text-xs font-bold">
+                                Resubmit Application
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 21: INQUIRIES (PLANNED FEATURE) --- */
+                case '21': return `
+                    <div class="min-h-full">
+                        ${topAppBar('Inquiries', `<button onclick="ui.s21Empty=!ui.s21Empty;renderApp()" class="text-[10px] font-semibold text-brandBlue">${ui.s21Empty ? 'Show Sample' : 'Empty State'}</button>`, '12')}
+
+                        <div class="px-4 py-3 space-y-3">
+                            <div class="px-3 py-2 rounded-xl bg-brandBlueSoft/60 text-[11px] text-brandBlue font-medium">
+                                Planned Feature UI Preview • Fictional sample inquiry items
+                            </div>
+
+                            ${ui.s21Empty ? `
+                                <div class="bg-white rounded-2xl border border-line p-8 text-center space-y-2 mt-4">
+                                    <i data-lucide="inbox" class="w-6 h-6 text-brandGray mx-auto"></i>
+                                    <p class="text-sm font-bold text-ink">No inquiries yet</p>
+                                    <p class="text-xs text-brandGray">Customer messages about your published listings will appear here.</p>
+                                </div>
+                            ` : `
+                                <div class="space-y-2.5">
+                                    ${[
+                                        { name: 'Sample Customer 1', prop: p1.title, img: p1.img, date: 'Today, 14:20', unread: true },
+                                        { name: 'Sample Customer 2', prop: p2.title, img: p2.img, date: 'Yesterday', unread: false }
+                                    ].map(iq => `
+                                        <button onclick="jumpFocus('22')" class="w-full text-left bg-white rounded-2xl border ${iq.unread ? 'border-brandBlue/50' : 'border-line'} p-3 flex items-center gap-3">
+                                            <img src="${iq.img}" alt="${iq.prop}" onerror="this.onerror=null;this.src='${fallbackImg('Property')}';" class="w-12 h-12 rounded-xl object-cover shrink-0">
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-xs font-bold text-ink truncate">${iq.name}</span>
+                                                    <span class="text-[10px] text-brandGray shrink-0">${iq.date}</span>
+                                                </div>
+                                                <p class="text-[11px] text-brandGray truncate mt-0.5">${iq.prop}</p>
+                                            </div>
+                                            ${iq.unread ? '<span class="w-2 h-2 rounded-full bg-brandBlue shrink-0"></span>' : ''}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 22: INQUIRY DETAILS --- */
+                case '22': return `
+                    <div class="min-h-full flex flex-col justify-between">
+                        <div>
+                            ${topAppBar('Inquiry Details', statusBadge('Pending'), '21')}
+
+                            <div class="px-4 py-4 space-y-4">
+                                ${propertyCard(p1, true)}
+
+                                <div class="bg-white rounded-2xl border border-line p-4 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="text-xs font-bold text-ink">Sample Customer 1</p>
+                                            <p class="text-[10px] text-brandGray">Fictional Sample Inquiry • Today, 14:20</p>
+                                        </div>
+                                        <span class="text-[10px] font-semibold text-brandBlue">Viewing Request</span>
+                                    </div>
+                                    <p class="text-xs leading-relaxed text-ink/85 pt-2 border-t border-line">
+                                        Hello, I would like to confirm availability for this sample property and schedule an inspection visit next week.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-white border-t border-line grid grid-cols-2 gap-2.5">
+                            <button onclick="toast('Opening phone dialer')" class="py-3 rounded-xl border border-brandBlue text-brandBlue text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+                            </button>
+                            <button onclick="toast('Opening reply composer')" class="py-3 rounded-xl bg-brandGreen text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Reply
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 23: NOTIFICATIONS --- */
+                case '23': return `
+                    <div class="min-h-full">
+                        ${topAppBar('Notifications', `<button onclick="jumpFocus('24')" class="text-xs font-semibold text-brandBlue">Settings</button>`, '06')}
+
+                        <div class="px-4 py-3 space-y-2.5">
+                            ${[
+                                { icon: 'shield-check', title: 'Agency Verification Update', desc: 'Your agency application is currently Pending Review.', time: '2h ago', unread: true },
+                                { icon: 'home', title: 'Property Review Update', desc: 'Modern Courtyard Villa has been approved and published.', time: 'Yesterday', unread: true },
+                                { icon: 'message-square', title: 'New Property Inquiry (Preview)', desc: 'Sample Customer 1 requested a viewing.', time: 'Nov 24', unread: false }
+                            ].map(n => `
+                                <div class="bg-white rounded-2xl border ${n.unread ? 'border-brandBlue/40' : 'border-line'} p-3.5 flex gap-3">
+                                    <div class="w-9 h-9 rounded-xl ${n.unread ? 'bg-brandBlueSoft text-brandBlue' : 'bg-canvas text-brandGray'} flex items-center justify-center shrink-0">
+                                        <i data-lucide="${n.icon}" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="text-xs font-bold text-ink truncate">${n.title}</p>
+                                            <span class="text-[10px] text-brandGray shrink-0">${n.time}</span>
+                                        </div>
+                                        <p class="text-[11px] text-brandGray mt-0.5 leading-snug">${n.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                /* --- SCREEN 24: PROFILE & SETTINGS --- */
+                case '24': return `
+                    <div class="px-4 pt-4 pb-6 space-y-4">
+                        <!-- Profile Header Card -->
+                        <div class="bg-white rounded-2xl border border-line p-4 flex items-center gap-3.5">
+                            <div class="w-14 h-14 rounded-full bg-brandBlueSoft text-brandBlue font-display font-bold text-lg flex items-center justify-center shrink-0">AS</div>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="font-display text-base font-bold text-ink truncate">Ahmad Sample</h2>
+                                <p class="text-[11px] text-brandGray">Individual Account • Sample Profile</p>
+                                <div class="mt-1.5">${statusBadge('Verified')}</div>
+                            </div>
+                        </div>
+
+                        <!-- Account Menu -->
+                        <div class="bg-white rounded-2xl border border-line divide-y divide-line overflow-hidden">
+                            ${[
+                                { icon: 'user-pen', label: 'Edit Profile', right: '', target: null },
+                                { icon: 'building-2', label: 'Agency Profile', right: 'Verify', target: '19' },
+                                { icon: 'globe', label: 'Language', right: 'English (RTL Ready)', target: null },
+                                { icon: 'bell', label: 'Notifications', right: '', target: '23' },
+                                { icon: 'shield', label: 'Privacy and Security', right: '', target: null },
+                                { icon: 'help-circle', label: 'Help and Support', right: '', target: null }
+                            ].map(item => `
+                                <button onclick="${item.target ? `jumpFocus('${item.target}')` : `toast('Opening ${item.label}')`}" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-canvas/60 text-left">
+                                    <span class="flex items-center gap-3 text-xs font-semibold text-ink">
+                                        <i data-lucide="${item.icon}" class="w-4 h-4 text-brandBlue"></i> ${item.label}
+                                    </span>
+                                    <span class="flex items-center gap-1.5 text-[11px] text-brandGray">
+                                        ${item.right} <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                    </span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Log Out -->
+                        <button onclick="jumpFocus('01')" class="w-full py-3 rounded-xl bg-white border border-line text-danger text-xs font-bold flex items-center justify-center gap-2">
+                            <i data-lucide="log-out" class="w-4 h-4"></i> Log Out
+                        </button>
+
+                        <!-- Brand Footer -->
+                        <div class="pt-1 flex justify-center opacity-85">${attaieLogo('sm')}</div>
+                    </div>
+                `;
+            }
+        }
+
+        /* =========================================================================
+           7. DESIGN SYSTEM & COMPONENT STATES VIEW
+           ========================================================================= */
+        function renderDesignSystem() {
+            return `
+                <div class="space-y-8">
+                    <div>
+                        <h1 class="font-display text-2xl font-bold text-ink">Unified Design System & Component Library</h1>
+                        <p class="text-sm text-brandGray mt-1">Strict adherence to the official Attaie Properties palette, Material 3 foundations, 4dp spacing grid, and future Dari/Pashto RTL readiness.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Brand Color Tokens -->
+                        <div class="bg-white rounded-2xl border border-line p-5 space-y-4">
+                            <h2 class="font-display text-sm font-bold text-ink">1. Official Brand Colors</h2>
+                            <div class="space-y-2.5 text-xs">
+                                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-brandBlue"></div><div><p class="font-bold text-ink">Brand Blue — #298FCE</p><p class="text-brandGray">Navigation, selected states, links</p></div></div>
+                                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-brandGreen"></div><div><p class="font-bold text-ink">Brand Green — #19A64F</p><p class="text-brandGray">Primary CTA buttons & approvals</p></div></div>
+                                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-brandGray"></div><div><p class="font-bold text-ink">Brand Gray — #666666</p><p class="text-brandGray">Secondary text, icons & metadata</p></div></div>
+                                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-canvas border border-line"></div><div><p class="font-bold text-ink">Neutral Surface — #F7F8FA / #FFFFFF</p><p class="text-brandGray">Clean architectural canvas</p></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Button & Control States -->
+                        <div class="bg-white rounded-2xl border border-line p-5 space-y-4">
+                            <h2 class="font-display text-sm font-bold text-ink">2. Control States</h2>
+                            <div class="space-y-2.5">
+                                <button class="w-full py-2.5 rounded-xl bg-brandGreen text-white text-xs font-bold">Primary Action (Green)</button>
+                                <button class="w-full py-2.5 rounded-xl border border-brandBlue text-brandBlue text-xs font-bold">Secondary Action (Blue Outline)</button>
+                                <button disabled class="w-full py-2.5 rounded-xl bg-line text-brandGray text-xs font-semibold cursor-not-allowed">Disabled State</button>
+                                <button class="w-full py-2.5 rounded-xl bg-brandGreen/85 text-white text-xs font-semibold flex items-center justify-center gap-2">
+                                    <span class="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin"></span> Loading State
+                                </button>
+                                <div class="px-3 py-2 rounded-xl border border-danger bg-dangerSoft text-[11px] text-danger font-medium">
+                                    Error State: Please enter a valid phone number.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Typography, Grid & RTL Readiness -->
+                        <div class="bg-white rounded-2xl border border-line p-5 space-y-4">
+                            <h2 class="font-display text-sm font-bold text-ink">3. Typography, 4dp Grid & RTL</h2>
+                            <div class="space-y-2 text-xs">
+                                <p class="font-display text-lg font-bold text-ink">Manrope Display Heading</p>
+                                <p class="font-sans text-sm text-ink">Inter Body Copy — 14sp / 20sp line height</p>
+                                <p class="font-sans text-[11px] text-brandGray">Caption & Metadata — 11sp Brand Gray</p>
+                                <div class="p-3 rounded-xl bg-canvas border border-line mt-2" dir="rtl">
+                                    <p class="font-rtl text-xs font-semibold text-ink">آمادگی کامل برای زبان دری و پشتو (RTL)</p>
+                                    <p class="font-rtl text-[11px] text-brandGray mt-0.5">Vazirmatn font & start/end logical spacing ready.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motion & Interaction Specifications -->
+                    <div class="bg-white rounded-2xl border border-line p-5 space-y-3">
+                        <h2 class="font-display text-sm font-bold text-ink">4. Understated Motion & Interaction Specifications</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                            <div class="p-3.5 rounded-xl bg-canvas border border-line"><p class="font-bold text-ink">Card → Detail</p><p class="text-brandGray mt-1">Shared-element container transform (280ms, Standard Decelerate).</p></div>
+                            <div class="p-3.5 rounded-xl bg-canvas border border-line"><p class="font-bold text-ink">Gallery Swiping</p><p class="text-brandGray mt-1">Horizontal pager with subtle pill dot morphing and pinch-to-zoom.</p></div>
+                            <div class="p-3.5 rounded-xl bg-canvas border border-line"><p class="font-bold text-ink">Filter Bottom Sheet</p><p class="text-brandGray mt-1">Modal sheet slide-up (240ms) with 35% scrim and drag handle.</p></div>
+                            <div class="p-3.5 rounded-xl bg-canvas border border-line"><p class="font-bold text-ink">Favorite & Validation</p><p class="text-brandGray mt-1">1.15x subtle scale bounce on heart tap; inline non-blocking errors.</p></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           8. WORKSPACE CONTROLLERS & MASTER RENDER
+           ========================================================================= */
+        function setWorkspace(ws) {
+            ui.workspace = ws;
+            document.getElementById('workspace-gallery').classList.toggle('hidden', ws !== 'gallery');
+            document.getElementById('workspace-focus').classList.toggle('hidden', ws !== 'focus');
+            document.getElementById('workspace-system').classList.toggle('hidden', ws !== 'system');
+            document.getElementById('flow-filter-bar').classList.toggle('hidden', ws !== 'gallery');
+
+            ['gallery', 'focus', 'system'].forEach(k => {
+                const btn = document.getElementById('tab-' + k);
+                btn.className = k === ws
+                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-brandBlue text-white'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors text-brandGray hover:text-ink';
+            });
+            renderApp();
+        }
+
+        function setFlowFilter(flow) {
+            ui.flowFilter = flow;
+            document.querySelectorAll('.flow-pill').forEach(btn => {
+                const active = btn.getAttribute('data-flow') === flow;
+                btn.className = active
+                    ? 'flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-brandBlue text-white'
+                    : 'flow-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium text-brandGray hover:bg-canvas';
+            });
+            renderApp();
+        }
+
+        function openFocus(num) {
+            ui.focusScreenNum = num;
+            setWorkspace('focus');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function jumpFocus(num) {
+            ui.focusScreenNum = num;
+            if (ui.workspace === 'gallery') {
+                const target = screensCatalog.find(s => s.num === num);
+                if (target) toast(`Navigated → Screen ${target.num}: ${target.title}`);
+            }
+            renderApp();
+        }
+
+        function renderApp() {
+            // Topbar Logo
+            const topLogo = document.getElementById('topbar-logo');
+            if (topLogo) topLogo.innerHTML = attaieLogo('sm');
+
+            // 1. Gallery Grid
+            if (ui.workspace === 'gallery') {
+                const filtered = ui.flowFilter === 'all'
+                    ? screensCatalog
+                    : screensCatalog.filter(s => s.flow === ui.flowFilter);
+
+                document.getElementById('screens-grid').innerHTML = filtered.map(meta =>
+                    androidFrame(meta, renderScreenContent(meta.num), meta.num === '01')
+                ).join('');
+            }
+
+            // 2. Focus 1:1 Mode
+            if (ui.workspace === 'focus') {
+                const activeMeta = screensCatalog.find(s => s.num === ui.focusScreenNum) || screensCatalog[0];
+                document.getElementById('focus-screen-list').innerHTML = screensCatalog.map(s => `
+                    <button onclick="openFocus('${s.num}')" class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-xs transition-colors ${s.num===activeMeta.num ? 'bg-brandBlue text-white font-bold' : 'text-ink hover:bg-canvas'}">
+                        <span class="truncate">${s.num}. ${s.title}</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
+                    </button>
+                `).join('');
+
+                document.getElementById('focus-device-slot').innerHTML =
+                    androidFrame(activeMeta, renderScreenContent(activeMeta.num), activeMeta.num === '01');
+
+                document.getElementById('focus-annotations').innerHTML = `
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-brandBlue">Screen ${activeMeta.num} Specification</span>
+                        <h3 class="font-display text-base font-bold text-ink mt-0.5">${activeMeta.title}</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-brandGray">${activeMeta.notes}</p>
+                    <div class="pt-3 border-t border-line space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-brandGray">Reference Canvas</span><span class="font-semibold text-ink">393 × 852 dp</span></div>
+                        <div class="flex justify-between"><span class="text-brandGray">Bottom Navigation</span><span class="font-semibold text-ink">${activeMeta.nav ? '5-Tab Persistent' : 'Hidden (Focused Flow)'}</span></div>
+                        <div class="flex justify-between"><span class="text-brandGray">Localization</span><span class="font-semibold text-ink">English (RTL Ready)</span></div>
+                    </div>
+                    <div class="pt-2 flex gap-2">
+                        <button onclick="stepFocus(-1)" class="flex-1 py-2 rounded-xl border border-line text-xs font-semibold text-ink">Previous</button>
+                        <button onclick="stepFocus(1)" class="flex-1 py-2 rounded-xl bg-brandBlue text-white text-xs font-semibold">Next Screen</button>
+                    </div>
+                `;
+            }
+
+            // 3. Design System View
+            if (ui.workspace === 'system') {
+                document.getElementById('design-system-root').innerHTML = renderDesignSystem();
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function stepFocus(dir) {
+            const idx = screensCatalog.findIndex(s => s.num === ui.focusScreenNum);
+            const next = (idx + dir + screensCatalog.length) % screensCatalog.length;
+            openFocus(screensCatalog[next].num);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => renderApp());
+    </script>
+</body>
+</html>

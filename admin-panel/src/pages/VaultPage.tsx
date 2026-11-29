@@ -1,21 +1,18 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { DigitalVault } from '../../../shared/DigitalVault';
+import { adminVaultHeaders, adminVaultTransport, getAdminVaultSessionGeneration, getApiBase, subscribeAdminVaultSession } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 export default function VaultPage() {
   const { firebaseUser } = useAuth();
-  const userName = firebaseUser?.displayName || firebaseUser?.email || 'Admin Staff';
-  const userUid = firebaseUser?.uid || 'admin';
-
+  const generation = useSyncExternalStore(subscribeAdminVaultSession, getAdminVaultSessionGeneration);
   return (
-    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
+    <div className="admin-vault" style={{ maxWidth: '1400px', marginInline: 'auto' }}>
       <DigitalVault
-        apiBaseUrl="/api"
-        currentUser={{
-          name: userName,
-          role: 'admin',
-          uid: userUid,
-        }}
+        apiBaseUrl={getApiBase()}
+        sessionKey={`${generation}:${firebaseUser?.uid ?? ''}`}
+        requestHeaders={adminVaultHeaders}
+        transport={adminVaultTransport}
       />
     </div>
   );

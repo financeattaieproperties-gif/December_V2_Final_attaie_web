@@ -7,25 +7,25 @@
 
 .inventory-wizard {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 10px;
-  color: #1E293B;
+  color: var(--ap-ink);
 }
 
 .inventory-wizard .panel-heading {
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--ap-border);
 }
 
 .inventory-wizard .panel-heading h2,
 .inventory-wizard h3 {
-  color: #1E293B;
+  color: var(--ap-ink);
   margin: 0;
 }
 
 .inventory-editor {
   padding: 20px 24px;
-  background: #F8FAFC;
-  border-bottom: 1px solid #E2E8F0;
+  background: var(--ap-canvas);
+  border-bottom: 1px solid var(--ap-border);
 }
 
 .inventory-steps {
@@ -34,13 +34,13 @@
   gap: 8px;
   margin-bottom: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--ap-border);
 }
 
 .inventory-wizard .button {
-  background: #0072BC;
+  background: var(--ap-primary);
   color: #FFFFFF;
-  border: 1px solid #0072BC;
+  border: 1px solid var(--ap-primary);
   border-radius: 8px;
   font-weight: 600;
   font-size: 13px;
@@ -49,34 +49,34 @@
 }
 
 .inventory-wizard .button:hover:not(:disabled) {
-  background: #005E9B;
-  border-color: #005E9B;
+  background: var(--ap-primary);
+  border-color: var(--ap-primary);
 }
 
 .inventory-wizard .button:focus-visible {
-  outline: 2px solid #0072BC;
+  outline: 2px solid var(--ap-primary);
   outline-offset: 2px;
 }
 
 .inventory-wizard .button.secondary {
   background: #FFFFFF;
-  color: #1E293B;
-  border: 1px solid #E2E8F0;
+  color: var(--ap-ink);
+  border: 1px solid var(--ap-border);
 }
 
 .inventory-wizard .button.secondary:hover:not(:disabled) {
-  background: #F1F5F9;
-  border-color: #CBD5E1;
+  background: var(--ap-canvas);
+  border-color: var(--ap-border);
 }
 
 .inventory-steps .button.secondary {
-  color: #818285;
+  color: var(--ap-muted);
 }
 
 .inventory-steps .button.secondary:hover:not(:disabled) {
-  background: #E6F2FA;
-  border-color: #0072BC;
-  color: #0072BC;
+  background: var(--ap-primary-soft);
+  border-color: var(--ap-primary);
+  color: var(--staff-link);
 }
 
 .inventory-wizard .field {
@@ -84,7 +84,7 @@
 }
 
 .inventory-wizard .field span {
-  color: #818285;
+  color: var(--ap-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -94,8 +94,8 @@
   max-width: 100%;
   box-sizing: border-box;
   background: #FFFFFF;
-  color: #1E293B;
-  border: 1px solid #E2E8F0;
+  color: var(--ap-ink);
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   padding: 8px 10px;
   font-variant-numeric: tabular-nums;
@@ -103,13 +103,13 @@
 
 .inventory-wizard .field input:focus,
 .inventory-wizard .field select:focus {
-  border-color: #0072BC;
-  outline: 2px solid #E6F2FA;
+  border-color: var(--ap-primary);
+  outline: 2px solid var(--ap-primary-soft);
   outline-offset: 0;
 }
 
 .inventory-floor-set {
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   background: #FFFFFF;
   border-radius: 8px;
   margin-block: 14px;
@@ -129,7 +129,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #1E293B;
+  color: var(--ap-ink);
 }
 
 .inventory-agent {
@@ -143,7 +143,7 @@
   height: 120px;
   object-fit: cover;
   border-radius: 8px;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   background: #FFFFFF;
 }
 
@@ -151,7 +151,7 @@
   max-width: 100%;
   overflow-x: auto;
   margin-block: 14px;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   background: #FFFFFF;
 }
@@ -164,22 +164,22 @@
 }
 
 .inventory-wizard th {
-  background: #F8FAFC;
-  color: #818285;
+  background: var(--ap-canvas);
+  color: var(--ap-muted);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--ap-border);
   padding: 10px 12px;
   text-align: start;
   white-space: nowrap;
 }
 
 .inventory-wizard td {
-  color: #1E293B;
+  color: var(--ap-ink);
   font-size: 13px;
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--ap-border);
   padding: 10px 12px;
   vertical-align: middle;
 }
@@ -189,12 +189,12 @@
 }
 
 .inventory-wizard tbody tr:hover {
-  background: #F8FAFC;
+  background: var(--ap-canvas);
 }
 
 .inventory-wizard td small {
   display: block;
-  color: #818285;
+  color: var(--ap-muted);
   font-size: 11px;
   margin-top: 2px;
 }
@@ -213,14 +213,14 @@
 
 .inventory-wizard fieldset {
   min-width: 0;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   padding: 14px;
   background: #FFFFFF;
 }
 
 .inventory-wizard fieldset legend {
-  color: #818285;
+  color: var(--ap-muted);
   font-size: 12px;
   font-weight: 600;
   padding: 0 6px;
@@ -228,7 +228,7 @@
 
 .inventory-summary-card {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -237,12 +237,12 @@
 .inventory-meta {
   margin: 4px 0 0;
   font-size: 12px;
-  color: #818285;
+  color: var(--ap-muted);
 }
 
 .inventory-project-card {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 10px;
   margin: 0 24px 16px;
   padding: 16px 20px;
@@ -251,10 +251,10 @@
 .inventory-empty {
   margin: 0 24px 20px;
   padding: 18px 14px;
-  border: 1px dashed #E2E8F0;
+  border: 1px dashed var(--ap-border);
   border-radius: 8px;
-  background: #F8FAFC;
-  color: #818285;
+  background: var(--ap-canvas);
+  color: var(--ap-muted);
   font-size: 13px;
   text-align: center;
 }
@@ -266,8 +266,8 @@
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
-  background: #E6F2FA;
-  color: #0072BC;
+  background: var(--ap-primary-soft);
+  color: var(--staff-link);
   border: 1px solid #BFDBFE;
   vertical-align: middle;
 }
@@ -279,26 +279,26 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: capitalize;
-  background: #F1F5F9;
-  color: #818285;
+  background: var(--ap-canvas);
+  color: var(--ap-muted);
 }
 
 .inventory-status-badge.status-active,
 .inventory-status-badge.status-available {
-  background: #E8F7EE;
-  color: #14A850;
+  background: var(--ap-positive-soft);
+  color: var(--staff-positive-text);
 }
 
 .inventory-status-badge.status-presale {
-  background: #E6F2FA;
-  color: #0072BC;
+  background: var(--ap-primary-soft);
+  color: var(--staff-link);
 }
 
 .occupancy-card {
   margin: 20px 24px;
   padding: 18px 20px;
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 10px;
   min-width: 0;
   font-variant-numeric: tabular-nums;
@@ -317,13 +317,13 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #1E293B;
+  color: var(--ap-ink);
 }
 
 .occupancy-subtitle {
   margin: 4px 0 0;
   font-size: 12px;
-  color: #818285;
+  color: var(--ap-muted);
 }
 
 .occupancy-kpis {
@@ -333,8 +333,8 @@
 }
 
 .occupancy-kpi {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: var(--ap-canvas);
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   padding: 8px 12px;
   min-width: 104px;
@@ -347,14 +347,14 @@
   gap: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: #818285;
+  color: var(--ap-muted);
 }
 
 .occupancy-kpi-value {
   display: block;
   font-size: 18px;
   font-weight: 700;
-  color: #1E293B;
+  color: var(--ap-ink);
   line-height: 1.25;
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
@@ -362,7 +362,7 @@
 
 .occupancy-kpi-meta {
   font-size: 11px;
-  color: #818285;
+  color: var(--ap-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -376,10 +376,10 @@
 
 .occupancy-empty {
   padding: 18px 14px;
-  border: 1px dashed #E2E8F0;
+  border: 1px dashed var(--ap-border);
   border-radius: 8px;
-  background: #F8FAFC;
-  color: #818285;
+  background: var(--ap-canvas);
+  color: var(--ap-muted);
   font-size: 13px;
   text-align: center;
 }
@@ -392,8 +392,8 @@
 }
 
 .occupancy-panel {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: var(--ap-canvas);
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   padding: 14px;
   min-width: 0;
@@ -404,7 +404,7 @@
 .occupancy-panel-label {
   font-size: 11px;
   font-weight: 700;
-  color: #818285;
+  color: var(--ap-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-bottom: 8px;
@@ -429,13 +429,13 @@
 .occupancy-pie-center strong {
   font-size: 19px;
   font-weight: 700;
-  color: #1E293B;
+  color: var(--ap-ink);
   line-height: 1.1;
 }
 
 .occupancy-pie-center span {
   font-size: 11px;
-  color: #818285;
+  color: var(--ap-muted);
   font-weight: 600;
 }
 
@@ -446,7 +446,7 @@
   gap: 12px;
   margin-top: 8px;
   font-size: 12px;
-  color: #1E293B;
+  color: var(--ap-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -463,12 +463,12 @@
 
 .occupancy-tooltip {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--ap-border);
   border-radius: 8px;
   padding: 8px 10px;
   box-shadow: 0 4px 12px rgba(30, 41, 59, 0.08);
   font-size: 12px;
-  color: #1E293B;
+  color: var(--ap-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -482,7 +482,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  color: #818285;
+  color: var(--ap-muted);
 }
 
 .occupancy-tooltip-row span {
@@ -492,7 +492,7 @@
 }
 
 .occupancy-tooltip-row strong {
-  color: #1E293B;
+  color: var(--ap-ink);
 }
 
 @media (max-width: 760px) {

@@ -1,5 +1,19 @@
 # UI Variant 1 — Complete Implementation Plan & Progress Tracker
 
+## Current architectural update — 29 November 2026
+
+The owner-selected palette `#FFFFFF #F6F8FA #171A1F #545454 #298FCE #19A64F` supersedes historical colors below. Current evidence: `docs/verification/2026-11-28/README.md`. Historical checkmarks are not fresh release proof.
+
+- [x] Public discovery, details and forms; existing project carousel/explorer preserved.
+- [x] Admin web/Electron: all 25 routes, shared controls and private Vault bridge.
+- [x] CEO and Management/HR: all allowed pages, review controls and mobile/RTL navigation.
+- [x] Sales Leader, Sales and Call Center: every allowed page, mobile navigation and existing offline contracts.
+- [x] Finance, Marketing/Editor/Videographer and Engineering/Architect/Graphic/3D: all role routes.
+- [x] Customer web: 24 screens and mobile Dari fixture checks.
+- [x] Customer Android: 24 routes in each language, settled device screenshots and blue primary actions.
+- [x] Sales Android/iOS web assets and desktop web bundles rebuilt with preview disabled; Sales Android debug APK built.
+
+
 > **Default Standard Notice:** **UI Variant 1 (Minimal Architectural Split-Rail — Logo Tri-Color Edition)** is the mandatory default UX/UI standard for all current and future Attaie Properties V2 dashboards across **Web**, **Android (`sales-android`)**, **iOS (`sales-ios`)**, and **PC Desktop (`admin-panel` Electron & `callcenter-desktop`)**.
 >
 > **Agent Rule:** Work **dashboard by dashboard**. After implementing and verifying (`tsc --noEmit` + build) each dashboard, mark its checkboxes `[x]` in this file with the date/notes.

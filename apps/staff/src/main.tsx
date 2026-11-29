@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
@@ -108,6 +108,7 @@ import {
 } from "./components/GoogleWorkspaceIntegration";
 import type { DateRange } from "./components/ui/date-range-picker";
 import { DigitalVault } from "./components/DigitalVault";
+import { staffVaultApiBase, staffVaultHeaders } from "./api";
 import {
   type ModalState,
   type Page,
@@ -140,11 +141,17 @@ import {
 import { DepartmentForm, StaffForm } from "./components/StaffAdminModals";
 import { Login } from "./components/StaffLoginView";
 import { OverviewWorkspace } from "./components/OverviewWorkspace";
+import { CustomerReviewWorkspace } from "./components/CustomerReviewWorkspace";
 import { CrmRecordsWorkspace } from "./components/CrmRecordsWorkspace";
 import { ProfileWorkspace } from "./components/ProfileWorkspace";
+import { MobileWorkspaceNavigation } from "./components/MobileWorkspaceNavigation";
+import { setupArchitecturalMotion } from "../../../packages/customer-design-system/interactions.mjs";
+import "swiper/css";
 import "../../../shared/alabaster-dashboard.css";
 import "./styles.css";
 import "./callcenter-theme.css";
+import "../../../packages/customer-design-system/styles.css";
+import "./architectural.css";
 
 function App() {
   const [language, setLanguage] = useState<"en" | "fa">(() =>
@@ -157,6 +164,7 @@ function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [starting, setStarting] = useState(true);
   const [page, setPage] = useState<Page>(() => pageFromPath());
+  const workspaceRef = useRef<HTMLElement>(null);
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -223,13 +231,16 @@ function App() {
 
   const activeRole: Role = session?.user?.role || (management ? "ceo" : "callcenter");
   const isCallCenterOnly = activeRole === "callcenter" && !isDashboardPath && !management;
+  const effectiveLanguage = isCallCenterOnly ? "en" : language;
+  const userId = session?.user?.id;
 
   useEffect(() => {
-    const effectiveLang = isCallCenterOnly ? "en" : language;
-    document.documentElement.lang = effectiveLang;
-    document.documentElement.dir = effectiveLang === "fa" ? "rtl" : "ltr";
-    if (!isCallCenterOnly) localStorage.setItem("staff-language", effectiveLang);
-  }, [language, isCallCenterOnly]);
+    document.documentElement.lang = effectiveLanguage;
+    document.documentElement.dir = effectiveLanguage === "fa" ? "rtl" : "ltr";
+    if (!isCallCenterOnly) localStorage.setItem("staff-language", effectiveLanguage);
+  }, [effectiveLanguage, isCallCenterOnly]);
+
+  useLayoutEffect(() => setupArchitecturalMotion(workspaceRef.current), [page, userId]);
 
   useEffect(() => {
     const restoreOfflineSession = () => {
@@ -1150,8 +1161,8 @@ function App() {
                           marginInlineStart: "auto",
                           padding: "1px 7px",
                           borderRadius: 999,
-                          background: page === id ? "#FFFFFF" : "#E6F2FA",
-                          color: "#0072BC",
+                          background: page === id ? "#FFFFFF" : "var(--ap-primary-soft)",
+                          color: "var(--staff-link)",
                           fontSize: 10.5,
                           fontWeight: 700,
                           fontVariantNumeric: "tabular-nums",
@@ -1193,6 +1204,7 @@ function App() {
                       type="button"
                       data-testid={`nav-tab-${id}`}
                       className={`nav-item quick-jump-item ${page === id ? "selected" : ""}`}
+                      aria-current={page === id ? "page" : undefined}
                       onClick={() => navigate(id)}
                     >
                       <Icon size={14} />
@@ -1204,8 +1216,8 @@ function App() {
                           className="quick-jump-tag"
                           title={`${deptCount} ${t("Employees")}`}
                           style={{
-                            background: "#E6F2FA",
-                            color: "#0072BC",
+                            background: "var(--ap-primary-soft)",
+                            color: "var(--staff-link)",
                             fontWeight: 700,
                             fontVariantNumeric: "tabular-nums",
                           }}
@@ -1245,7 +1257,8 @@ function App() {
           <div className="breadcrumbs">
             <button
               className="icon-button mobile-menu"
-              aria-label="Open navigation"
+              aria-label={t("Open navigation")}
+              aria-expanded={menu}
               onClick={() => setMenu(true)}
             >
               <Menu size={20} />
@@ -1263,18 +1276,17 @@ function App() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
-                  background: "#E6F2FA",
-                  border: "1px solid #0072BC",
+                  background: "var(--ap-primary-soft)",
+                  border: "1px solid var(--ap-primary)",
                   borderRadius: "6px",
                   padding: "3px 8px",
-                  marginRight: "6px",
                 }}
               >
                 <span
                   style={{
                     fontSize: "11px",
                     fontWeight: 700,
-                    color: "#0072BC",
+                    color: "var(--staff-link)",
                     textTransform: "uppercase",
                     letterSpacing: "0.5px",
                   }}
@@ -1287,10 +1299,9 @@ function App() {
                   style={{
                     background: "transparent",
                     border: "none",
-                    color: "#005E9B",
+                    color: "var(--staff-link)",
                     fontSize: "12px",
                     fontWeight: 600,
-                    outline: "none",
                     cursor: "pointer",
                   }}
                   onChange={(e) => {
@@ -1377,7 +1388,7 @@ function App() {
               </button>
             )}
             {isNotificationSupported && (panelSpec.panelId === "sales" || isDashboardPath) && (
-              <div style={{ position: "relative" }}>
+              <div className="header-notification-anchor">
                 <button
                   type="button"
                   className={`header-notification-btn ${
@@ -1503,10 +1514,9 @@ function App() {
             </span>
           </div>
         </header>
-        <main className="content">
-          <div className="page-heading">
+        <main className="content" ref={workspaceRef}>
+          <div className="page-heading" data-ap-motion>
             <div>
-              <div className="eyebrow">{t("ATTAIE WORKSPACE")}</div>
               <h1>{t(headings[page][0])}</h1>
               <p>{t(headings[page][1])}</p>
             </div>
@@ -1714,6 +1724,10 @@ function App() {
             />
           )}
 
+          {page === "overview" && (activeRole === "ceo" || activeRole === "manager") && (
+            <CustomerReviewWorkspace key={`${session.user.id}:${activeRole}`} language={language} preview={isPreview} />
+          )}
+
           {/* Phase 2: Pre-Sale Projects & Apartments Wizard */}
           {page === "projects" && (
             <ProjectInventoryWizard
@@ -1865,12 +1879,9 @@ function App() {
           {page === "vault" && (
             <div style={{ marginTop: 8 }}>
               <DigitalVault
-                currentUser={{
-                  name: session?.user?.name || "Staff Member",
-                  role: activeRole,
-                  uid: String(session?.user?.id || ""),
-                }}
-                apiBaseUrl="/api"
+                apiBaseUrl={staffVaultApiBase()}
+                sessionKey={`${session?.user.id}:${activeRole}:${session?.csrfToken}`}
+                requestHeaders={staffVaultHeaders}
               />
             </div>
           )}
@@ -1926,10 +1937,11 @@ function App() {
               </motion.button>
             )}
         </AnimatePresence>
-        <nav
-          className="mobile-bottom-nav"
-          aria-label={t("Workspace")}
-          data-testid="mobile-bottom-nav"
+        <MobileWorkspaceNavigation
+          activePage={page}
+          count={mobileTabs.length}
+          direction={effectiveLanguage === "fa" ? "rtl" : "ltr"}
+          label={t("Workspace")}
         >
           {mobileTabs.map((item) => {
             const Icon = item.icon as React.ElementType;
@@ -1937,36 +1949,38 @@ function App() {
             const overdueCount =
               item.id === "followups" ? data?.counts.overtime || 0 : 0;
             return (
-              <button
-                key={`mobile-nav-${item.id}`}
-                type="button"
-                data-testid={`mobile-nav-${item.id}`}
-                className={`mobile-bottom-nav-btn ${isActive ? "active" : ""}`}
-                onClick={() => navigate(item.id as Page)}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="mobile-nav-pill"
-                    className="mobile-nav-pill"
-                    transition={{ type: "spring", bounce: 0.15, visualDuration: 0.25 }}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="mobile-bottom-nav-icon">
-                  <Icon size={18} />
-                  {overdueCount > 0 && (
-                    <span className="mobile-bottom-nav-badge">
-                      {overdueCount}
-                    </span>
+              <div className="swiper-slide" key={item.id}>
+                <button
+                  type="button"
+                  data-testid={`mobile-nav-${item.id}`}
+                  className={`mobile-bottom-nav-btn ${isActive ? "active" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => navigate(item.id as Page)}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-nav-pill"
+                      className="mobile-nav-pill"
+                      transition={{ type: "spring", bounce: 0.15, visualDuration: 0.25 }}
+                      aria-hidden="true"
+                    />
                   )}
-                </span>
-                <span className="mobile-bottom-nav-label">
-                  {t(item.mobileLabel || item.label)}
-                </span>
-              </button>
+                  <span className="mobile-bottom-nav-icon">
+                    <Icon size={18} />
+                    {overdueCount > 0 && (
+                      <span className="mobile-bottom-nav-badge">
+                        {overdueCount}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mobile-bottom-nav-label">
+                    {t(item.mobileLabel || item.label)}
+                  </span>
+                </button>
+              </div>
             );
           })}
-        </nav>
+        </MobileWorkspaceNavigation>
       </div>
       {modal && (
         <Modal
@@ -2083,6 +2097,7 @@ function App() {
 
 
 
+document.documentElement.dataset.attaieUi = "architectural";
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user">
     <App />

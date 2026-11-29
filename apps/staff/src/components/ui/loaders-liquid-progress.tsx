@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { motion, useSpring, useTransform } from "motion/react";
+import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 
 export interface LoaderLiquidProgressProps
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -12,32 +12,20 @@ export interface LoaderLiquidProgressProps
 
 const colorSchemes = {
   emerald: {
-    barBg: "linear-gradient(90deg, #14A850 0%, #0072BC 100%)",
-    glow: "0 0 10px rgba(20, 168, 80, 0.35)",
-    bubble: "rgba(232, 247, 238, 0.7)",
-    text: "#14A850",
-    border: "#BBF7D0",
+    barBg: "var(--ap-positive)",
+    text: "var(--staff-positive-text)",
   },
   amber: {
-    barBg: "linear-gradient(90deg, #D97706 0%, #F59E0B 100%)",
-    glow: "0 0 10px rgba(245, 158, 11, 0.35)",
-    bubble: "rgba(254, 243, 199, 0.7)",
-    text: "#D97706",
-    border: "#FDE68A",
+    barBg: "var(--ap-warning)",
+    text: "var(--ap-warning)",
   },
   blue: {
-    barBg: "linear-gradient(90deg, #0072BC 0%, #005E9B 100%)",
-    glow: "0 0 10px rgba(0, 114, 188, 0.35)",
-    bubble: "rgba(230, 242, 250, 0.7)",
-    text: "#0072BC",
-    border: "#BAE6FD",
+    barBg: "var(--ap-primary)",
+    text: "var(--staff-link)",
   },
   violet: {
-    barBg: "linear-gradient(90deg, #0072BC 0%, #14A850 100%)",
-    glow: "0 0 10px rgba(0, 114, 188, 0.35)",
-    bubble: "rgba(230, 242, 250, 0.7)",
-    text: "#0072BC",
-    border: "#E2E8F0",
+    barBg: "var(--ap-primary)",
+    text: "var(--staff-link)",
   },
 };
 
@@ -53,6 +41,7 @@ export function LoaderLiquidProgress({
 }: LoaderLiquidProgressProps) {
   const clamped = Math.max(0, Math.min(100, progress));
   const scheme = colorSchemes[colorScheme] || colorSchemes.emerald;
+  const reduceMotion = useReducedMotion();
 
   const springProgress = useSpring(clamped, {
     stiffness: 100,
@@ -90,7 +79,7 @@ export function LoaderLiquidProgress({
             justifyContent: "space-between",
             fontSize: 12,
             fontWeight: 600,
-            color: "#475569",
+            color: "var(--ap-muted)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -119,8 +108,8 @@ export function LoaderLiquidProgress({
           overflow: "hidden",
           borderRadius: 999,
           padding: 2,
-          background: "#F1F5F9",
-          border: `1px solid ${scheme.border}`,
+          background: "var(--ap-canvas)",
+          border: "1px solid var(--ap-border)",
         }}
       >
         {/* Animated Liquid Bar */}
@@ -128,64 +117,11 @@ export function LoaderLiquidProgress({
           style={{
             position: "relative",
             height: "100%",
-            width,
+            width: reduceMotion ? `${clamped}%` : width,
             borderRadius: 999,
             background: scheme.barBg,
-            boxShadow: scheme.glow,
           }}
-        >
-          {/* Wave & Shimmer Highlights */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              overflow: "hidden",
-              borderRadius: 999,
-            }}
-          >
-            <motion.div
-              style={{
-                position: "absolute",
-                top: 0,
-                bottom: 0,
-                width: 96,
-                background:
-                  "linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent)",
-              }}
-              animate={{ x: ["-100%", "400%"] }}
-              transition={{
-                duration: 1.8,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
-          </div>
-
-          {/* Liquid droplet bubble at the leading edge */}
-          {clamped > 3 && clamped < 99 && (
-            <motion.span
-              style={{
-                position: "absolute",
-                top: -2,
-                right: 0,
-                width: 12,
-                height: 12,
-                borderRadius: "50%",
-                background: scheme.bubble,
-                filter: "blur(1.5px)",
-              }}
-              animate={{
-                scale: [0.9, 1.25, 0.9],
-                opacity: [0.6, 0.9, 0.6],
-              }}
-              transition={{
-                duration: 1.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
-          )}
-        </motion.div>
+        />
       </div>
     </div>
   );

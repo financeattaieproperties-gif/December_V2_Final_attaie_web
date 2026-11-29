@@ -22,7 +22,7 @@ const S = {
   select:   { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.88rem', outline: 'none', background: V1.surface, boxSizing: 'border-box' as const, color: V1.ink } as const,
   textarea: { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.88rem', minHeight: 120, resize: 'vertical' as const, outline: 'none', boxSizing: 'border-box' as const, color: V1.ink } as const,
   footer:   { padding: '1.25rem 1.75rem', borderTop: `1px solid ${V1.slateSoft}`, display: 'flex', gap: '0.75rem', alignItems: 'center' } as const,
-  save:     { padding: '0.62rem 1.5rem', background: V1.blue, color: '#FFFFFF', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
+  save:     { padding: '0.62rem 1.5rem', background: V1.blue, color: 'var(--ap-ink)', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
   cancel:   { padding: '0.62rem 1.2rem', background: V1.surface, color: V1.ink, border: `1px solid ${V1.border}`, borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
   toast:    (ok: boolean): React.CSSProperties => ({
     padding: '0.65rem 1rem', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600,
@@ -244,7 +244,7 @@ export default function ProjectForm() {
           {/* Building Exterior Elevation Image — used by Interactive Explorer & Cover */}
           <div style={S.section}>
             <p style={S.secTitle}>Building Exterior Elevation Image (Interactive Explorer & Cover)</p>
-            <p style={{ fontSize: '0.82rem', color: '#64748b', marginTop: 0, marginBottom: '0.85rem' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--ap-muted)', marginTop: 0, marginBottom: '0.85rem' }}>
               Upload the building's front elevation photo or architectural 3D render. In the public project explorer, visitors can hover and select floors directly on this image.
             </p>
             <ImageUpload
@@ -256,7 +256,7 @@ export default function ProjectForm() {
           {/* Core details */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Core Details</p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div style={S.full}>
                 <label style={S.label}>Project Name *</label>
                 <input style={S.input} value={form.name} onChange={e => set('name', e.target.value)} required placeholder="e.g. Aria Residences" />
@@ -285,7 +285,7 @@ export default function ProjectForm() {
           {/* Units */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Unit Count Summary</p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div>
                 <label style={S.label}>Available Units</label>
                 <input style={S.input} type="number" min={0} value={form.available_units} onChange={e => set('available_units', Number(e.target.value))} />
@@ -300,7 +300,7 @@ export default function ProjectForm() {
           {/* Masterplan / Building Floor Plan Image */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Building Floor Plan / Masterplan (Typical Floor Layout)</p>
-            <p style={{ fontSize: '0.82rem', color: '#64748b', marginTop: 0, marginBottom: '0.85rem' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--ap-muted)', marginTop: 0, marginBottom: '0.85rem' }}>
               Upload the general floor plate or architectural masterplan. Displayed in the Dual-Pane Blueprint Viewer when inspecting floor levels.
             </p>
             <ImageUpload
@@ -395,7 +395,7 @@ export default function ProjectForm() {
               </span>
             )}
           </div>
-          <p style={{ fontSize: '0.82rem', color: '#64748b', marginTop: 0, marginBottom: '1.25rem' }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--ap-muted)', marginTop: 0, marginBottom: '1.25rem' }}>
             Add individual apartments for each floor. For each unit, you can attach both a <strong>2D Furnished Floor Plan</strong> (with furniture and dimensions) and a <strong>2D Technical Blueprint</strong> (architectural/CAD layout) for the public Interactive Explorer.
           </p>
 
@@ -438,22 +438,22 @@ export default function ProjectForm() {
             <div style={{ overflowX: 'auto', marginBottom: '1.5rem' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                 <thead>
-                  <tr style={{ background: '#f8fafc', textAlign: 'left', color: '#64748b' }}>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Unit #</th>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Title</th>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Specs</th>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Media &amp; Plans</th>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Price</th>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Status</th>
-                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>Actions</th>
+                  <tr style={{ background: 'var(--ap-canvas)', textAlign: 'left', color: 'var(--ap-muted)' }}>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Unit #</th>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Title</th>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Specs</th>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Media &amp; Plans</th>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Price</th>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Status</th>
+                    <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {isEdit ? units.map(u => (
-                    <tr key={u.id} style={{ borderBottom: '1px solid #f1f5f9', fontVariantNumeric: 'tabular-nums' }}>
-                      <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: '#1E293B', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{u.unit_number}</td>
+                    <tr key={u.id} style={{ borderBottom: '1px solid var(--ap-canvas)', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: 'var(--ap-ink)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{u.unit_number}</td>
                       <td style={{ padding: '0.6rem 0.75rem' }}>{u.title || '—'}</td>
-                      <td style={{ padding: '0.6rem 0.75rem', color: '#475569' }}>
+                      <td style={{ padding: '0.6rem 0.75rem', color: 'var(--ap-muted)' }}>
                         {[
                           u.floor !== null ? `Fl ${u.floor}` : null,
                           u.beds !== null ? `${u.beds} bd` : null,
@@ -467,12 +467,12 @@ export default function ProjectForm() {
                             <img
                               src={u.image_url}
                               alt="Cover"
-                              style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid #cbd5e1' }}
+                              style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--admin-control-border)' }}
                             />
                           ) : (
                             <span style={{
                               fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4,
-                              background: '#f1f5f9', color: '#94a3b8', fontWeight: 600,
+                              background: 'var(--ap-canvas)', color: 'var(--ap-muted)', fontWeight: 600,
                             }}>
                               No Cover
                             </span>
@@ -512,7 +512,7 @@ export default function ProjectForm() {
                         <div style={{ display: 'flex', gap: '0.4rem' }}>
                           <button
                             type="button"
-                            style={{ padding: '0.25rem 0.65rem', background: '#0072BC', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
+                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
                             onClick={() => startEditUnit(u)}
                           >
                             Edit
@@ -528,10 +528,10 @@ export default function ProjectForm() {
                       </td>
                     </tr>
                   )) : stagedUnits.map(su => (
-                    <tr key={su._tempId} style={{ borderBottom: '1px solid #f1f5f9', fontVariantNumeric: 'tabular-nums' }}>
-                      <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: '#1E293B', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{su.unit_number}</td>
+                    <tr key={su._tempId} style={{ borderBottom: '1px solid var(--ap-canvas)', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: 'var(--ap-ink)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>{su.unit_number}</td>
                       <td style={{ padding: '0.6rem 0.75rem' }}>{su.title || '—'}</td>
-                      <td style={{ padding: '0.6rem 0.75rem', color: '#475569' }}>
+                      <td style={{ padding: '0.6rem 0.75rem', color: 'var(--ap-muted)' }}>
                         {[
                           su.floor !== null ? `Fl ${su.floor}` : null,
                           su.beds !== null ? `${su.beds} bd` : null,
@@ -545,12 +545,12 @@ export default function ProjectForm() {
                             <img
                               src={su.image_url}
                               alt="Cover"
-                              style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid #cbd5e1' }}
+                              style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid var(--admin-control-border)' }}
                             />
                           ) : (
                             <span style={{
                               fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: 4,
-                              background: '#f1f5f9', color: '#94a3b8', fontWeight: 600,
+                              background: 'var(--ap-canvas)', color: 'var(--ap-muted)', fontWeight: 600,
                             }}>
                               No Cover
                             </span>
@@ -590,7 +590,7 @@ export default function ProjectForm() {
                         <div style={{ display: 'flex', gap: '0.4rem' }}>
                           <button
                             type="button"
-                            style={{ padding: '0.25rem 0.65rem', background: '#0072BC', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
+                            style={{ padding: '0.25rem 0.65rem', background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.78rem' }}
                             onClick={() => startEditStagedUnit(su)}
                           >
                             Edit
@@ -612,11 +612,11 @@ export default function ProjectForm() {
           )}
 
           {/* Unit Form */}
-          <form onSubmit={saveUnit} style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-            <p style={{ ...S.secTitle, marginBottom: '0.85rem', color: '#334155' }}>
+          <form onSubmit={saveUnit} style={{ background: 'var(--ap-canvas)', padding: '1.25rem', borderRadius: 10, border: '1px solid var(--ap-border)' }}>
+            <p style={{ ...S.secTitle, marginBottom: '0.85rem', color: 'var(--ap-ink)' }}>
               {editingUnitId ? 'Edit Apartment / Unit' : '+ Add Apartment / Unit'}
             </p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div>
                 <label style={S.label}>Unit Number *</label>
                 <input
@@ -714,7 +714,7 @@ export default function ProjectForm() {
                     ⇄ Drag &amp; Drop Reordering
                   </span>
                 </div>
-                <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 0, marginBottom: '0.5rem' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--ap-muted)', marginTop: 0, marginBottom: '0.5rem' }}>
                   Upload the primary Apartment Cover Photo and up to 8 apartment gallery photos. Drag and drop any card to rearrange display order—Slot 1 is always the primary cover photo.
                 </p>
                 <ApartmentGalleryReorder
@@ -734,7 +734,7 @@ export default function ProjectForm() {
               {/* Apartment Interior Video Walkthrough */}
               <div style={S.full}>
                 <label style={S.label}>Apartment Interior Video Walkthrough (Video URL or Direct Link)</label>
-                <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 0, marginBottom: '0.4rem' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--ap-muted)', marginTop: 0, marginBottom: '0.4rem' }}>
                   Paste a YouTube, Vimeo, or direct MP4 link showing an interior walkthrough tour of this apartment.
                 </p>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -756,8 +756,8 @@ export default function ProjectForm() {
                   )}
                 </div>
                 {unitForm.video_url && (
-                  <div style={{ marginTop: '0.75rem', padding: '0.75rem', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, color: '#1E293B' }}>
-                    <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.75rem', color: '#0072BC', fontWeight: 600 }}>
+                  <div style={{ marginTop: '0.75rem', padding: '0.75rem', background: 'var(--ap-canvas)', border: '1px solid var(--ap-border)', borderRadius: 8, color: 'var(--ap-ink)' }}>
+                    <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.75rem', color: 'var(--admin-link)', fontWeight: 600 }}>
                       Interior Video Preview:
                     </p>
                     {unitForm.video_url.includes('youtube.com') || unitForm.video_url.includes('youtu.be') ? (
@@ -792,7 +792,7 @@ export default function ProjectForm() {
                 <label style={S.label}>
                   2D Technical Blueprint (Optional Architectural CAD / Engineering Layout)
                 </label>
-                <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 0, marginBottom: '0.4rem' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--ap-muted)', marginTop: 0, marginBottom: '0.4rem' }}>
                   Architectural line blueprint, CAD, wall dimensions & MEP technical layout.
                 </p>
                 <ImageUpload

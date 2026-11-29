@@ -259,7 +259,7 @@ function PropertiesContent() {
     if (isProjects) {
       getProjects()
         .then((data) => setAllProjects(data))
-        .catch(() => setError('Failed to load. Please try again.'))
+        .catch(() => setError('inventoryState.loadError'))
         .finally(() => setLoading(false));
     } else {
       Promise.all([getProperties(), getAllProjectUnits()])
@@ -267,7 +267,7 @@ function PropertiesContent() {
           setAllProperties(propsData);
           setAllProjectUnits(unitsResp.items);
         })
-        .catch(() => setError('Failed to load. Please try again.'))
+        .catch(() => setError('inventoryState.loadError'))
         .finally(() => setLoading(false));
     }
   }, [isProjects]);
@@ -492,12 +492,9 @@ function PropertiesContent() {
       />
       <Navbar />
 
-      <div className="relative bg-brand-navy pt-32 pb-16 z-40">
-        <div className="absolute inset-0 islamic-pattern overflow-hidden pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent" />
+      <div className="site-section-heading relative pt-28 pb-10 z-40">
         <div ref={heroHeaderRef} className="container-custom relative z-10">
           <Breadcrumbs
-            variant="light"
             items={[
               {
                 label: isProjects
@@ -507,12 +504,8 @@ function PropertiesContent() {
             ]}
             className="mb-4"
           />
-          <p className="text-brand-gold text-xs font-bold uppercase tracking-[0.3em] mb-3 flex items-center gap-3">
-            <span className="inline-block w-8 h-[1px] bg-brand-gold/50" />
-            Kabul, Afghanistan
-          </p>
-          <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-6">
-            {isProjects ? 'Signature Projects' : 'Browse Properties'}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-brand-navy mb-6">
+            {t(isProjects ? 'landing.projectsTitle' : 'propertyBrowse.title')}
           </h1>
           <SearchBar
             value={searchQuery}
@@ -524,24 +517,25 @@ function PropertiesContent() {
       </div>
 
       {/* Tab bar with sliding active indicator */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-neutral-100 sticky top-0 z-40 shadow-sm">
+      <div className="site-section-heading sticky top-[73px] xl:top-[81px] z-40">
         <div className="container-custom flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {[
-              { label: 'Individual Properties', href: '/properties?category=individual', active: !isProjects },
-              { label: 'Signature Projects', href: '/projects', active: isProjects },
+              { label: t('propertyBrowse.individual'), href: '/properties?category=individual', active: !isProjects },
+              { label: t('landing.projectsTitle'), href: '/projects', active: isProjects },
             ].map((tab) => (
               <a
                 key={tab.label}
                 href={tab.href}
+                aria-current={tab.active ? "page" : undefined}
                 className={`relative px-5 py-2 rounded-lg text-sm font-bold transition-colors duration-200 ${
-                  tab.active ? 'text-white' : 'text-neutral-500 hover:text-brand-navy hover:bg-neutral-100'
+                  tab.active ? 'text-brand-navy' : 'text-neutral-500 hover:text-brand-navy hover:bg-neutral-100'
                 }`}
               >
                 {tab.active && (
                   <motion.span
                     layoutId="tab-bg"
-                    className="absolute inset-0 bg-brand-navy rounded-lg"
+                    className="absolute inset-0 site-selected rounded-lg"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -553,13 +547,13 @@ function PropertiesContent() {
           {/* Grid / Split / Interactive Map Toggle */}
           <div
             role="group"
-            aria-label="Switch between Grid and Map views"
+            aria-label={t('propertyBrowse.views')}
             className="inline-flex items-center gap-1 rounded-xl bg-neutral-100 p-1 border border-brand-navy/10"
           >
             {[
-              { id: 'grid' as const, label: 'Grid View', icon: LayoutGrid },
-              { id: 'split' as const, label: 'Split View', icon: Columns2 },
-              { id: 'map' as const, label: 'Map View', icon: MapIcon, count: mapItems.length },
+              { id: 'grid' as const, label: t('propertyBrowse.grid'), icon: LayoutGrid },
+              { id: 'split' as const, label: t('propertyBrowse.split'), icon: Columns2 },
+              { id: 'map' as const, label: t('propertyBrowse.map'), icon: MapIcon, count: mapItems.length },
             ].map((opt) => {
               const Icon = opt.icon;
               const active = viewMode === opt.id;
@@ -571,7 +565,7 @@ function PropertiesContent() {
                   onClick={() => handleViewModeChange(opt.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     active
-                      ? 'bg-brand-navy text-white shadow-xs'
+                      ? 'site-selected'
                       : 'text-neutral-600 hover:text-brand-navy'
                   }`}
                 >
@@ -581,7 +575,7 @@ function PropertiesContent() {
                     <span
                       className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold tabular-nums ${
                         active
-                          ? 'bg-brand-gold text-white'
+                          ? 'bg-brand-gold-lt text-brand-navy'
                           : 'bg-brand-navy/10 text-brand-navy'
                       }`}
                     >
@@ -606,19 +600,19 @@ function PropertiesContent() {
           <div className="flex-1 min-w-0">
             {/* Error state with retry */}
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 flex items-center justify-between gap-4">
-                <span>{error}</span>
+              <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 flex items-center justify-between gap-4">
+                <span>{t(error)}</span>
                 <button
                   type="button"
                   onClick={loadData}
                   className="text-sm font-semibold underline shrink-0 hover:text-red-900"
                 >
-                  Retry
+                  {t('inventoryState.retry')}
                 </button>
               </div>
             )}
 
-            <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+            {!error && <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-1 h-6 bg-brand-gold rounded-full" />
                 <AnimatePresence mode="wait">
@@ -641,8 +635,8 @@ function PropertiesContent() {
                       className="text-lg font-bold text-brand-navy tabular-nums"
                     >
                       {isProjects
-                        ? `${projects.length} Projects Available`
-                        : `${totalInventoryCount} Properties Found`}
+                        ? t('propertyBrowse.projectsCount', { count: projects.length })
+                        : t('propertyBrowse.propertiesCount', { count: totalInventoryCount })}
                     </motion.h2>
                   )}
                 </AnimatePresence>
@@ -682,7 +676,7 @@ function PropertiesContent() {
                         }
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-brand-navy/15 text-brand-navy text-xs font-semibold hover:border-brand-gold transition-colors cursor-pointer"
                       >
-                        <span>{tItem}</span>
+                        <span>{t(`propertyTypes.${tItem}`, tItem)}</span>
                         <X size={12} />
                       </button>
                     ))}
@@ -695,13 +689,13 @@ function PropertiesContent() {
                       className="inline-flex items-center gap-1 text-xs font-bold text-brand-gold hover:underline cursor-pointer ml-1"
                     >
                       <RotateCcw size={12} />
-                      <span>Reset all</span>
+                      <span>{t('clearAll')}</span>
                     </button>
                   </motion.div>
                 )}
-            </div>
+            </div>}
 
-            {viewMode === 'map' ? (
+            {!error && (viewMode === 'map' ? (
               <Suspense fallback={<MapSkeleton heightClass="h-[640px]" />}>
                 <AttaieGoogleMap
                   mode="multi-property"
@@ -718,7 +712,7 @@ function PropertiesContent() {
                     <div
                       role="status"
                       aria-busy="true"
-                      aria-label={isProjects ? 'Loading projects' : 'Loading properties'}
+                      aria-label={t(isProjects ? 'propertyBrowse.loadingProjects' : 'landing.loadingProperties')}
                       className={`grid grid-cols-1 md:grid-cols-2 ${
                         viewMode === 'split' ? '' : 'xl:grid-cols-3'
                       } gap-6`}
@@ -772,9 +766,9 @@ function PropertiesContent() {
                           <div className="w-20 h-20 rounded-full bg-brand-gold/10 flex items-center justify-center mb-6">
                             <SlidersHorizontal size={32} className="text-brand-gold" />
                           </div>
-                          <h3 className="text-xl font-bold text-brand-navy mb-2">No properties match your filters</h3>
+                          <h3 className="text-xl font-bold text-brand-navy mb-2">{t('propertyBrowse.noMatches')}</h3>
                           <p className="text-neutral-500 mb-6 max-w-xs">
-                            Try adjusting your search criteria to see more results.
+                            {t('propertyBrowse.adjustFilters')}
                           </p>
                           <button
                             type="button"
@@ -782,9 +776,9 @@ function PropertiesContent() {
                               setFilters(defaultFilters);
                               handleSearchChange('');
                             }}
-                            className="px-6 py-2.5 bg-brand-navy text-white rounded-lg font-semibold text-sm hover:bg-brand-navy-light transition-colors"
+                            className="ap-ui-primary text-sm"
                           >
-                            Clear All Filters
+                            {t('clearAll')}
                           </button>
                         </motion.div>
                       )}
@@ -858,7 +852,7 @@ function PropertiesContent() {
                   </div>
                 )}
               </div>
-            )}
+            ))}
           </div>
         </div>
       </div>

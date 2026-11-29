@@ -2,7 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './i18n/index';
 import './styles/globals.css';
+import '../packages/customer-design-system/styles.css';
+import './styles/architectural.css';
 import App from './App';
+
+document.documentElement.dataset.attaieUi = 'architectural';
 
 // Tier 1 Google Maps Platform Quota Defense (Demo Key)
 (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {

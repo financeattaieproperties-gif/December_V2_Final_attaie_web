@@ -116,7 +116,7 @@ export default function CareerForm() {
         <div style={S.card}>
           <div style={S.section}>
             <p style={S.secTitle}>Position Overview</p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div style={S.full}>
                 <label style={S.label}>Job Title *</label>
                 <input

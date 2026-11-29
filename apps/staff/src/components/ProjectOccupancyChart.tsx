@@ -44,9 +44,9 @@ interface CustomTooltipProps {
 }
 
 const COLORS = {
-  sold: '#0072BC',
-  available: '#14A850',
-  reserved: '#818285',
+  sold: 'var(--ap-primary)',
+  available: 'var(--ap-positive)',
+  reserved: 'var(--ap-muted)',
 };
 
 const isApartmentUnit = (u: InventoryApartment): boolean => !u.kind || u.kind === 'apartment';
@@ -332,20 +332,20 @@ export function ProjectOccupancyChart({ projects, language = 'en' }: ProjectOccu
                   layout="vertical"
                   margin={{ top: 6, right: 16, left: 8, bottom: 6 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--ap-border)" />
                   <XAxis
                     type="number"
                     domain={[0, 100]}
                     tickFormatter={(v) => `${v}%`}
-                    tick={{ fontSize: 11, fill: '#818285' }}
-                    axisLine={{ stroke: '#E2E8F0' }}
+                    tick={{ fontSize: 11, fill: 'var(--ap-muted)' }}
+                    axisLine={{ stroke: 'var(--ap-border)' }}
                     tickLine={false}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={92}
-                    tick={{ fontSize: 12, fill: '#1E293B', fontWeight: 600 }}
+                    tick={{ fontSize: 12, fill: 'var(--ap-ink)', fontWeight: 600 }}
                     axisLine={false}
                     tickLine={false}
                   />

@@ -18,7 +18,6 @@ import {
   MessageCircle,
   Phone,
   RotateCcw,
-  Check,
 } from 'lucide-react';
 import { PromoBanner } from './PromoBanner';
 import { PopularLocationsSection } from './PopularLocationsSection';
@@ -33,6 +32,7 @@ import { ExpandingCards } from '../ui/expanding-cards';
 import { mapProjectsToExpandingCards } from '../ui/demo';
 import { getProperties, getProjects, type Property, type Project } from '../../lib/dbService';
 import { LandingHeroBackground } from './LandingHeroBackground';
+import { setupArchitecturalMotion } from '../../../packages/customer-design-system/interactions.mjs';
 
 const WHATSAPP_NUMBER = '93782222279';
 
@@ -71,129 +71,30 @@ interface HeroSelectOption {
   value: string;
 }
 
-function HeroCustomSelect({
+function HeroSelect({
   id,
   label,
   value,
   options,
   onChange,
   icon: Icon,
-  hasRightDivider = false,
-  colSpanClass = 'lg:col-span-3',
 }: {
   id: string;
   label: string;
   value: string;
   options: HeroSelectOption[];
-  onChange: (nextVal: string) => void;
-  icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
-  hasRightDivider?: boolean;
-  colSpanClass?: string;
+  onChange: (value: string) => void;
+  icon: typeof MapPin;
 }) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const selectedOption = options.find((opt) => opt.value === value) || options[0];
-
-  useEffect(() => {
-    if (!open) return;
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
-
   return (
-    <div
-      ref={containerRef}
-      className={`${colSpanClass} relative flex items-center gap-3 px-4 py-2 ${
-        hasRightDivider ? 'lg:border-e border-neutral-200' : ''
-      }`}
-    >
-      <div
-        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-          open || value
-            ? 'bg-brand-gold text-white shadow-gold-sm border border-brand-gold'
-            : 'bg-brand-gold/15 text-brand-gold border border-brand-gold/25 shadow-2xs'
-        }`}
-      >
-        <Icon size={20} strokeWidth={2.2} />
+    <div className="site-search-field">
+      <label htmlFor={id}><Icon size={15} aria-hidden="true" />{label}</label>
+      <div className="site-search-select">
+        <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+        <ChevronDown size={15} aria-hidden="true" />
       </div>
-
-      <div className="flex-1 min-w-0">
-        <span
-          id={`${id}-label`}
-          className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider select-none"
-        >
-          {label}
-        </span>
-        <button
-          id={id}
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-labelledby={`${id}-label`}
-          onClick={() => setOpen((prev) => !prev)}
-          className="w-full flex items-center justify-between gap-2 text-start font-bold text-sm text-brand-navy hover:text-brand-gold focus:outline-none cursor-pointer pt-0.5 transition-colors group"
-        >
-          <span className="truncate">{selectedOption.label}</span>
-          <ChevronDown
-            size={16}
-            strokeWidth={2.4}
-            className={`text-brand-navy/60 shrink-0 transition-all duration-200 ${
-              open ? 'rotate-180 text-brand-gold' : 'group-hover:text-brand-gold'
-            }`}
-          />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            role="listbox"
-            aria-labelledby={`${id}-label`}
-            className="absolute start-2 end-2 top-[calc(100%+10px)] z-50 rounded-2xl bg-white/98 backdrop-blur-xl border border-brand-navy/12 shadow-brand-xl p-1.5 max-h-56 overflow-y-auto custom-scrollbar"
-          >
-            {options.map((opt) => {
-              const isSelected = opt.value === value;
-              return (
-                <button
-                  key={opt.value || opt.label}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-start ${
-                    isSelected
-                      ? 'bg-brand-navy text-white shadow-xs'
-                      : 'text-brand-navy hover:bg-brand-ivory hover:text-brand-gold'
-                  }`}
-                >
-                  <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check size={16} strokeWidth={2.5} className="text-brand-gold-lt shrink-0" />}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
@@ -201,22 +102,27 @@ function HeroCustomSelect({
 export const LandingPageContent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => setupArchitecturalMotion(heroRef.current), []);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All');
   const [properties, setProperties] = useState<Property[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loadingFeatured, setLoadingFeatured] = useState(true);
+  const [featuredError, setFeaturedError] = useState(false);
+  const [featuredRetry, setFeaturedRetry] = useState(0);
 
   const kabulLocations: HeroSelectOption[] = [
     { label: t('landing.allKabul'), value: '' },
     { label: t('locations.wakName'), value: 'Wazir Akbar Khan' },
     { label: t('locations.snName'), value: 'Shahr-e-Naw' },
-    { label: 'Sherpur', value: 'Sherpur' },
-    { label: 'Karte Parwan', value: 'Karte Parwan' },
-    { label: 'Karte Char', value: 'Karte Char' },
-    { label: 'Karte Se', value: 'Karte Se' },
-    { label: 'Kolola Pushta', value: 'Kolola Pushta' },
-    { label: 'Darulaman', value: 'Darulaman' },
-    { label: 'Microrayan', value: 'Microrayan' },
+    { label: t('locations.sherpur'), value: 'Sherpur' },
+    { label: t('locations.karteParwan'), value: 'Karte Parwan' },
+    { label: t('locations.karteChar'), value: 'Karte Char' },
+    { label: t('locations.karteSe'), value: 'Karte Se' },
+    { label: t('locations.kololaPushta'), value: 'Kolola Pushta' },
+    { label: t('locations.darulaman'), value: 'Darulaman' },
+    { label: t('locations.microrayan'), value: 'Microrayan' },
     { label: t('locations.taimaniName'), value: 'Taimani' },
   ];
 
@@ -231,12 +137,11 @@ export const LandingPageContent = () => {
 
   const bedroomOptions: HeroSelectOption[] = [
     { label: t('landing.any'), value: '' },
-    { label: t('landing.studioOneBed'), value: '1' },
-    { label: t('landing.bedsPlus', { count: 2 }), value: '2' },
-    { label: t('landing.bedsPlus', { count: 3 }), value: '3' },
-    { label: t('landing.bedsPlus', { count: 4 }), value: '4' },
+    { label: t('landing.oneBed'), value: '1' },
+    { label: t('landing.bedsExact', { count: 2 }), value: '2' },
+    { label: t('landing.bedsExact', { count: 3 }), value: '3' },
+    { label: t('landing.bedsExact', { count: 4 }), value: '4' },
     { label: t('landing.bedsPlus', { count: 5 }), value: '5+' },
-    { label: t('landing.bedsPlus', { count: 6 }), value: '6+' },
   ];
 
   const budgetOptions: HeroSelectOption[] = [
@@ -246,7 +151,7 @@ export const LandingPageContent = () => {
     { label: t('landing.budgetUpTo200k'), value: '200000' },
     { label: t('landing.budgetUpTo350k'), value: '350000' },
     { label: t('landing.budgetUpTo500k'), value: '500000' },
-    { label: t('landing.budget500kPlus'), value: '1000000' },
+    { label: t('landing.budgetUpTo1m'), value: '1000000' },
   ];
 
   // Hero Search Bar state
@@ -263,24 +168,25 @@ export const LandingPageContent = () => {
   ].filter(Boolean).length;
 
   useEffect(() => {
-    Promise.all([
-      getProperties().catch(() => null),
-      getProjects().catch(() => null),
-    ])
-      .then(([props, projs]) => {
-        if (Array.isArray(props)) {
-          setProperties(props.slice(0, FEATURED_PROPERTIES_LIMIT));
-        } else {
-          setProperties([]);
-        }
-
-        if (Array.isArray(projs)) {
-          setProjects(projs.slice(0, FEATURED_PROJECTS_LIMIT));
-        } else {
-          setProjects([]);
-        }
+    let active = true;
+    setLoadingFeatured(true);
+    setFeaturedError(false);
+    getProperties()
+      .then((items) => {
+        if (!Array.isArray(items)) throw new Error('Invalid property response');
+        if (active) setProperties(items.slice(0, FEATURED_PROPERTIES_LIMIT));
       })
-      .finally(() => setLoadingFeatured(false));
+      .catch(() => { if (active) setFeaturedError(true); })
+      .finally(() => { if (active) setLoadingFeatured(false); });
+    return () => { active = false; };
+  }, [featuredRetry]);
+
+  useEffect(() => {
+    let active = true;
+    getProjects()
+      .then((items) => { if (active && Array.isArray(items)) setProjects(items.slice(0, FEATURED_PROJECTS_LIMIT)); })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
 
   const handleHeroSearch = (e: React.FormEvent) => {
@@ -311,169 +217,75 @@ export const LandingPageContent = () => {
 
   return (
     <>
-      {/* ── 1. STITCH ARCHITECTURAL HERO SECTION + FLOATING SEARCH BAR ── */}
-      <section className="relative z-30 pt-24 lg:pt-28 pb-12 bg-brand-cream">
-        <div className="relative min-h-[540px] lg:min-h-[600px] flex flex-col justify-between">
-          {/* Single Architectural Hero Background (Dynamic admin-configured or default) */}
-          <LandingHeroBackground />
-
-          {/* Left Column Hero Copy */}
-          <div className="container-custom relative z-10 pt-10 lg:pt-16 pb-10">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-xl"
-            >
-              <span className="eyebrow inline-block mb-3 tracking-[0.22em]">
-                {t('landing.heroEyebrow')}
-              </span>
-
-              <h1 className="font-display font-extrabold text-brand-navy text-display tracking-tight leading-[1.06] mb-5">
-                {t('landing.heroTitleLine1')}
-                <br />
-                {t('landing.heroTitleLine2')}
-              </h1>
-
-              <p className="text-neutral-600 text-base md:text-lg leading-relaxed max-w-md mb-7">
-                {t('landing.heroSubtitle')}
+      <section ref={heroRef} className="site-hero" aria-labelledby="site-hero-title">
+        <div className="container-custom">
+          <div className="site-hero-grid">
+            <div className="site-hero-copy" data-ap-motion>
+              <p className="site-hero-location">
+                <MapPin size={16} aria-hidden="true" />{t('landing.heroLocation')}
               </p>
-
-              {/* 3 Trust Pillars with high-visibility icon badges */}
-              <div className="flex flex-wrap items-center gap-6 pt-1">
-                <div className="flex items-center gap-2.5 text-xs md:text-sm font-bold text-brand-navy">
-                  <span className="w-10 h-10 rounded-xl bg-white border border-brand-navy/10 shadow-brand-sm text-brand-gold flex items-center justify-center shrink-0">
-                    <ShieldCheck size={20} strokeWidth={2.2} />
-                  </span>
-                  <span>{t('landing.pillar1')}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs md:text-sm font-bold text-brand-navy">
-                  <span className="w-10 h-10 rounded-xl bg-white border border-brand-navy/10 shadow-brand-sm text-brand-gold flex items-center justify-center shrink-0">
-                    <Building2 size={20} strokeWidth={2.2} />
-                  </span>
-                  <span>{t('landing.pillar2')}</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-xs md:text-sm font-bold text-brand-navy">
-                  <span className="w-10 h-10 rounded-xl bg-white border border-brand-navy/10 shadow-brand-sm text-brand-gold flex items-center justify-center shrink-0">
-                    <Users size={20} strokeWidth={2.2} />
-                  </span>
-                  <span>{t('landing.pillar3')}</span>
-                </div>
+              <h1 id="site-hero-title">{t('landing.heroTitle')}</h1>
+              <p className="site-hero-summary">{t('landing.heroSubtitle')}</p>
+              <div className="site-hero-actions">
+                <Link to="/properties" className="ap-ui-primary">
+                  {t('landing.exploreProperties')}
+                  <ArrowRight size={17} className="rtl:rotate-180" aria-hidden="true" />
+                </Link>
+                <Link to="/projects" className="site-text-action">{t('landing.viewSignatureProjects')}</Link>
               </div>
-            </motion.div>
+            </div>
+            <LandingHeroBackground />
           </div>
 
-          {/* Floating Horizontal Search Card */}
-          <div className="container-custom relative z-20 pb-2">
-            <motion.form
-              onSubmit={handleHeroSearch}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white rounded-2xl p-3 md:p-4 shadow-brand-xl border border-brand-navy/8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 lg:gap-0 items-center"
-            >
-              {/* 1. Location */}
-              <HeroCustomSelect
-                id="hero-location"
-                label={t('landing.searchLocationLabel')}
-                value={selectedLocation}
-                options={kabulLocations}
-                onChange={setSelectedLocation}
-                icon={MapPin}
-                hasRightDivider={true}
-                colSpanClass="lg:col-span-3"
-              />
+          <form className="site-search ap-ui-panel" onSubmit={handleHeroSearch} aria-label={t('landing.searchButton')} data-ap-motion>
+            <HeroSelect id="hero-location" label={t('landing.searchLocationLabel')} value={selectedLocation} options={kabulLocations} onChange={setSelectedLocation} icon={MapPin} />
+            <HeroSelect id="hero-type" label={t('landing.searchTypeLabel')} value={selectedType} options={propertyTypeOptions} onChange={setSelectedType} icon={Building2} />
+            <HeroSelect id="hero-beds" label={t('landing.searchBedsLabel')} value={selectedBeds} options={bedroomOptions} onChange={setSelectedBeds} icon={Bed} />
+            <HeroSelect id="hero-budget" label={t('landing.searchBudgetLabel')} value={selectedBudget} options={budgetOptions} onChange={setSelectedBudget} icon={CircleDollarSign} />
+            <button type="submit" className="ap-ui-primary">
+              <Search size={18} aria-hidden="true" />{t('landing.searchButton')}
+            </button>
+          </form>
 
-              {/* 2. Property Type */}
-              <HeroCustomSelect
-                id="hero-type"
-                label={t('landing.searchTypeLabel')}
-                value={selectedType}
-                options={propertyTypeOptions}
-                onChange={setSelectedType}
-                icon={Building2}
-                hasRightDivider={true}
-                colSpanClass="lg:col-span-3"
-              />
-
-              {/* 3. Bedrooms */}
-              <HeroCustomSelect
-                id="hero-beds"
-                label={t('landing.searchBedsLabel')}
-                value={selectedBeds}
-                options={bedroomOptions}
-                onChange={setSelectedBeds}
-                icon={Bed}
-                hasRightDivider={true}
-                colSpanClass="lg:col-span-2"
-              />
-
-              {/* 4. Budget */}
-              <HeroCustomSelect
-                id="hero-budget"
-                label={t('landing.searchBudgetLabel')}
-                value={selectedBudget}
-                options={budgetOptions}
-                onChange={setSelectedBudget}
-                icon={CircleDollarSign}
-                hasRightDivider={false}
-                colSpanClass="lg:col-span-2"
-              />
-
-              {/* 5. Search CTA Button */}
-              <div className="lg:col-span-2 ps-0 lg:ps-3">
+          <AnimatePresence>
+            {activeSearchCriteriaCount > 0 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="site-search-feedback"
+              >
+                <p role="status">
+                  <strong>{t('landing.activeFilter')}</strong>{' '}
+                  {[
+                    kabulLocations.find(({ value }) => value === selectedLocation)?.label,
+                    propertyTypeOptions.find(({ value }) => value === selectedType)?.label,
+                    selectedBeds && bedroomOptions.find(({ value }) => value === selectedBeds)?.label,
+                    selectedBudget && budgetOptions.find(({ value }) => value === selectedBudget)?.label,
+                  ].filter(Boolean).join(' · ')}
+                </p>
                 <button
-                  type="submit"
-                  className="w-full py-3.5 px-5 rounded-xl bg-brand-gold hover:bg-brand-gold-dark text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-gold-sm transition-all cursor-pointer whitespace-nowrap active:scale-[0.98]"
+                  type="button"
+                  className="site-text-action"
+                  onClick={() => {
+                    setSelectedLocation('');
+                    setSelectedType('');
+                    setSelectedBeds('');
+                    setSelectedBudget('');
+                  }}
                 >
-                  <Search size={18} strokeWidth={2.4} />
-                  <span>{t('landing.searchButton')}</span>
+                  <RotateCcw size={14} aria-hidden="true" />{t('landing.reset')}
                 </button>
-              </div>
-            </motion.form>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-            {/* Motion.dev Live Search Feedback Bar */}
-            <AnimatePresence>
-              {activeSearchCriteriaCount > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2 }}
-                  className="mt-3 px-4 py-2.5 rounded-xl bg-brand-navy/90 backdrop-blur-md text-white text-xs flex flex-wrap items-center justify-between gap-3 shadow-brand-md"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-brand-gold">{t('landing.activeFilter')}</span>
-                    <span>
-                      {[
-                        selectedLocation || t('landing.allKabul'),
-                        selectedType ? t(`propertyTypes.${selectedType}`, selectedType) : t('landing.allPropertyTypes'),
-                        selectedBeds ? t('landing.bedsPlus', { count: Number(selectedBeds.replace('+', '')) }) : null,
-                        selectedBudget
-                          ? `$${Number(selectedBudget).toLocaleString()}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedLocation('');
-                      setSelectedType('');
-                      setSelectedBeds('');
-                      setSelectedBudget('');
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition-colors cursor-pointer"
-                  >
-                    <RotateCcw size={13} strokeWidth={2.2} />
-                    <span>{t('landing.reset')}</span>
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <ul className="site-hero-pillars">
+            <li><ShieldCheck size={19} aria-hidden="true" />{t('landing.pillar1')}</li>
+            <li><Building2 size={19} aria-hidden="true" />{t('landing.pillar2')}</li>
+            <li><Users size={19} aria-hidden="true" />{t('landing.pillar3')}</li>
+          </ul>
         </div>
       </section>
 
@@ -535,10 +347,11 @@ export const LandingPageContent = () => {
                   <button
                     key={tab.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveFilter(tab.id)}
                     className={`relative px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'bg-brand-navy text-white shadow-brand-sm'
+                        ? 'site-selected'
                         : 'bg-white text-neutral-600 border border-brand-navy/10 hover:border-brand-gold hover:text-brand-navy'
                     }`}
                   >
@@ -562,12 +375,19 @@ export const LandingPageContent = () => {
                 <div
                   role="status"
                   aria-busy="true"
-                  aria-label="Loading featured properties"
+                  aria-label={t('landing.loadingProperties')}
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-12"
                 >
                   {Array.from({ length: 3 }).map((_, idx) => (
                     <PropertyCardSkeleton key={idx} />
                   ))}
+                </div>
+              ) : featuredError ? (
+                <div className="ap-ui-panel p-6" role="alert">
+                  <p>{t('inventoryState.loadError')}</p>
+                  <button type="button" className="site-text-action mt-1 text-sm" onClick={() => setFeaturedRetry((attempt) => attempt + 1)}>
+                    {t('inventoryState.retry')}
+                  </button>
                 </div>
               ) : filteredProperties.length > 0 ? (
                 <MotionCarousel
@@ -632,114 +452,23 @@ export const LandingPageContent = () => {
 
       <HotDealsSection />
 
-      {/* ── CTA Strip ────────────────────────────────────────────────────── */}
-      <section
-        className="relative py-28 overflow-hidden"
-        style={{ background: 'var(--color-brand-navy)' }}
-      >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse 70% 60% at 50% 100%, rgba(0,114,188,0.22) 0%, transparent 70%)',
-          }}
-        />
-        <div className="absolute inset-0 islamic-pattern opacity-25 pointer-events-none" />
-        <div
-          className="absolute inset-x-0 top-0 h-px"
-          style={{
-            background: 'linear-gradient(to right, transparent, rgba(0,114,188,0.5), transparent)',
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-px"
-          style={{
-            background: 'linear-gradient(to right, transparent, rgba(0,114,188,0.5), transparent)',
-          }}
-        />
-
-        <div className="container-custom relative z-10 text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-xs font-bold uppercase tracking-[0.3em] mb-5 flex items-center justify-center gap-3"
-            style={{ color: 'var(--color-brand-gold)' }}
-          >
-            <span
-              className="inline-block w-8 h-px"
-              style={{ background: 'rgba(0,114,188,0.4)' }}
-            />
-            {t('landing.ctaEyebrow')}
-            <span
-              className="inline-block w-8 h-px"
-              style={{ background: 'rgba(0,114,188,0.4)' }}
-            />
-          </motion.p>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.08, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading font-bold text-white mb-6 leading-tight"
-            style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-          >
-            {t('landing.ctaTitleBefore')}
-            <br />
-            <span style={{ color: 'var(--color-brand-gold)' }}>{t('landing.ctaTitleHighlight')}</span> {t('landing.ctaTitleAfter')}
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.18 }}
-            className="text-base mb-12 max-w-xl mx-auto leading-relaxed"
-            style={{ color: 'rgba(255,255,255,0.55)' }}
-          >
-            {t('landing.ctaSubtitle')}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.26 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <motion.a
-              href={`https://wa.me/${WHATSAPP_NUMBER}`}
-              aria-label={t('landing.whatsappUs')}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.04, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl font-bold text-base text-white transition-colors shadow-lg"
-              style={{
-                background: '#25D366',
-                boxShadow: '0 8px 28px rgba(37,211,102,0.35)',
-              }}
-            >
-              <MessageCircle size={22} strokeWidth={2.4} aria-hidden="true" /> {t('landing.whatsappUs')}
-            </motion.a>
-            <motion.a
-              href="tel:+93782222279"
-              aria-label="Call us"
-              whileHover={{ scale: 1.04, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl font-bold text-base text-white transition-colors"
-              style={{
-                background: 'var(--color-brand-gold)',
-                boxShadow: '0 8px 28px rgba(0,114,188,0.4)',
-              }}
-            >
-              <Phone size={21} strokeWidth={2.4} aria-hidden="true" /> <span dir="ltr">+93 782 222 279</span>
-            </motion.a>
-            <ClickToCallButton className="px-8 py-4 rounded-2xl font-bold text-base" />
-          </motion.div>
+      <section className="site-section-heading border-t border-neutral-200 py-16 md:py-20">
+        <div className="container-custom grid items-center gap-7 md:grid-cols-2">
+          <div>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold text-brand-navy leading-tight">
+              {t('landing.ctaTitleBefore')} {t('landing.ctaTitleHighlight')} {t('landing.ctaTitleAfter')}
+            </h2>
+            <p className="mt-3 max-w-xl text-neutral-600 leading-relaxed">{t('landing.ctaSubtitle')}</p>
+          </div>
+          <div className="flex flex-wrap justify-start md:justify-end items-center gap-3">
+            <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="ap-ui-secondary inline-flex items-center justify-center gap-2 text-sm font-semibold hover:bg-brand-cream">
+              <MessageCircle size={18} aria-hidden="true" /> {t('landing.whatsappUs')}
+            </a>
+            <a href="tel:+93782222279" aria-label={t('landing.callDirect')} className="ap-ui-secondary inline-flex items-center justify-center gap-2 text-sm font-semibold hover:bg-brand-cream">
+              <Phone size={17} aria-hidden="true" /> <span dir="ltr">+93 782 222 279</span>
+            </a>
+            <ClickToCallButton />
+          </div>
         </div>
       </section>
     </>

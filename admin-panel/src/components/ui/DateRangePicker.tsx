@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Calendar as CalendarIcon, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { cn } from "../../lib/utils";
+import { Button } from "./button";
 
 export interface DateRangeValue {
   from: string;

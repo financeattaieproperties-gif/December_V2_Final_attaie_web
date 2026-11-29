@@ -1,5 +1,61 @@
 {
+  "customerAccount": "حساب من",
+  "propertyGallery": {
+    "title": "عکس‌های ملکیت",
+    "navigation": "مرور عکس‌ها",
+    "open": "باز کردن گالری تمام‌صفحه",
+    "fullscreen": "تمام‌صفحه",
+    "close": "بستن گالری تمام‌صفحه",
+    "previous": "عکس قبلی",
+    "next": "عکس بعدی",
+    "view": "نمایش عکس {{number}}",
+    "position": "عکس {{number}} از {{total}}"
+  },
+  "propertyDetail": {
+    "back": "بازگشت به ملکیت‌ها",
+    "monthlyRent": "کرایه ماهانه",
+    "salePrice": "قیمت فروش",
+    "overview": "معرفی ملکیت",
+    "specs": "مشخصات ملکیت",
+    "payment": "پلان‌های پرداخت",
+    "description": "توضیحات",
+    "descriptionUnavailable": "جزئیات در دسترس نیست.",
+    "classification": "نوع ملکیت",
+    "livingArea": "مساحت",
+    "listingReference": "شماره مرجع آگهی",
+    "video": "بازدید ویدیویی",
+    "videoTitle": "{{title}} — بازدید ویدیویی",
+    "map": "موقعیت و مکان‌های نزدیک",
+    "loadingMap": "در حال بارگیری نقشه محل…",
+    "inquiry": "پرسش درباره این ملکیت",
+    "inquiryHint": "از دکمه درخواست معلومات در منوی اصلی استفاده کنید یا با تیم کابل ما تماس بگیرید.",
+    "whatsappMessage": "سلام عطایی پراپرتیز، به «{{title}}» (شماره مرجع {{reference}}) علاقه دارم. لطفاً جزئیات بیشتر را بفرستید."
+  },
+  "propertyBrowse": {
+    "title": "مشاهده ملکیت‌ها",
+    "individual": "ملکیت‌های مستقل",
+    "views": "شیوه نمایش ملکیت‌ها",
+    "grid": "شبکه",
+    "split": "فهرست و نقشه",
+    "map": "نقشه",
+    "loadingProjects": "در حال بارگیری پروژه‌ها",
+    "projectsCount_one": "{{count}} پروژه",
+    "projectsCount_other": "{{count}} پروژه",
+    "propertiesCount_one": "{{count}} ملکیت پیدا شد",
+    "propertiesCount_other": "{{count}} ملکیت پیدا شد",
+    "noMatches": "هیچ ملکیتی با گزینه‌های انتخابی شما مطابقت ندارد",
+    "adjustFilters": "برای دیدن ملکیت‌های بیشتر، فیلترها را تغییر دهید یا پاک کنید."
+  },
+  "inventoryState": {
+    "loadError": "ملکیت‌ها بارگیری نشدند. لطفاً دوباره تلاش کنید.",
+    "retry": "تلاش دوباره",
+    "noImages": "هنوز عکسی برای این ملکیت نشر نشده است.",
+    "propertyNotFound": "ملکیت پیدا نشد",
+    "propertyNotFoundHint": "شاید این آگهی برداشته شده باشد. برای دیدن موارد موجود، فهرست ملکیت‌ها را بررسی کنید."
+  },
   "nav": {
+    "mainNavigation": "منوی اصلی",
+    "loading": "در حال بارگیری…",
     "agents": "نمایندگان ما",
     "careers": "فرصت‌های شغلی",
     "workspace": "ورک‌اسپیس گوگل",
@@ -272,6 +328,16 @@
     }
   },
   "landing": {
+    "heroLocation": "کابل، افغانستان",
+    "heroTitle": "ملکیت دلخواه‌تان را در کابل پیدا کنید.",
+    "heroPhoto": "معماری و نمای شهر کابل",
+    "exploreProperties": "مشاهده ملکیت‌ها",
+    "viewSignatureProjects": "مشاهده پروژه‌های شاخص",
+    "loadingProperties": "در حال بارگیری ملکیت‌ها",
+    "callDirect": "تماس با عطایی پراپرتیز",
+    "bedsExact": "{{count}} اتاق خواب",
+    "oneBed": "۱ اتاق خواب",
+    "budgetUpTo1m": "تا ۱٬۰۰۰٬۰۰۰ دالر",
     "heroEyebrow": "املاک عطایی",
     "heroTitleLine1": "ملک ایده‌آل خود را",
     "heroTitleLine2": "با ما پیدا کنید",
@@ -330,6 +396,13 @@
     "whatsappUs": "پیام در واتساپ"
   },
   "locations": {
+    "sherpur": "شیرپور",
+    "karteParwan": "کارته پروان",
+    "karteChar": "کارته چهار",
+    "karteSe": "کارته سه",
+    "kololaPushta": "کلوله‌پشته",
+    "darulaman": "دارالامان",
+    "microrayan": "مکروریان",
     "eyebrow": "کجا جستجو کنید",
     "title": "مناطق پرطرفدار",
     "subtitle": "محله‌های کابل که مشتریان ما بیشترین تقاضا را برای آن‌ها دارند.",
@@ -471,6 +544,9 @@
     "print": "چاپ رسید"
   },
   "inquiryForm": {
+    "nameRequired": "نام‌تان را وارد کنید.",
+    "invalidEmail": "یک آدرس ایمیل معتبر وارد کنید.",
+    "phoneRequired": "شماره تماس‌تان را وارد کنید.",
     "about": "درخواست درباره {{propertyName}}",
     "title": "تماس با مشاور",
     "name": "نام کامل",

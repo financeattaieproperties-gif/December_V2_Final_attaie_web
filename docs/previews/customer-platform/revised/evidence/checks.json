@@ -1,0 +1,51 @@
+{
+  "results": [
+    {
+      "variant": "architectural",
+      "result": "PASS",
+      "checks": [
+        "manual carousel next/previous/selection",
+        "query + deal + category search",
+        "saved properties",
+        "property details/inquiry form",
+        "project detail",
+        "native dialog focus/Escape",
+        "EN/Dari menu",
+        "320–1440 LTR/RTL overflow",
+        "reduced-motion rendering"
+      ]
+    },
+    {
+      "variant": "cinematic",
+      "result": "PASS",
+      "checks": [
+        "manual carousel next/previous/selection",
+        "query + deal + category search",
+        "saved properties",
+        "property details/inquiry form",
+        "project detail",
+        "native dialog focus/Escape",
+        "EN/Dari menu",
+        "320–1440 LTR/RTL overflow",
+        "reduced-motion rendering"
+      ]
+    },
+    {
+      "variant": "editorial",
+      "result": "PASS",
+      "checks": [
+        "manual carousel next/previous/selection",
+        "query + deal + category search",
+        "saved properties",
+        "property details/inquiry form",
+        "project detail",
+        "native dialog focus/Escape",
+        "EN/Dari menu",
+        "320–1440 LTR/RTL overflow",
+        "reduced-motion rendering"
+      ]
+    }
+  ],
+  "normalMotion": "PASS",
+  "errors": []
+}

@@ -355,8 +355,8 @@ export default function Overview() {
       else counts['Direct / Other'] += 1;
     }
     return [
-      { label: 'Attaie Portal', value: counts.Website, color: V1.blue },
-      { label: 'WhatsApp Direct', value: counts.WhatsApp, color: V1.green },
+      { label: 'Attaie Portal', value: counts.Website, color: V1.link },
+      { label: 'WhatsApp Direct', value: counts.WhatsApp, color: V1.positiveText },
       { label: 'Inbound Hotline', value: counts['Call Center'], color: V1.blueHover },
       { label: 'Direct / Referral', value: counts['Direct / Other'], color: V1.slate },
     ];
@@ -396,7 +396,7 @@ export default function Overview() {
       delta: `${projects.length} Total Masterplans`,
       tone: V1.blue,
       toneBg: V1.blueSoft,
-      toneBorder: '#B8DCF2',
+      toneBorder: 'var(--admin-info-border)',
       accentBorder: V1.blue,
       points: [] as number[],
       to: '/projects',
@@ -416,7 +416,7 @@ export default function Overview() {
       delta: `${leads.filter((l) => l.stage === 'new' || !l.stage).length} Inbound SLA Due`,
       tone: V1.blue,
       toneBg: V1.blueSoft,
-      toneBorder: '#B8DCF2',
+      toneBorder: 'var(--admin-info-border)',
       accentBorder: V1.blue,
       points: monthlySeries.map((m) => m.leads),
       to: '/leads',
@@ -485,7 +485,7 @@ export default function Overview() {
                 alignItems: 'center',
                 gap: 5,
                 background: V1.blue,
-                color: '#FFFFFF',
+                color: 'var(--ap-ink)',
                 fontSize: '0.68rem',
                 fontWeight: 800,
                 letterSpacing: '0.08em',
@@ -542,7 +542,7 @@ export default function Overview() {
             style={{
               padding: '0.52rem 1.15rem',
               background: V1.blue,
-              color: '#FFFFFF',
+              color: 'var(--ap-ink)',
               border: `1px solid ${V1.blue}`,
               borderRadius: 7,
               fontWeight: 700,
@@ -565,7 +565,7 @@ export default function Overview() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
           gap: '1.1rem',
           marginBottom: '1.4rem',
         }}
@@ -664,7 +664,7 @@ export default function Overview() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
           gap: '1.2rem',
           marginBottom: '1.4rem',
         }}
@@ -692,7 +692,7 @@ export default function Overview() {
               style={{
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                color: V1.blue,
+                color: V1.link,
                 background: V1.blueSoft,
                 padding: '0.2rem 0.55rem',
                 borderRadius: 4,
@@ -736,7 +736,7 @@ export default function Overview() {
                 style={{
                   fontSize: '0.7rem',
                   fontWeight: 700,
-                  color: V1.green,
+                  color: V1.positiveText,
                   background: V1.greenSoft,
                   padding: '0.2rem 0.55rem',
                   borderRadius: 4,
@@ -765,7 +765,7 @@ export default function Overview() {
             <button
               type="button"
               onClick={() => navigate('/leads')}
-              style={{ background: 'none', border: 'none', color: V1.blue, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              style={{ background: 'none', border: 'none', color: V1.link, fontWeight: 700, cursor: 'pointer', padding: 0 }}
             >
               Drilldown Source Logs →
             </button>
@@ -777,7 +777,7 @@ export default function Overview() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
           gap: '1.2rem',
         }}
       >
@@ -803,7 +803,7 @@ export default function Overview() {
             <button
               type="button"
               onClick={() => navigate('/visits')}
-              style={{ background: 'none', border: 'none', color: V1.blue, fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+              style={{ background: 'none', border: 'none', color: V1.link, fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
             >
               View All ({visits.length}) →
             </button>
@@ -830,7 +830,7 @@ export default function Overview() {
                       height: 32,
                       borderRadius: 6,
                       background: V1.blue,
-                      color: '#FFFFFF',
+                      color: 'var(--ap-ink)',
                       fontSize: '0.74rem',
                       fontWeight: 800,
                       display: 'flex',
@@ -857,8 +857,8 @@ export default function Overview() {
                     padding: '0.18rem 0.5rem',
                     borderRadius: 4,
                     background: v.status === 'confirmed' ? V1.greenSoft : V1.blueSoft,
-                    color: v.status === 'confirmed' ? V1.green : V1.blue,
-                    border: `1px solid ${v.status === 'confirmed' ? '#BDE8CE' : '#B8DCF2'}`,
+                    color: v.status === 'confirmed' ? V1.positiveText : V1.link,
+                    border: `1px solid ${v.status === 'confirmed' ? '#BDE8CE' : 'var(--admin-info-border)'}`,
                     textTransform: 'capitalize',
                   }}
                 >
@@ -901,7 +901,7 @@ export default function Overview() {
               <button
                 type="button"
                 onClick={() => navigate('/projects')}
-                style={{ background: 'none', border: 'none', color: V1.blue, fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: V1.link, fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
               >
                 Tower Catalog →
               </button>
@@ -934,7 +934,7 @@ export default function Overview() {
                           ({p.location || 'Kabul'})
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: V1.blue, fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: V1.link, fontVariantNumeric: 'tabular-nums' }}>
                         {pct === null ? 'Availability unavailable' : `${pct}% Available`}
                       </span>
                     </div>
@@ -977,7 +977,7 @@ export default function Overview() {
             <button
               type="button"
               onClick={() => navigate('/tasks')}
-              style={{ background: 'none', border: 'none', color: V1.blue, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              style={{ background: 'none', border: 'none', color: V1.link, fontWeight: 700, cursor: 'pointer', padding: 0 }}
             >
               Review Desk →
             </button>

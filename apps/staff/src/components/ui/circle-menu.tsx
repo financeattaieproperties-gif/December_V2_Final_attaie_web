@@ -97,7 +97,7 @@ export function CircleMenu({
               position: "fixed",
               inset: 0,
               zIndex: 40,
-              background: "rgba(15, 23, 42, 0.2)",
+              background: "rgba(23, 26, 31, 0.2)",
               backdropFilter: "blur(2px)",
             }}
           />
@@ -165,10 +165,10 @@ export function CircleMenu({
                       width: 44,
                       height: 44,
                       borderRadius: "50%",
-                      border: "1px solid #E2E8F0",
-                      background: isHovered ? "#0072BC" : "#FFFFFF",
-                      color: isHovered ? "#FFFFFF" : "#1E293B",
-                      boxShadow: "0 8px 20px rgba(15, 23, 42, 0.14)",
+                      border: "1px solid var(--ap-border)",
+                      background: isHovered ? "var(--ap-primary)" : "#FFFFFF",
+                      color: "var(--ap-ink)",
+                      boxShadow: "0 8px 20px rgba(23, 26, 31, 0.14)",
                       cursor: "pointer",
                     }}
                   >
@@ -185,12 +185,12 @@ export function CircleMenu({
                         transform: "translate(calc(-50% + " + x + "px), " + y + "px)",
                         padding: "3px 8px",
                         borderRadius: 6,
-                        background: "#1E293B",
+                        background: "var(--ap-ink)",
                         color: "#FFFFFF",
                         fontSize: 11,
                         fontWeight: 600,
                         whiteSpace: "nowrap",
-                        boxShadow: "0 4px 12px rgba(15, 23, 42, 0.16)",
+                        boxShadow: "0 4px 12px rgba(23, 26, 31, 0.16)",
                         zIndex: 60,
                       }}
                     >
@@ -239,10 +239,10 @@ export function CircleMenu({
           width: 48,
           height: 48,
           borderRadius: "50%",
-          border: "1px solid #0072BC",
-          background: "#0072BC",
-          color: "#FFFFFF",
-          boxShadow: "0 8px 24px rgba(0, 114, 188, 0.28)",
+          border: "1px solid var(--ap-primary)",
+          background: "var(--ap-primary)",
+          color: "var(--ap-ink)",
+          boxShadow: "0 8px 24px rgba(41, 143, 206, 0.28)",
           cursor: "pointer",
         }}
       >

@@ -211,7 +211,7 @@ export default function CareerDetailPage() {
               {t('careersPage.loading')}
             </div>
           ) : error || !job ? (
-            <div className="bg-white rounded-2xl border border-red-200 p-12 text-center">
+            <div role="alert" className="bg-white rounded-2xl border border-red-200 p-12 text-center">
               <p className="text-red-600 font-semibold text-lg mb-4">{error || 'Job not found'}</p>
               <Link
                 to="/careers"

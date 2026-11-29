@@ -4,6 +4,21 @@ export type ImageDialogResult = {
   fileName: string;
 } | null;
 
+export interface VaultBridgeRequest {
+  id: string;
+  url: string;
+  method: string;
+  contentType: string | null;
+  csrf: string | null;
+  body?: ArrayBuffer;
+}
+
+export interface VaultBridgeResponse {
+  status: number;
+  contentType: string;
+  body: ArrayBuffer;
+}
+
 interface ElectronAPI {
   readonly isElectron: true;
   readonly platform: NodeJS.Platform;
@@ -20,6 +35,8 @@ interface ElectronAPI {
   notify: (title: string, body: string) => Promise<void>;
   getVersion: () => Promise<string>;
   openExternal: (url: string) => Promise<void>;
+  vaultRequest: (request: VaultBridgeRequest) => Promise<VaultBridgeResponse>;
+  cancelVaultRequest: (id: string) => void;
 }
 
 declare global {

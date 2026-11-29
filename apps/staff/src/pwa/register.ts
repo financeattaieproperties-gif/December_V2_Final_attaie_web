@@ -1,6 +1,7 @@
-export function registerSalesServiceWorker(panelId: string): void {
-  if (typeof window === "undefined") return;
-  const isSalesContext = panelId === "sales" || window.location.pathname.startsWith("/sales");
+export function registerSalesServiceWorker(panelId: string, development = false): void {
+  if (typeof window === "undefined" || development) return;
+  const isSalesPath = /^\/sales(?:\/|$)/.test(window.location.pathname);
+  const isSalesContext = panelId === "sales" || isSalesPath;
   if (!isSalesContext) return;
   if (!("serviceWorker" in navigator)) return;
   if (window.location.protocol !== "https:" && window.location.protocol !== "http:") {
@@ -14,7 +15,7 @@ export function registerSalesServiceWorker(panelId: string): void {
   // Native APK bundles assets locally via WebViewAssetLoader and uses offline snapshot storage.
   if (win.__ATTAIE_ANDROID_APP__ || win.AttaieBiometric) return;
 
-  const isLocalSalesPath = window.location.pathname.startsWith("/sales");
+  const isLocalSalesPath = isSalesPath;
   const swUrl = isLocalSalesPath ? "/sales/sw.js" : "./sw.js";
   const scope = isLocalSalesPath ? "/sales/" : "./";
 

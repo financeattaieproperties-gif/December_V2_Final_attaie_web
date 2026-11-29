@@ -25,6 +25,7 @@ import {
 } from "../auth/biometric";
 import { type Translate, client, isPreview, panelSpec } from "../staffConfig";
 import { FormError } from "./StaffUiPrimitives";
+import loginLogo from "../../../../public/login-logo.png";
 import { PasswordForm } from "./StaffAdminModals";
 
 export function Login({
@@ -282,26 +283,26 @@ export function Login({
           marginBottom: 16,
           borderRadius: 999,
           background: "#FFFFFF",
-          border: "1px solid #E2E8F0",
-          boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+          border: "1px solid var(--ap-border)",
+          boxShadow: "0 2px 8px rgba(23, 26, 31, 0.04)",
           fontSize: 12,
           fontWeight: 600,
-          color: "#475569",
+          color: "var(--ap-muted)",
           fontVariantNumeric: "tabular-nums",
         }}
       >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-          <CalendarClock size={13} color="#0072BC" />
+          <CalendarClock size={13} color="var(--ap-primary)" />
           <span>{dateLabel}</span>
         </span>
-        <span style={{ color: "#CBD5E1" }}>•</span>
+        <span style={{ color: "var(--ap-border)" }}>•</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-          <Clock3 size={13} color="#14A850" />
+          <Clock3 size={13} color="var(--ap-positive)" />
           <span>{timeLabel}</span>
         </span>
         {desktopServerUrl && (
           <>
-            <span style={{ color: "#CBD5E1" }}>•</span>
+            <span style={{ color: "var(--ap-border)" }}>•</span>
             <button
               type="button"
               onClick={() => {
@@ -325,23 +326,23 @@ export function Login({
                 gap: 5,
                 padding: "2px 8px",
                 borderRadius: 999,
-                background: "#E6F2FA",
+                background: "var(--ap-primary-soft)",
                 border: "1px solid #BAE6FD",
-                color: "#0072BC",
+                color: "var(--staff-link)",
                 fontSize: 11,
                 fontWeight: 600,
                 cursor: "pointer",
               }}
               title="Switch Backend Server URL"
             >
-              <Globe size={12} color="#0072BC" />
+              <Globe size={12} color="var(--ap-primary)" />
               <span>{desktopServerUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "")}</span>
             </button>
           </>
         )}
         {!desktopServerUrl && androidApiBaseUrl && (
           <>
-            <span style={{ color: "#CBD5E1" }}>•</span>
+            <span style={{ color: "var(--ap-border)" }}>•</span>
             <button
               type="button"
               data-testid="android-server-config-btn"
@@ -358,16 +359,16 @@ export function Login({
                 gap: 5,
                 padding: "2px 8px",
                 borderRadius: 999,
-                background: "#E6F2FA",
+                background: "var(--ap-primary-soft)",
                 border: "1px solid #BAE6FD",
-                color: "#0072BC",
+                color: "var(--staff-link)",
                 fontSize: 11,
                 fontWeight: 600,
                 cursor: "pointer",
               }}
               title="Switch Backend Server URL"
             >
-              <Globe size={12} color="#0072BC" />
+              <Globe size={12} color="var(--ap-primary)" />
               <span>
                 {androidApiBaseUrl
                   .replace(/^https?:\/\//, "")
@@ -386,8 +387,8 @@ export function Login({
             padding: 16,
             borderRadius: 14,
             background: "#FFFFFF",
-            border: "1px solid #E2E8F0",
-            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+            border: "1px solid var(--ap-border)",
+            boxShadow: "0 8px 24px rgba(23, 26, 31, 0.08)",
             textAlign: "left",
           }}
         >
@@ -399,7 +400,7 @@ export function Login({
               marginBottom: 8,
             }}
           >
-            <strong style={{ fontSize: 14, color: "#1E293B" }}>
+            <strong style={{ fontSize: 14, color: "var(--ap-ink)" }}>
               {t("Backend Server Connection")}
             </strong>
             <button
@@ -409,14 +410,14 @@ export function Login({
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: "#64748B",
+                color: "var(--ap-muted)",
               }}
               aria-label={t("Close")}
             >
               <X size={16} />
             </button>
           </div>
-          <p style={{ fontSize: 12, color: "#64748B", margin: "0 0 10px" }}>
+          <p style={{ fontSize: 12, color: "var(--ap-muted)", margin: "0 0 10px" }}>
             {t(
               "Select or enter the backend server origin for Sales Agent CRM sync (/staff-api/v1).",
             )}
@@ -434,7 +435,7 @@ export function Login({
               height: 36,
               padding: "0 10px",
               borderRadius: 8,
-              border: "1px solid #CBD5E1",
+              border: "1px solid var(--ap-border)",
               fontSize: 13,
               marginBottom: 8,
               boxSizing: "border-box",
@@ -474,9 +475,9 @@ export function Login({
                   fontWeight: 600,
                   padding: "4px 8px",
                   borderRadius: 6,
-                  border: "1px solid #E2E8F0",
-                  background: "#F1F5F9",
-                  color: "#1E293B",
+                  border: "1px solid var(--ap-border)",
+                  background: "var(--ap-canvas)",
+                  color: "var(--ap-ink)",
                   cursor: "pointer",
                 }}
               >
@@ -491,7 +492,7 @@ export function Login({
                 padding: "8px 10px",
                 borderRadius: 8,
                 marginBottom: 10,
-                background: androidServerStatus.ok ? "#E8F7EE" : "#FEF2F2",
+                background: androidServerStatus.ok ? "var(--ap-positive-soft)" : "#FEF2F2",
                 border: `1px solid ${androidServerStatus.ok ? "#86EFAC" : "#FECACA"}`,
                 color: androidServerStatus.ok ? "#14532D" : "#991B1B",
               }}
@@ -601,7 +602,7 @@ export function Login({
       <main className="login-card">
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <img
-            src="./logo.png"
+            src={loginLogo}
             onError={(e) => {
               const img = e.currentTarget;
               if (!img.src.endsWith("/login-logo.png")) {
@@ -617,6 +618,9 @@ export function Login({
             ? `${t("Welcome Back")}, ${rememberedStaffUser}`
             : t("Welcome Back")}
         </h1>
+        <p className="login-workspace-name" style={{ color: "var(--ap-muted)", marginBlock: "8px 20px" }}>
+          {t(panelSpec.loginTitle)}
+        </p>
         {bioStatus.available && bioStatus.enrolled && (
           <>
             <div

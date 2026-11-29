@@ -21,6 +21,13 @@ export default defineConfig({
   },
   renderer: {
     root: '.',
+    resolve: {
+      alias: {
+        react: resolve(__dirname, 'node_modules/react'),
+        'react-dom': resolve(__dirname, 'node_modules/react-dom'),
+      },
+      dedupe: ['react', 'react-dom'],
+    },
     build: {
       rollupOptions: {
         input: {

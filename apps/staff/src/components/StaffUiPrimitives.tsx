@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, ClipboardList, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import type { StaffUser } from "../../../../packages/staff-contracts/types";
 import { isNetworkOfflineError } from "../../../../packages/staff-contracts/offline-cache.mjs";
 import type { Translate } from "../staffConfig";
@@ -29,17 +30,24 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef(document.activeElement as HTMLElement);
+  const titleId = useId();
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
-    ref.current?.showModal();
+    const dialog = ref.current;
+    dialog?.showModal();
     return () => {
-      ref.current?.close();
+      dialog?.close();
       opener.current?.focus();
     };
   }, []);
   return (
-    <dialog
+    <motion.dialog
       ref={ref}
       className="modal"
+      aria-labelledby={titleId}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -49,13 +57,13 @@ export function Modal({
       }}
     >
       <div className="modal-heading">
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button className="icon-button" aria-label={t("Close")} onClick={close}>
           <X size={20} />
         </button>
       </div>
       <div className="modal-body">{children}</div>
-    </dialog>
+    </motion.dialog>
   );
 }
 

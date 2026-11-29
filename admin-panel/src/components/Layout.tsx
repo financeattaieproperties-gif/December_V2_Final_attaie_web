@@ -1,5 +1,8 @@
 import { type ReactNode, useState, useEffect, useRef, useMemo } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import * as Dialog from '@radix-ui/react-dialog';
+import { motion, useReducedMotion } from 'motion/react';
+import { mountSwipeNavigation, setupArchitecturalMotion } from '../../../packages/customer-design-system/interactions.mjs';
 import { useAuth } from '../context/AuthContext';
 
 interface GlobalChatAlert {
@@ -223,7 +226,6 @@ interface AdminNavItem {
   to: string;
   label: string;
   icon: IconName;
-  sourceTag: 'Core' | 'CRM' | 'Web';
 }
 
 interface AdminPillarGroup {
@@ -239,10 +241,10 @@ const ADMIN_PILLARS: AdminPillarGroup[] = [
     label: 'Command',
     icon: 'command',
     items: [
-      { to: '/overview', label: 'Overview', icon: 'command', sourceTag: 'Core' },
-      { to: '/properties', label: 'Properties', icon: 'home', sourceTag: 'Core' },
-      { to: '/projects', label: 'Projects', icon: 'layers', sourceTag: 'Core' },
-      { to: '/vault', label: 'Digital Vault', icon: 'layers', sourceTag: 'Core' },
+      { to: '/overview', label: 'Overview', icon: 'command' },
+      { to: '/properties', label: 'Properties', icon: 'home' },
+      { to: '/projects', label: 'Projects', icon: 'layers' },
+      { to: '/vault', label: 'Digital Vault', icon: 'layers' },
     ],
   },
   {
@@ -250,10 +252,10 @@ const ADMIN_PILLARS: AdminPillarGroup[] = [
     label: 'Sales & Client CRM',
     icon: 'sales',
     items: [
-      { to: '/tasks', label: 'Tasks (Submissions)', icon: 'check', sourceTag: 'CRM' },
-      { to: '/leads', label: 'Leads', icon: 'clipboard', sourceTag: 'CRM' },
-      { to: '/chat', label: 'Live Chat', icon: 'chat', sourceTag: 'Web' },
-      { to: '/visits', label: 'Site Visits', icon: 'calendar', sourceTag: 'Web' },
+      { to: '/tasks', label: 'Tasks (Submissions)', icon: 'check' },
+      { to: '/leads', label: 'Leads', icon: 'clipboard' },
+      { to: '/chat', label: 'Live Chat', icon: 'chat' },
+      { to: '/visits', label: 'Site Visits', icon: 'calendar' },
     ],
   },
   {
@@ -261,9 +263,9 @@ const ADMIN_PILLARS: AdminPillarGroup[] = [
     label: 'Organization & Web',
     icon: 'org',
     items: [
-      { to: '/agents', label: 'Agents & Employees', icon: 'users', sourceTag: 'Core' },
-      { to: '/branches', label: 'Branches', icon: 'pin', sourceTag: 'Web' },
-      { to: '/careers', label: 'Careers', icon: 'briefcase', sourceTag: 'Web' },
+      { to: '/agents', label: 'Agents & Employees', icon: 'users' },
+      { to: '/branches', label: 'Branches', icon: 'pin' },
+      { to: '/careers', label: 'Careers', icon: 'briefcase' },
     ],
   },
   {
@@ -271,8 +273,8 @@ const ADMIN_PILLARS: AdminPillarGroup[] = [
     label: 'System & SEO',
     icon: 'system',
     items: [
-      { to: '/seo', label: 'SEO & Metadata', icon: 'search', sourceTag: 'Web' },
-      { to: '/settings', label: 'Settings', icon: 'sliders', sourceTag: 'Core' },
+      { to: '/seo', label: 'SEO & Metadata', icon: 'search' },
+      { to: '/settings', label: 'Settings', icon: 'sliders' },
     ],
   },
 ];
@@ -283,20 +285,20 @@ const S = {
     flex: 1,
     overflow: 'hidden',
     position: 'relative' as const,
-    background: '#F8FAFC',
-    color: '#1E293B',
+    background: 'var(--ap-canvas)',
+    color: 'var(--ap-ink)',
   } as const,
   splitRail: {
     display: 'flex',
     height: '100%',
     flexShrink: 0,
     background: '#FFFFFF',
-    borderRight: '1px solid #E2E8F0',
+    borderInlineEnd: '1px solid var(--ap-border)',
   } as const,
   pillarRail: {
     width: 64,
-    background: '#FBFBFD',
-    borderRight: '1px solid #E2E8F0',
+    background: 'var(--ap-canvas)',
+    borderInlineEnd: '1px solid var(--ap-border)',
     display: 'flex',
     flexDirection: 'column' as const,
     alignItems: 'center',
@@ -307,9 +309,9 @@ const S = {
     width: 36,
     height: 36,
     borderRadius: 6,
-    border: '1px solid #CBD5E1',
+    border: '1px solid var(--admin-control-border)',
     background: '#FFFFFF',
-    color: '#0072BC',
+    color: 'var(--admin-link)',
     display: 'grid',
     placeItems: 'center',
     marginBottom: 20,
@@ -320,15 +322,15 @@ const S = {
     height: 40,
     borderRadius: 6,
     border: 'none',
-    background: active ? '#0072BC' : 'transparent',
-    color: active ? '#FFFFFF' : '#818285',
+    background: active ? 'var(--ap-primary)' : 'transparent',
+    color: active ? 'var(--ap-ink)' : 'var(--ap-muted)',
     display: 'grid',
     placeItems: 'center',
     cursor: 'pointer',
     transition: 'background 0.15s ease, color 0.15s ease',
   }),
   subDrawer: {
-    width: 224,
+    width: 'min(224px, calc(100vw - 64px))',
     display: 'flex',
     flexDirection: 'column' as const,
     background: '#FFFFFF',
@@ -338,19 +340,19 @@ const S = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottom: '1px solid #E2E8F0',
+    borderBottom: '1px solid var(--ap-border)',
     padding: '14px 16px',
   } as const,
   drawerEyebrow: {
     fontSize: 11,
     fontWeight: 500,
-    color: '#94A3B8',
+    color: 'var(--ap-muted)',
     lineHeight: 1.3,
   } as const,
   drawerTitle: {
     fontSize: 13.5,
     fontWeight: 600,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     lineHeight: 1.35,
   } as const,
   navScroll: {
@@ -368,8 +370,8 @@ const S = {
     padding: '8px 10px',
     minHeight: 38,
     borderRadius: 6,
-    background: active ? '#E6F2FA' : 'transparent',
-    color: active ? '#0072BC' : '#475569',
+    background: active ? 'var(--ap-primary-soft)' : 'transparent',
+    color: active ? 'var(--admin-link)' : 'var(--ap-muted)',
     fontSize: 12.5,
     fontWeight: active ? 600 : 500,
     textDecoration: 'none',
@@ -381,15 +383,15 @@ const S = {
     justifyContent: 'space-between',
     padding: '6px 8px',
     borderRadius: 5,
-    background: active ? '#E6F2FA' : 'transparent',
-    color: active ? '#0072BC' : '#818285',
+    background: active ? 'var(--ap-primary-soft)' : 'transparent',
+    color: active ? 'var(--admin-link)' : 'var(--ap-muted)',
     fontSize: 11.5,
     fontWeight: active ? 600 : 500,
     textDecoration: 'none',
   }),
   footer: {
     marginTop: 'auto',
-    borderTop: '1px solid #E2E8F0',
+    borderTop: '1px solid var(--ap-border)',
     padding: '12px',
   } as const,
   logoutBtn: {
@@ -397,7 +399,7 @@ const S = {
     minHeight: 36,
     padding: '6px 10px',
     background: '#FFFFFF',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     borderRadius: 6,
     color: '#DC2626',
     fontWeight: 600,
@@ -414,7 +416,7 @@ const S = {
     minWidth: 0,
     display: 'flex',
     flexDirection: 'column' as const,
-    background: '#F8FAFC',
+    background: 'var(--ap-canvas)',
     overflow: 'hidden',
   } as const,
   topBar: {
@@ -424,7 +426,7 @@ const S = {
     justifyContent: 'space-between',
     padding: '0 20px',
     background: '#FFFFFF',
-    borderBottom: '1px solid #E2E8F0',
+    borderBottom: '1px solid var(--ap-border)',
     gap: 12,
     flexShrink: 0,
   } as const,
@@ -432,9 +434,9 @@ const S = {
     width: 36,
     height: 36,
     borderRadius: 6,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     background: '#FFFFFF',
-    color: '#334155',
+    color: 'var(--ap-ink)',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -446,23 +448,6 @@ const S = {
     overflowY: 'auto' as const,
     minWidth: 0,
   } as const,
-  overlay: {
-    position: 'fixed' as const,
-    inset: 0,
-    background: 'rgba(15, 23, 42, 0.25)',
-    zIndex: 40,
-  } as const,
-  mobileDrawerWrap: {
-    position: 'fixed' as const,
-    top: 0,
-    left: 0,
-    bottom: 0,
-    zIndex: 50,
-    display: 'flex',
-    background: '#FFFFFF',
-    borderRight: '1px solid #E2E8F0',
-    boxShadow: '0 16px 40px rgba(15, 23, 42, 0.14)',
-  } as const,
   floatingToast: {
     position: 'fixed' as const,
     top: '1.25rem',
@@ -471,8 +456,8 @@ const S = {
     width: 340,
     maxWidth: 'calc(100vw - 2rem)',
     background: '#FFFFFF',
-    color: '#1E293B',
-    border: '1px solid #E2E8F0',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     boxShadow: '0 10px 28px rgba(15, 23, 42, 0.12)',
     padding: '0.9rem 1rem',
@@ -496,6 +481,62 @@ function findActiveItem(pathname: string): { pillar: AdminPillarGroup; item: Adm
   return { pillar, item };
 }
 
+function ModuleSearch() {
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const filter = query.trim().toLowerCase();
+  const matches = ADMIN_PILLARS.flatMap((pillar) =>
+    pillar.items.filter((item) => `${item.label} ${pillar.label}`.toLowerCase().includes(filter)),
+  );
+
+  return (
+    <Dialog.Root onOpenChange={(open) => { if (!open) setQuery(''); }}>
+      <Dialog.Trigger className="admin-moduleSearchTrigger" aria-label="Search modules">
+        <Icon name="search" size={15} />
+        <span>Search modules</span>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="admin-menuOverlay" />
+        <Dialog.Content
+          className="admin-moduleSearch"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            searchRef.current?.focus();
+          }}
+        >
+          <div className="admin-moduleSearchHeader">
+            <Dialog.Title>Search modules</Dialog.Title>
+            <Dialog.Close aria-label="Close search"><Icon name="x" size={16} /></Dialog.Close>
+          </div>
+          <input
+            ref={searchRef}
+            type="search"
+            value={query}
+            aria-label="Module name"
+            placeholder="Search by name"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          {matches.length ? (
+            <ul>
+              {matches.map((item) => (
+                <li key={item.to}>
+                  <Dialog.Close asChild>
+                    <NavLink to={item.to}>
+                      <Icon name={item.icon} size={15} />
+                      {item.label}
+                    </NavLink>
+                  </Dialog.Close>
+                </li>
+              ))}
+            </ul>
+          ) : <p role="status">No matching modules.</p>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 const ADMIN_SIDEBAR_COMPACT_KEY = 'attaie_admin_sidebar_compact';
 
 function readAdminSidebarCompact(): boolean {
@@ -516,6 +557,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState('');
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [globalAlert, setGlobalAlert] = useState<GlobalChatAlert | null>(null);
+  const reduceMotion = useReducedMotion();
+  const mainScrollRef = useRef<HTMLElement>(null);
+  const mobileSectionRef = useRef<HTMLDivElement>(null);
   const [selectedPillarId, setSelectedPillarId] = useState<AdminPillarGroup['id']>(
     () => findOwnerPillar(location.pathname).id,
   );
@@ -536,6 +580,27 @@ export default function Layout({ children }: { children: ReactNode }) {
   const initializedRef = useRef<boolean>(false);
 
   const routeMatch = useMemo(() => findActiveItem(location.pathname), [location.pathname]);
+
+  useEffect(() => {
+    const main = mainScrollRef.current;
+    if (main) main.scrollTop = 0;
+    return setupArchitecturalMotion(main);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isMobile) {
+      setMenuOpen(false);
+      return;
+    }
+    const initialSlide = routeMatch.pillar.items.indexOf(routeMatch.item);
+    return mountSwipeNavigation(mobileSectionRef.current, {
+      label: 'Current section',
+      initialSlide,
+      mousewheel: false,
+      simulateTouch: false,
+      freeMode: { enabled: true, momentum: !reduceMotion, momentumBounce: false },
+    });
+  }, [isMobile, reduceMotion, routeMatch]);
 
   useEffect(() => {
     setSelectedPillarId(routeMatch.pillar.id);
@@ -742,14 +807,14 @@ export default function Layout({ children }: { children: ReactNode }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
-              color: '#0072BC',
+              color: 'var(--admin-link)',
               fontSize: '0.72rem',
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
             }}
           >
-            <Icon name="bell" size={14} color="#0072BC" />
+            <Icon name="bell" size={14} color="var(--ap-primary)" />
             New Customer Message
           </span>
           <button
@@ -759,7 +824,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#94A3B8',
+              color: 'var(--ap-muted)',
               cursor: 'pointer',
               padding: 4,
             }}
@@ -767,13 +832,13 @@ export default function Layout({ children }: { children: ReactNode }) {
             <Icon name="x" size={14} />
           </button>
         </div>
-        <div style={{ fontWeight: 600, fontSize: '0.86rem', color: '#1E293B', marginBottom: '0.2rem' }}>
+        <div style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--ap-ink)', marginBottom: '0.2rem' }}>
           {globalAlert.customerName} {globalAlert.customerPhone && `(${globalAlert.customerPhone})`}
         </div>
         <div
           style={{
             fontSize: '0.78rem',
-            color: '#64748B',
+            color: 'var(--ap-muted)',
             marginBottom: '0.75rem',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -791,8 +856,8 @@ export default function Layout({ children }: { children: ReactNode }) {
           style={{
             width: '100%',
             padding: '0.5rem 0.75rem',
-            background: '#0072BC',
-            color: '#FFFFFF',
+            background: 'var(--ap-primary)',
+            color: 'var(--ap-ink)',
             border: 'none',
             borderRadius: 6,
             fontWeight: 600,
@@ -806,9 +871,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     );
   };
 
-  const SplitRailContent = ({ onNav, mobileDrawer }: { onNav?: () => void; mobileDrawer?: boolean }) => {
+  const renderSplitRail = (mobileDrawer = false) => {
     const primaryPillars = ADMIN_PILLARS.filter((p) => p.id !== 'system');
     const systemPillar = ADMIN_PILLARS.find((p) => p.id === 'system')!;
+    const onNav = mobileDrawer ? () => setMenuOpen(false) : undefined;
 
     return (
       <>
@@ -839,7 +905,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   aria-label={pillar.label}
                   style={S.pillarBtn(isCurrent)}
                 >
-                  <Icon name={pillar.icon} size={16} color={isCurrent ? '#FFFFFF' : '#64748B'} />
+                  <Icon name={pillar.icon} size={16} />
                 </button>
               );
             })}
@@ -852,7 +918,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               alignItems: 'center',
               gap: 8,
               paddingTop: 10,
-              borderTop: '1px solid #E2E8F0',
+              borderTop: '1px solid var(--ap-border)',
               width: '100%',
             }}
           >
@@ -870,7 +936,6 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <Icon
                   name={isCompact ? 'panelOpen' : 'panelClose'}
                   size={16}
-                  color={isCompact ? '#FFFFFF' : '#64748B'}
                 />
               </button>
             )}
@@ -885,7 +950,6 @@ export default function Layout({ children }: { children: ReactNode }) {
               <Icon
                 name="sliders"
                 size={16}
-                color={activeDrawerPillar.id === 'system' ? '#FFFFFF' : '#64748B'}
               />
             </button>
           </div>
@@ -900,16 +964,15 @@ export default function Layout({ children }: { children: ReactNode }) {
               <div style={S.drawerTitle}>{activeDrawerPillar.label}</div>
             </div>
             {mobileDrawer && (
-              <button
+              <Dialog.Close
                 type="button"
-                onClick={onNav}
                 aria-label="Close menu"
                 style={{
                   width: 32,
                   height: 32,
                   border: 'none',
                   background: 'transparent',
-                  color: '#64748B',
+                  color: 'var(--ap-muted)',
                   borderRadius: 6,
                   display: 'grid',
                   placeItems: 'center',
@@ -917,7 +980,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 }}
               >
                 <Icon name="x" size={16} />
-              </button>
+              </Dialog.Close>
             )}
           </div>
 
@@ -950,13 +1013,13 @@ export default function Layout({ children }: { children: ReactNode }) {
               ))}
             </div>
 
-            <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: 12 }}>
+            <div style={{ borderTop: '1px solid var(--ap-canvas)', paddingTop: 12 }}>
               <div
                 style={{
                   padding: '0 8px 6px',
                   fontSize: 11,
                   fontWeight: 500,
-                  color: '#94A3B8',
+                  color: 'var(--ap-muted)',
                 }}
               >
                 All Modules
@@ -973,9 +1036,6 @@ export default function Layout({ children }: { children: ReactNode }) {
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.label}
                       </span>
-                      <span style={{ fontSize: 10, color: '#94A3B8', marginLeft: 6, flexShrink: 0 }}>
-                        {item.sourceTag}
-                      </span>
                     </NavLink>
                   )),
                 )}
@@ -984,12 +1044,9 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
 
           <div style={S.footer}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#64748B' }}>
-              <span style={{ fontWeight: 600, color: '#1E293B' }}>Admin CRM</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: 'var(--ap-muted)' }}>
+              <span style={{ fontWeight: 600, color: 'var(--ap-ink)' }}>Admin CRM</span>
               {version && <span className="tabular-nums">v{version}</span>}
-            </div>
-            <div style={{ fontSize: 10.5, color: '#94A3B8', marginTop: 2 }}>
-              Attaie Properties · Alabaster UI
             </div>
             <button type="button" style={S.logoutBtn} onClick={handleLogout}>
               <Icon name="logout" size={14} color="#DC2626" />
@@ -1002,56 +1059,61 @@ export default function Layout({ children }: { children: ReactNode }) {
     );
   };
 
-  const panelTransitionStyle = {
-    animation: 'adminPanelEnter 180ms cubic-bezier(0.16, 1, 0.3, 1)',
-  } as const;
-
   return (
     <div
       style={S.shell}
+      className="admin-shell"
       data-testid="admin-alabaster-split-rail"
       data-sidebar-mode={isCompact ? 'compact' : 'expanded'}
     >
-      <style>{`@keyframes adminPanelEnter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
       <FloatingGlobalAlert />
 
       {!isMobile && (
         <aside style={S.splitRail} aria-label="Admin CRM Navigation">
-          <SplitRailContent />
+          {renderSplitRail()}
         </aside>
       )}
 
-      {isMobile && menuOpen && (
-        <>
-          <div style={S.overlay} onClick={() => setMenuOpen(false)} />
-          <aside style={S.mobileDrawerWrap} aria-label="Mobile Admin CRM Navigation">
-            <SplitRailContent mobileDrawer onNav={() => setMenuOpen(false)} />
-          </aside>
-        </>
-      )}
-
       <div style={S.mainCol}>
-        <header style={S.topBar}>
+        <header className="admin-topbar" style={S.topBar}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
             {isMobile && (
-              <button
-                type="button"
-                style={S.hamburger}
-                onClick={() => setMenuOpen((o) => !o)}
-                aria-label="Toggle menu"
-              >
-                <Icon name={menuOpen ? 'x' : 'menu'} size={16} />
-              </button>
+              <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+                <Dialog.Trigger type="button" style={S.hamburger} aria-label="Toggle menu">
+                  <Icon name="menu" size={16} />
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay asChild>
+                    <motion.div
+                      className="admin-menuOverlay"
+                      initial={reduceMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.16 }}
+                    />
+                  </Dialog.Overlay>
+                  <Dialog.Content asChild aria-describedby={undefined}>
+                    <motion.aside
+                      className="admin-menuDrawer"
+                      initial={reduceMotion ? false : { opacity: 0, x: document.dir === 'rtl' ? 12 : -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+                    >
+                      <Dialog.Title className="admin-menuTitle">Admin CRM navigation</Dialog.Title>
+                      {renderSplitRail(true)}
+                    </motion.aside>
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
             )}
-            <span style={{ fontSize: 12, color: '#64748B', whiteSpace: 'nowrap' }}>
+            <span className="admin-pillarCrumb" style={{ fontSize: 12, color: 'var(--ap-muted)', whiteSpace: 'nowrap' }}>
               {routeMatch.pillar.label}
             </span>
-            <Icon name="chevron" size={14} color="#94A3B8" />
+            <span className="admin-pillarCrumb" aria-hidden="true"><Icon name="chevron" size={14} color="var(--ap-muted)" /></span>
             <span
               style={{
                 fontSize: 13.5,
                 fontWeight: 600,
-                color: '#1E293B',
+                color: 'var(--ap-ink)',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -1061,26 +1123,28 @@ export default function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 500,
-                color: '#64748B',
-                background: '#F8FAFC',
-                border: '1px solid #E2E8F0',
-                borderRadius: 6,
-                padding: '4px 10px',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Attaie Admin CRM
-            </span>
-          </div>
+          <ModuleSearch />
         </header>
 
-        <main style={{ ...S.mainScroll, padding: isMobile ? '16px' : '24px' }}>
-          <div key={location.pathname} style={panelTransitionStyle}>
+        {isMobile && (
+          <nav className="admin-mobileSection" aria-label="Current section">
+            <div className="swiper" ref={mobileSectionRef} key={routeMatch.pillar.id}>
+              <div className="swiper-wrapper">
+                {routeMatch.pillar.items.map((item) => (
+                  <div className="swiper-slide" key={item.to}>
+                    <NavLink to={item.to}>
+                      <Icon name={item.icon} size={15} />
+                      {item.label}
+                    </NavLink>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </nav>
+        )}
+
+        <main ref={mainScrollRef} style={{ ...S.mainScroll, padding: isMobile ? '16px' : '24px' }}>
+          <div key={location.pathname} className="admin-pageContent" data-ap-motion>
             {children}
           </div>
         </main>

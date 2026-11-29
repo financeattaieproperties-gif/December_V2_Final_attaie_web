@@ -9,7 +9,7 @@ $db = new PDO('mysql:host=127.0.0.1;port=3397;charset=utf8mb4', 'root', '', [PDO
 $databases = [];
 $results = [];
 try {
-    foreach (['01-website.sql', '02-internal-crm.sql', '03-submissions.sql'] as $file) {
+    foreach (['01-website.sql', '02-internal-crm.sql', '03-submissions.sql', '04-customer.sql'] as $file) {
         $name = 'attaie_release_fixture_' . bin2hex(random_bytes(8));
         if (!preg_match('/^attaie_release_fixture_[a-f0-9]{16}$/D', $name)) throw new RuntimeException('Invalid fixture name.');
         $sql = file_get_contents($release . '/database/fresh/' . $file);

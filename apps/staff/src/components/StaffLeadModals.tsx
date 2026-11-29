@@ -241,7 +241,7 @@ export function EntryForm({
           alignItems: "center",
           gap: 8,
           fontSize: 13,
-          color: "#475569",
+          color: "var(--ap-muted)",
           marginBottom: 10,
           cursor: "pointer",
         }}
@@ -507,7 +507,7 @@ export function FeedbackForm({
             alignItems: "center",
             gap: 8,
             fontSize: 13,
-            color: "#475569",
+            color: "var(--ap-muted)",
             marginBottom: 10,
             cursor: "pointer",
           }}

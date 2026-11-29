@@ -137,8 +137,8 @@ export function OverviewWorkspace({
                     borderRadius: 999,
                     fontSize: 11,
                     fontWeight: 600,
-                    background: color === "red" ? "#F1F5F9" : "#E8F7EE",
-                    color: color === "red" ? "#818285" : "#14A850",
+                    background: color === "red" ? "var(--ap-canvas)" : "var(--ap-positive-soft)",
+                    color: color === "red" ? "var(--ap-muted)" : "var(--ap-positive)",
                     marginInlineEnd: 6,
                   }}
                 >

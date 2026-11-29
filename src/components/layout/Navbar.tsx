@@ -161,27 +161,8 @@ const Navbar = () => {
   const [aboutHoverOpen, setAboutHoverOpen] = useState(false);
   const [aboutPinnedOpen, setAboutPinnedOpen] = useState(false);
   const [mobileAboutExpanded, setMobileAboutExpanded] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [showPulse, setShowPulse] = useState(true);
   const aboutMenuRef = useRef<HTMLDivElement>(null);
   const aboutMenuOpen = aboutHoverOpen || aboutPinnedOpen;
-
-  useEffect(() => {
-    let rafId: number;
-    const handleScroll = () => {
-      rafId = requestAnimationFrame(() => setIsScrolled(window.scrollY > 60));
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setShowPulse(false), 4000);
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -222,14 +203,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav
-      className={cn(
-        'fixed top-0 w-full z-50 transition-all duration-500',
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-xl border-b border-brand-navy/10 py-3'
-          : 'bg-white/95 backdrop-blur-xl border-b border-brand-navy/10 py-5',
-      )}
-    >
+    <nav aria-label={t('nav.mainNavigation')} className="site-navbar fixed top-0 w-full z-50 py-3">
       <div className="container-custom flex justify-between items-center gap-3">
         {/* Logo + Date, Time & Weather right beside the logo */}
         <div className="flex items-center gap-3.5 shrink-0">
@@ -237,11 +211,11 @@ const Navbar = () => {
             <img
               src="/logo.png"
               alt="Attaie Properties"
-              className="h-14 xl:h-16 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+              className="h-12 xl:h-14 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
               decoding="async"
             />
           </Link>
-          <KabulHeaderWidgets className="hidden md:flex ps-3.5 border-s border-brand-navy/15" />
+          <KabulHeaderWidgets className="hidden md:flex lg:hidden xl:flex ps-3.5 border-s border-brand-navy/15" />
         </div>
 
         {/* Desktop nav links */}
@@ -260,10 +234,11 @@ const Navbar = () => {
                   <div className="inline-flex items-center">
                     <Link
                       to={link.href}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
                         'relative inline-flex items-center gap-1 font-medium text-sm tracking-wide transition-colors duration-200 py-1 px-2.5 xl:px-3 rounded-full whitespace-nowrap',
                         active
-                          ? 'text-brand-gold'
+                          ? 'text-brand-navy'
                           : 'text-brand-navy/75 hover:text-brand-gold hover:bg-brand-navy/5',
                       )}
                     >
@@ -339,10 +314,11 @@ const Navbar = () => {
               <Link
                 key={link.name}
                 to={link.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   'relative font-medium text-sm tracking-wide transition-colors duration-200 py-1 px-2.5 xl:px-3 rounded-full whitespace-nowrap',
                   active
-                    ? 'text-brand-gold'
+                    ? 'text-brand-navy'
                     : 'text-brand-navy/75 hover:text-brand-gold hover:bg-brand-navy/5',
                 )}
               >
@@ -376,17 +352,22 @@ const Navbar = () => {
           </button>
           <Button
             variant="primary"
-            className={cn(showPulse && 'pulse-gold', 'whitespace-nowrap')}
+            className="whitespace-nowrap"
             onClick={() => navigate('/about?tab=contact')}
           >
             {t('nav.enquire')}
           </Button>
+          <a href="/customer/" className="text-sm font-medium text-brand-navy underline-offset-4 hover:underline whitespace-nowrap">
+            {t('customerAccount')}
+          </a>
         </div>
 
         {/* Mobile hamburger */}
         <button
           className="lg:hidden p-2 text-brand-navy"
           onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? "site-navbar-mobile" : undefined}
           aria-label={isOpen ? t('nav.closeMenu') : t('nav.openMenu')}
         >
           {isOpen ? <X size={26} /> : <Menu size={26} />}
@@ -401,19 +382,20 @@ const Navbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden absolute top-full start-0 w-full bg-brand-navy/98 backdrop-blur-xl border-t border-white/10 shadow-2xl"
+            id="site-navbar-mobile"
+            className="site-navbar-mobile lg:hidden absolute top-full start-0 w-full"
           >
             <div className="container-custom py-6 flex flex-col gap-1">
-              <div className="pb-3 mb-2 border-b border-white/10">
+              <div className="pb-3 mb-2 border-b border-neutral-200">
                 <KabulHeaderWidgets />
               </div>
               {navLinks.map((link, i) =>
                 link.subLinks ? (
-                  <div key={link.name} className="border-b border-white/8">
+                  <div key={link.name} className="border-b border-neutral-200">
                     <div className="flex items-center justify-between py-3.5">
                       <Link
                         to={link.href}
-                        className="text-lg font-semibold text-white hover:text-brand-gold transition-colors"
+                        className="text-lg font-semibold text-brand-navy hover:text-brand-gold transition-colors"
                         onClick={() => setIsOpen(false)}
                       >
                         {link.name}
@@ -423,7 +405,7 @@ const Navbar = () => {
                         aria-label={t('nav.toggleAboutSubmenu')}
                         aria-expanded={mobileAboutExpanded}
                         onClick={() => setMobileAboutExpanded((v) => !v)}
-                        className="p-1.5 text-white/75 hover:text-brand-gold"
+                        className="p-1.5 text-neutral-600 hover:text-brand-gold"
                       >
                         <ChevronDown
                           size={18}
@@ -437,7 +419,7 @@ const Navbar = () => {
                           <Link
                             key={sub.href}
                             to={sub.href}
-                            className="py-1.5 text-sm font-medium text-white/80 hover:text-brand-gold transition-colors"
+                            className="py-1.5 text-sm font-medium text-neutral-600 hover:text-brand-gold transition-colors"
                             onClick={() => setIsOpen(false)}
                           >
                             {sub.name}
@@ -452,11 +434,11 @@ const Navbar = () => {
                     initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.05, duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className="border-b border-white/8"
+                    className="border-b border-neutral-200"
                   >
                     <Link
                       to={link.href}
-                      className="block text-lg font-semibold text-white py-3.5 hover:text-brand-gold transition-colors"
+                      className="block text-lg font-semibold text-brand-navy py-3.5 hover:text-brand-gold transition-colors"
                       onClick={() => setIsOpen(false)}
                     >
                       {link.name}
@@ -470,7 +452,7 @@ const Navbar = () => {
                 transition={{ delay: 0.2 }}
                 className="flex flex-col gap-3 pt-5"
               >
-                <div className="flex items-center gap-3 text-white">
+                <div className="flex items-center gap-3 text-brand-navy">
                   <Phone size={18} className="text-brand-gold" />
                   <span className="font-bold" dir="ltr">+93 782 222 279</span>
                 </div>
@@ -483,9 +465,13 @@ const Navbar = () => {
                 >
                   {t('nav.enquire')}
                 </Button>
+                <a href="/customer/" className="w-full text-center py-2.5 text-brand-navy underline-offset-4 hover:underline">
+                  {t('customerAccount')}
+                </a>
                 <button
                   onClick={toggleLanguage}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 border border-white/20 rounded-lg text-white font-medium hover:border-brand-gold hover:text-brand-gold transition-colors"
+                  aria-label={t('nav.switchLanguage')}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 border border-neutral-300 rounded-lg text-brand-navy font-medium hover:border-brand-gold hover:text-brand-gold transition-colors"
                 >
                   <Globe size={16} /> {t('nav.langToggle')}
                 </button>

@@ -36,7 +36,7 @@ const S = {
   card: {
     background: '#FFFFFF',
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     overflow: 'hidden',
     marginBottom: '1.25rem',
   } as const,
@@ -52,12 +52,12 @@ const S = {
   title: {
     fontSize: '1.05rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     margin: '0 0 0.25rem 0',
   } as const,
   sub: {
     fontSize: '0.82rem',
-    color: '#818285',
+    color: 'var(--ap-muted)',
     margin: 0,
     lineHeight: 1.45,
   } as const,
@@ -74,9 +74,9 @@ const S = {
     borderRadius: 6,
     fontSize: '0.74rem',
     fontWeight: 600,
-    background: '#F1F5F9',
-    color: '#1E293B',
-    border: '1px solid #E2E8F0',
+    background: 'var(--ap-canvas)',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     fontVariantNumeric: 'tabular-nums',
   } as const,
   syncBadge: (syncing: boolean, hasActive: boolean): React.CSSProperties => ({
@@ -86,13 +86,13 @@ const S = {
     borderRadius: 6,
     fontSize: '0.74rem',
     fontWeight: 600,
-    background: syncing ? '#E6F2FA' : hasActive ? '#E8F7EE' : '#F1F5F9',
-    color: syncing ? '#0072BC' : hasActive ? '#14A850' : '#818285',
+    background: syncing ? 'var(--ap-primary-soft)' : hasActive ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
+    color: syncing ? 'var(--ap-primary)' : hasActive ? 'var(--ap-positive)' : 'var(--ap-muted)',
     border: syncing
-      ? '1px solid #BAE6FD'
+      ? '1px solid var(--admin-info-border)'
       : hasActive
         ? '1px solid #BBF7D0'
-        : '1px solid #E2E8F0',
+        : '1px solid var(--ap-border)',
   }),
   addRow: {
     display: 'flex',
@@ -106,24 +106,24 @@ const S = {
     display: 'block',
     fontSize: '0.8rem',
     fontWeight: 600,
-    color: '#334155',
+    color: 'var(--ap-ink)',
     marginBottom: '0.35rem',
   } as const,
   input: {
     width: '100%',
     padding: '0.58rem 0.85rem',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     borderRadius: 6,
     fontSize: '0.86rem',
     outline: 'none',
     boxSizing: 'border-box' as const,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     background: '#FFFFFF',
   } as const,
   btnAdd: {
     padding: '0.58rem 1.15rem',
-    background: '#0072BC',
-    color: '#FFFFFF',
+    background: 'var(--ap-primary)',
+    color: 'var(--ap-ink)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -133,9 +133,9 @@ const S = {
   } as const,
   btnSecondary: {
     padding: '0.45rem 0.85rem',
-    background: '#F3F4F6',
-    color: '#374151',
-    border: '1px solid #E5E7EB',
+    background: 'var(--ap-canvas)',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     fontWeight: 600,
     cursor: 'pointer',
@@ -148,7 +148,7 @@ const S = {
     fontSize: '0.8rem',
     fontWeight: 600,
     marginBottom: '0.85rem',
-    background: tone === 'error' ? '#FEF2F2' : tone === 'warn' ? '#FFFBEB' : '#ECFDF5',
+    background: tone === 'error' ? '#FEF2F2' : tone === 'warn' ? '#FFFBEB' : 'var(--ap-positive-soft)',
     color: tone === 'error' ? '#DC2626' : tone === 'warn' ? '#92400E' : '#065F46',
     border: `1px solid ${tone === 'error' ? '#FECACA' : tone === 'warn' ? '#FDE68A' : '#A7F3D0'}`,
   }),
@@ -160,7 +160,7 @@ const S = {
     gap: '0.75rem',
     marginBottom: '0.9rem',
     paddingTop: '0.75rem',
-    borderTop: '1px solid #F3F4F6',
+    borderTop: '1px solid var(--ap-canvas)',
   } as const,
   toolbarActions: {
     display: 'flex',
@@ -170,10 +170,10 @@ const S = {
   } as const,
   filterInput: {
     padding: '0.45rem 0.75rem',
-    border: '1px solid #D1D5DB',
+    border: '1px solid var(--admin-control-border)',
     borderRadius: 7,
     fontSize: '0.8rem',
-    color: '#111827',
+    color: 'var(--ap-ink)',
     minWidth: 210,
     outline: 'none',
   } as const,
@@ -192,8 +192,8 @@ const S = {
     gap: '0.6rem',
     padding: '0.6rem 0.75rem',
     borderRadius: 8,
-    background: enabled ? '#FFFFFF' : '#F9FAFB',
-    border: enabled ? '1px solid #E5E7EB' : '1px dashed #D1D5DB',
+    background: enabled ? '#FFFFFF' : 'var(--ap-canvas)',
+    border: enabled ? '1px solid var(--ap-border)' : '1px dashed var(--admin-control-border)',
     transition: 'background 0.15s ease, border-color 0.15s ease',
   }),
   kwLeft: {
@@ -211,7 +211,7 @@ const S = {
     border: 'none',
     padding: 0,
     cursor: 'pointer',
-    background: enabled ? '#0072BC' : '#CBD5E1',
+    background: enabled ? 'var(--ap-primary)' : 'var(--admin-control-border)',
     transition: 'background 0.18s ease',
     flexShrink: 0,
     display: 'inline-flex',
@@ -231,7 +231,7 @@ const S = {
   kwLabel: (enabled: boolean): React.CSSProperties => ({
     fontSize: '0.84rem',
     fontWeight: 600,
-    color: enabled ? '#1E293B' : '#818285',
+    color: enabled ? 'var(--ap-ink)' : 'var(--ap-muted)',
     textDecoration: enabled ? 'none' : 'line-through',
     overflowWrap: 'anywhere' as const,
   }),
@@ -246,9 +246,9 @@ const S = {
     fontWeight: 600,
     padding: '0.16rem 0.45rem',
     borderRadius: 6,
-    background: enabled ? '#E8F7EE' : '#F1F5F9',
-    color: enabled ? '#14A850' : '#818285',
-    border: enabled ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
+    background: enabled ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
+    color: enabled ? 'var(--ap-positive)' : 'var(--ap-muted)',
+    border: enabled ? '1px solid #BBF7D0' : '1px solid var(--ap-border)',
     textTransform: 'uppercase' as const,
     letterSpacing: 0.3,
   }),
@@ -266,20 +266,20 @@ const S = {
   emptyState: {
     padding: '1.25rem',
     textAlign: 'center' as const,
-    background: '#F9FAFB',
-    border: '1px dashed #D1D5DB',
+    background: 'var(--ap-canvas)',
+    border: '1px dashed var(--admin-control-border)',
     borderRadius: 8,
-    color: '#6B7280',
+    color: 'var(--ap-muted)',
     fontSize: '0.84rem',
   } as const,
   metaPreview: {
     marginTop: '1rem',
     padding: '0.75rem 0.9rem',
-    background: '#F8FAFC',
-    border: '1px solid #E2E8F0',
+    background: 'var(--ap-canvas)',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     fontSize: '0.76rem',
-    color: '#334155',
+    color: 'var(--ap-ink)',
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
     wordBreak: 'break-word' as const,
     lineHeight: 1.5,
@@ -475,7 +475,7 @@ export default function SeoContentManagementPanel({
 
         <div style={S.toolbar}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <label htmlFor="seo-filter-keywords-input" style={{ fontSize: '0.78rem', fontWeight: 600, color: '#4B5563' }}>
+            <label htmlFor="seo-filter-keywords-input" style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ap-muted)' }}>
               Filter Keywords:
             </label>
             <input
@@ -573,7 +573,7 @@ export default function SeoContentManagementPanel({
         )}
 
         <div style={S.metaPreview} data-testid="seo-keywords-preview">
-          <strong style={{ color: '#1E293B' }}>Live Global Meta Tag Preview:</strong>{' '}
+          <strong style={{ color: 'var(--ap-ink)' }}>Live Global Meta Tag Preview:</strong>{' '}
           {activePreview
             ? `<meta name="keywords" content="${activePreview}" />`
             : '(no active keywords — meta name="keywords" omitted)'}

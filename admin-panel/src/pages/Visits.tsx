@@ -17,7 +17,7 @@ const VALID_TRANSITIONS: Record<VisitRequest['status'], VisitRequest['status'][]
 };
 
 const STATUS_BADGE: Record<VisitRequest['status'], { bg: string; color: string }> = {
-  pending:   { bg: V1.slateSoft, color: '#475569' },
+  pending:   { bg: V1.slateSoft, color: 'var(--ap-muted)' },
   confirmed: { bg: V1.greenSoft, color: '#0F7A3A' },
   declined:  { bg: V1.dangerSoft, color: V1.danger },
   completed: { bg: V1.blueSoft, color: V1.blueHover },
@@ -33,7 +33,7 @@ const S = {
   select:     { padding: '0.5rem 0.75rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.86rem', background: V1.surface, color: V1.ink } as const,
   card:       { background: V1.surface, borderRadius: 8, padding: '1.25rem 1.5rem', border: `1px solid ${V1.border}`, marginBottom: '1rem' } as const,
   noteInput:  { width: '100%', padding: '0.55rem 0.75rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.86rem', marginTop: '0.5rem', boxSizing: 'border-box' as const, color: V1.ink } as const,
-  btn:        { padding: '0.45rem 1rem', background: V1.blue, color: '#FFFFFF', border: 'none', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' as const } as const,
+  btn:        { padding: '0.45rem 1rem', background: V1.blue, color: 'var(--ap-ink)', border: 'none', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' as const } as const,
   clearBtn:   { padding: '0.45rem 0.9rem', background: V1.canvas, color: V1.ink, border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' as const } as const,
 };
 
@@ -271,16 +271,16 @@ export default function Visits() {
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    <strong style={{ fontSize: '1.02rem', color: '#1E293B' }}>{item.name}</strong>
+                    <strong style={{ fontSize: '1.02rem', color: 'var(--ap-ink)' }}>{item.name}</strong>
                     <span style={{ padding: '0.2rem 0.55rem', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', background: badge.bg, color: badge.color }}>
                       {item.status}
                     </span>
                   </div>
-                  <p style={{ margin: '0.35rem 0', color: '#818285', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
-                    {item.listing_name} · <a href={`tel:+${item.phone}`} style={{ color: '#0072BC', fontWeight: 600, textDecoration: 'underline' }}>+{item.phone}</a>
+                  <p style={{ margin: '0.35rem 0', color: 'var(--ap-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
+                    {item.listing_name} · <a href={`tel:+${item.phone}`} style={{ color: 'var(--admin-link)', fontWeight: 600, textDecoration: 'underline' }}>+{item.phone}</a>
                   </p>
-                  <p style={{ margin: 0, fontSize: '0.84rem', color: '#818285', fontVariantNumeric: 'tabular-nums' }}>
-                    Requested for (Kabul time): <strong style={{ color: '#1E293B' }}>{reqDate.toLocaleString('en-US', { timeZone: 'Asia/Kabul', dateStyle: 'medium', timeStyle: 'short' })}</strong>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                    Requested for (Kabul time): <strong style={{ color: 'var(--ap-ink)' }}>{reqDate.toLocaleString('en-US', { timeZone: 'Asia/Kabul', dateStyle: 'medium', timeStyle: 'short' })}</strong>
                   </p>
                 </div>
 
@@ -316,7 +316,7 @@ export default function Visits() {
                       <option key={status} value={status}>{status}</option>
                     ))}
                   </select>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.78rem', color: '#475569', cursor: 'pointer' }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.78rem', color: 'var(--ap-muted)', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={currentSyncChecked}
@@ -337,7 +337,7 @@ export default function Visits() {
 
               {/* Staff Note Editor */}
               <div style={{ marginTop: '0.85rem' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--ap-muted)' }}>
                   Staff Note
                   <input
                     type="text"
@@ -350,13 +350,13 @@ export default function Visits() {
               </div>
 
               {/* Audit History */}
-              <details style={{ marginTop: '0.85rem', borderTop: '1px solid #f1f5f9', paddingTop: '0.65rem' }}>
-                <summary style={{ cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600, color: '#475569' }}>
+              <details style={{ marginTop: '0.85rem', borderTop: '1px solid var(--ap-canvas)', paddingTop: '0.65rem' }}>
+                <summary style={{ cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600, color: 'var(--ap-muted)' }}>
                   History ({item.events?.length ?? 0} events)
                 </summary>
                 <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                   {(item.events ?? []).map((event, index) => (
-                    <p key={index} style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+                    <p key={index} style={{ fontSize: '0.8rem', color: 'var(--ap-muted)', margin: 0 }}>
                       <strong>{event.previous_status ? `${event.previous_status} → ${event.next_status}` : event.next_status}</strong>
                       {' '}by <em>{event.actor}</em>
                       {' · '}{event.note || 'No note'}

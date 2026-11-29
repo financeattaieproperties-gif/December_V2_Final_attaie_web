@@ -33,6 +33,7 @@ AddType image/svg+xml .svg
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 
 # Serve existing files and directories directly
+RewriteRule ^uploads/vault(?:/|$) - [F,L,NC]
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
@@ -41,6 +42,8 @@ RewriteRule ^ - [L]
 RewriteRule ^api/ - [L]
 
 # V2 staff API and dashboard routing
+RewriteRule ^customer-api/v1(?:/.*)?$ /customer-api/index.php [L]
+RewriteRule ^customer(?:/.*)?$ /customer/index.html [L]
 RewriteRule ^staff-api/v1(?:/.*)?$ /staff-api/index.php [L]
 RewriteRule ^dashboard(?:/.*)?$ /dashboard/index.html [L]
 RewriteRule ^management(?:/.*)?$ /management/index.html [L]

@@ -6,7 +6,7 @@ import {startWebsiteFixture} from './support/server.mjs';
 const backend=await startWebsiteFixture();
 const vite=await createServer({root:`${process.cwd()}/admin-panel`,configFile:'admin-panel/vite.config.ts',envDir:backend.dir,server:{host:'127.0.0.1',port:0,proxy:{'/api':backend.origin}},logLevel:'error'});
 await vite.listen();const origin=vite.resolvedUrls.local[0].replace(/\/admin\/$/,'');
-const browser=await chromium.launch({headless:true});let checks=0;
+const browser=await chromium.launch({headless:true,...(process.env.ATTAIE_TEST_BROWSER_CHANNEL ? {channel:process.env.ATTAIE_TEST_BROWSER_CHANNEL} : {})});let checks=0;
 const equal=(actual,expected)=>{assert.deepEqual(actual,expected);checks++;};
 try {
   const context=await browser.newContext();

@@ -1,0 +1,83 @@
+{
+  "scope": "Local fictional fixtures only.",
+  "results": [
+    {
+      "name": "root unit",
+      "code": 0,
+      "passed": true,
+      "seconds": 1
+    },
+    {
+      "name": "customer adapter",
+      "code": 0,
+      "passed": true,
+      "seconds": 2
+    },
+    {
+      "name": "staff domain",
+      "code": 0,
+      "passed": true,
+      "seconds": 2
+    },
+    {
+      "name": "customer unit",
+      "code": 0,
+      "passed": true,
+      "seconds": 0
+    },
+    {
+      "name": "customer auth",
+      "code": 0,
+      "passed": true,
+      "seconds": 1
+    },
+    {
+      "name": "customer mysql",
+      "code": 0,
+      "passed": true,
+      "seconds": 2
+    },
+    {
+      "name": "staff firebase",
+      "code": 0,
+      "passed": true,
+      "seconds": 0
+    },
+    {
+      "name": "staff firebase login",
+      "code": 0,
+      "passed": true,
+      "seconds": 0
+    },
+    {
+      "name": "website inquiries",
+      "code": 0,
+      "passed": true,
+      "seconds": 7
+    },
+    {
+      "name": "website private chat",
+      "code": 0,
+      "passed": true,
+      "seconds": 4
+    },
+    {
+      "name": "vault mysql",
+      "code": 0,
+      "passed": true,
+      "seconds": 9
+    },
+    {
+      "name": "vault browser",
+      "code": 0,
+      "passed": true,
+      "seconds": 6
+    },
+    {
+      "name": "vault Electron",
+      "code": 0,
+      "passed": true,
+      "seconds": 2
+    }
+  ]
+}

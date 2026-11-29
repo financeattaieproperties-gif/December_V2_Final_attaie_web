@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "direction": "Explore",
+      "result": "PASS",
+      "checks": [
+        "catalog",
+        "deal/category/query filters",
+        "save property",
+        "saved navigation",
+        "details dialog, trapped Tab/Shift+Tab and Escape",
+        "Dari RTL",
+        "LTR/RTL width 320/390/768/1024/1440",
+        "reduced-motion rendering"
+      ]
+    },
+    {
+      "direction": "Welcome",
+      "result": "PASS",
+      "checks": [
+        "catalog",
+        "deal/category/query filters",
+        "save property",
+        "saved navigation",
+        "details dialog, trapped Tab/Shift+Tab and Escape",
+        "Dari RTL",
+        "LTR/RTL width 320/390/768/1024/1440",
+        "reduced-motion rendering"
+      ]
+    },
+    {
+      "direction": "Marketplace",
+      "result": "PASS",
+      "checks": [
+        "catalog",
+        "deal/category/query filters",
+        "save property",
+        "saved navigation",
+        "details dialog, trapped Tab/Shift+Tab and Escape",
+        "Dari RTL",
+        "LTR/RTL width 320/390/768/1024/1440",
+        "reduced-motion rendering"
+      ]
+    }
+  ],
+  "errors": []
+}

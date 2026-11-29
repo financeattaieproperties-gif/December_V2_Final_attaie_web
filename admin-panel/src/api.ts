@@ -1,6 +1,23 @@
-const DEFAULT_DESKTOP_SERVER = 'https://attaieproperties.com';
+const DEFAULT_DESKTOP_SERVER = 'https://website.attaieproperties.com';
 const SERVER_URL_STORAGE_KEY = 'attaie_admin_server_url';
 const CSRF_STORAGE_KEY = 'admin_csrf_token';
+let vaultSessionGeneration = 0;
+const vaultSessionListeners = new Set<() => void>();
+
+export const getAdminVaultSessionGeneration = () => vaultSessionGeneration;
+export function subscribeAdminVaultSession(listener: () => void): () => void {
+  vaultSessionListeners.add(listener);
+  return () => vaultSessionListeners.delete(listener);
+}
+
+function endVaultSession(): void {
+  window.dispatchEvent(new Event('attaie-vault-session-ending'));
+}
+
+function startVaultSession(): void {
+  vaultSessionGeneration++;
+  vaultSessionListeners.forEach(listener => listener());
+}
 
 export function isDesktopClient(): boolean {
   return typeof window !== 'undefined' && (window.location.protocol === 'file:' || Boolean(window.electronAPI?.isElectron));
@@ -19,6 +36,7 @@ export function setAdminServerUrl(url: string): string {
     throw new Error('Enter a valid http:// or https:// server URL.');
   }
   localStorage.setItem(SERVER_URL_STORAGE_KEY, cleaned);
+  endVaultSession();
   sessionStorage.removeItem(CSRF_STORAGE_KEY);
   return cleaned;
 }
@@ -57,6 +75,41 @@ async function getCsrfToken(forceRefresh = false): Promise<string> {
     // fallback if offline
   }
   return '';
+}
+
+export async function adminVaultHeaders(method: string): Promise<Record<string, string>> {
+  const csrf = method === 'GET' ? '' : await getCsrfToken(true);
+  return { ...desktopHeaders(), ...(csrf ? { 'X-CSRF-Token': csrf } : {}) };
+}
+
+export async function adminVaultTransport(url: string, options: RequestInit): Promise<Response> {
+  const bridge = window.electronAPI;
+  if (!bridge?.isElectron) return fetch(url, options);
+
+  const request = new Request(url, options);
+  const signal = options.signal;
+  const id = crypto.randomUUID();
+  const body = options.body == null ? undefined : await request.arrayBuffer();
+  if (signal?.aborted) throw new DOMException('Vault request ended', 'AbortError');
+  const cancel = () => bridge.cancelVaultRequest(id);
+  signal?.addEventListener('abort', cancel, { once: true });
+  try {
+    const result = await bridge.vaultRequest({
+      id,
+      url,
+      method: request.method,
+      contentType: request.headers.get('Content-Type'),
+      csrf: request.headers.get('X-CSRF-Token'),
+      body,
+    });
+    if (signal?.aborted) throw new DOMException('Vault request ended', 'AbortError');
+    return new Response(result.body, {
+      status: result.status,
+      headers: { 'Content-Type': result.contentType },
+    });
+  } finally {
+    signal?.removeEventListener('abort', cancel);
+  }
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -125,6 +178,7 @@ async function chatRequest<T>(action:string,body?:Record<string,unknown>):Promis
 }
 export const api = {
   login: async (username: string, password: string) => {
+    endVaultSession();
     const res = await request<{ success: boolean; csrf_token?: string }>('/admin-login.php', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
@@ -132,9 +186,11 @@ export const api = {
     if (res.csrf_token) {
       sessionStorage.setItem(CSRF_STORAGE_KEY, res.csrf_token);
     }
+    startVaultSession();
     return res;
   },
   loginWithFirebase: async (idToken: string) => {
+    endVaultSession();
     const res = await request<{ success: boolean; csrf_token?: string; email?: string }>('/admin-login.php', {
       method: 'POST',
       body: JSON.stringify({ idToken }),
@@ -142,9 +198,11 @@ export const api = {
     if (res.csrf_token) {
       sessionStorage.setItem(CSRF_STORAGE_KEY, res.csrf_token);
     }
+    startVaultSession();
     return res;
   },
   logout: async () => {
+    endVaultSession();
     try {
       return await request<{ success: boolean }>('/admin-logout.php', { method: 'POST' });
     } finally {

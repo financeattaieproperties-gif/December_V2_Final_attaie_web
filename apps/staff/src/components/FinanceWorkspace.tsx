@@ -80,7 +80,7 @@ export function FinanceWorkspace({
     0
   );
 
-  // Build 6-month cashflow series (Scheduled #0072BC vs Collected #14A850)
+  // Build 6-month cashflow series (Scheduled var(--ap-primary) vs Collected var(--ap-positive))
   const monthlyCashflow = (() => {
     const now = new Date();
     const months: Array<{ key: string; label: string; scheduled: number; collected: number }> = [];
@@ -130,9 +130,9 @@ export function FinanceWorkspace({
       label: t('Issued Contracts', 'قراردادهای صادرشده'),
       value: issuedContractsCount.toLocaleString(),
       delta: `${contracts.length} total`,
-      deltaBg: '#E8F7EE',
-      deltaColor: '#14A850',
-      stroke: '#0072BC',
+      deltaBg: 'var(--ap-positive-soft)',
+      deltaColor: 'var(--ap-positive)',
+      stroke: 'var(--ap-primary)',
       sparkPoints: '2,18 14,15 26,16 38,11 50,9 62,6',
     },
     {
@@ -140,9 +140,9 @@ export function FinanceWorkspace({
       label: t('Collected Deposits', 'سپرده\u200cهای وصول\u200cشده'),
       value: `$${collectedTotal.toLocaleString()}`,
       delta: `${postedDeposits.length} posted`,
-      deltaBg: '#E8F7EE',
-      deltaColor: '#14A850',
-      stroke: '#14A850',
+      deltaBg: 'var(--ap-positive-soft)',
+      deltaColor: 'var(--ap-positive)',
+      stroke: 'var(--ap-positive)',
       sparkPoints: '2,20 14,17 26,14 38,12 50,8 62,4',
     },
     {
@@ -150,9 +150,9 @@ export function FinanceWorkspace({
       label: t('Pending Approvals', 'در انتظار تأیید'),
       value: pendingDeposits.length.toLocaleString(),
       delta: `$${pendingTotal.toLocaleString()}`,
-      deltaBg: '#F1F5F9',
-      deltaColor: '#818285',
-      stroke: '#818285',
+      deltaBg: 'var(--ap-canvas)',
+      deltaColor: 'var(--ap-muted)',
+      stroke: 'var(--ap-muted)',
       sparkPoints: '2,12 14,14 26,11 38,15 50,13 62,12',
     },
     {
@@ -160,9 +160,9 @@ export function FinanceWorkspace({
       label: t('Overdue', 'معوقه'),
       value: overdueInstallments.length.toLocaleString(),
       delta: overdueInstallments.length > 0 ? `$${overdueTotal.toLocaleString()}` : 'On track',
-      deltaBg: overdueInstallments.length > 0 ? '#FEF2F2' : '#E8F7EE',
-      deltaColor: overdueInstallments.length > 0 ? '#B91C1C' : '#14A850',
-      stroke: overdueInstallments.length > 0 ? '#B91C1C' : '#14A850',
+      deltaBg: overdueInstallments.length > 0 ? '#FEF2F2' : 'var(--ap-positive-soft)',
+      deltaColor: overdueInstallments.length > 0 ? '#B91C1C' : 'var(--ap-positive)',
+      stroke: overdueInstallments.length > 0 ? '#B91C1C' : 'var(--ap-positive)',
       sparkPoints: overdueInstallments.length > 0 ? '2,18 14,16 26,13 38,14 50,9 62,7' : '2,16 14,16 26,15 38,16 50,15 62,16',
     },
   ];
@@ -221,31 +221,31 @@ export function FinanceWorkspace({
       className="panel"
       data-testid="finance-workspace"
       dir={lang === 'fa' ? 'rtl' : 'ltr'}
-      style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10 }}
+      style={{ background: 'var(--ap-canvas)', border: '1px solid var(--ap-border)', borderRadius: 10 }}
     >
-      <div className="panel-heading" style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: 14, marginBottom: 16 }}>
+      <div className="panel-heading" style={{ borderBottom: '1px solid var(--ap-border)', paddingBottom: 14, marginBottom: 16 }}>
         <div>
-          <p className="eyebrow" style={{ color: '#818285', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+          <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
             Finance Department • {canApprove ? 'Finance Manager Approval & Ledger' : 'Read-Only Executive Ledger'}
           </p>
-          <h2 style={{ color: '#1E293B', marginTop: 2 }}>{t('Installment and payment tracker','پیگیری اقساط و پرداخت‌ها')}</h2>
+          <h2 style={{ color: 'var(--ap-ink)', marginTop: 2 }}>{t('Installment and payment tracker','پیگیری اقساط و پرداخت‌ها')}</h2>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span
             className="badge active"
-            style={{ background: '#E6F2FA', color: '#0072BC', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+            style={{ background: 'var(--ap-primary-soft)', color: 'var(--staff-link)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
             {t('Contracts','قراردادها')}: {contracts.length}
           </span>
           <span
             className="badge closed"
-            style={{ background: '#E8F7EE', color: '#14A850', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+            style={{ background: 'var(--ap-positive-soft)', color: 'var(--staff-positive-text)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
             {t('Posted receipts','رسیدهای ثبت‌شده')}: {selectedDeposits.filter(d => d.status === 'posted').length}
           </span>
           <span
             className="badge pending"
-            style={{ background: '#F1F5F9', color: '#818285', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+            style={{ background: 'var(--ap-canvas)', color: 'var(--ap-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
             Pending Draft Deposits: {draftCount}
           </span>
@@ -267,7 +267,7 @@ export function FinanceWorkspace({
             key={kpi.key}
             style={{
               background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--ap-border)',
               borderRadius: 10,
               padding: '12px 14px',
               display: 'flex',
@@ -276,7 +276,7 @@ export function FinanceWorkspace({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 {kpi.label}
               </span>
               <span
@@ -294,7 +294,7 @@ export function FinanceWorkspace({
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
-              <strong style={{ color: '#1E293B', fontSize: 22, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+              <strong style={{ color: 'var(--ap-ink)', fontSize: 22, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
                 {kpi.value}
               </strong>
               <svg width="64" height="24" viewBox="0 0 64 24" aria-hidden="true">
@@ -312,12 +312,12 @@ export function FinanceWorkspace({
         ))}
       </div>
 
-      {/* Monthly Cashflow SVG Area Chart (#0072BC Scheduled / #14A850 Collected) */}
+      {/* Monthly Cashflow SVG Area Chart (var(--ap-primary) Scheduled / var(--ap-positive) Collected) */}
       <div
         data-testid="finance-cashflow-chart"
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           padding: 14,
           marginBottom: 16,
@@ -325,17 +325,17 @@ export function FinanceWorkspace({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
           <div>
-            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#818285' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ap-muted)' }}>
               {t('Monthly Cashflow (6 Months)', 'جریان نقدی ماهانه (۶ ماه)')}
             </span>
           </div>
           <div style={{ display: 'flex', gap: 12, fontSize: 11, fontWeight: 600 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#0072BC' }}>
-              <span style={{ width: 8, height: 8, borderRadius: 999, background: '#0072BC', display: 'inline-block' }} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--staff-link)' }}>
+              <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--ap-primary)', display: 'inline-block' }} />
               {t('Scheduled', 'برنامه‌ریزی‌شده')}
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#14A850' }}>
-              <span style={{ width: 8, height: 8, borderRadius: 999, background: '#14A850', display: 'inline-block' }} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--staff-positive-text)' }}>
+              <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--ap-positive)', display: 'inline-block' }} />
               {t('Collected', 'وصول‌شده')}
             </span>
           </div>
@@ -348,22 +348,22 @@ export function FinanceWorkspace({
         >
           {[0.25, 0.5, 0.75, 1].map((ratio) => {
             const y = padT + plotH * (1 - ratio);
-            return <line key={ratio} x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="#E2E8F0" strokeWidth="1" />;
+            return <line key={ratio} x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="var(--ap-border)" strokeWidth="1" />;
           })}
-          <line x1={padL} y1={padT + plotH} x2={chartW - padR} y2={padT + plotH} stroke="#E2E8F0" strokeWidth="1" />
-          <path d={scheduledArea} fill="#E6F2FA" fillOpacity="0.65" />
-          <polyline fill="none" stroke="#0072BC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={scheduledPts.join(' ')} />
-          <path d={collectedArea} fill="#E8F7EE" fillOpacity="0.7" />
-          <polyline fill="none" stroke="#14A850" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={collectedPts.join(' ')} />
+          <line x1={padL} y1={padT + plotH} x2={chartW - padR} y2={padT + plotH} stroke="var(--ap-border)" strokeWidth="1" />
+          <path d={scheduledArea} fill="var(--ap-primary-soft)" fillOpacity="0.65" />
+          <polyline fill="none" stroke="var(--ap-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={scheduledPts.join(' ')} />
+          <path d={collectedArea} fill="var(--ap-positive-soft)" fillOpacity="0.7" />
+          <polyline fill="none" stroke="var(--ap-positive)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={collectedPts.join(' ')} />
           {monthlyCashflow.map((m, i) => (
             <g key={m.key}>
-              <circle cx={toX(i)} cy={toY(m.scheduled)} r="3" fill="#0072BC" />
-              <circle cx={toX(i)} cy={toY(m.collected)} r="3" fill="#14A850" />
+              <circle cx={toX(i)} cy={toY(m.scheduled)} r="3" fill="var(--ap-primary)" />
+              <circle cx={toX(i)} cy={toY(m.collected)} r="3" fill="var(--ap-positive)" />
               <text
                 x={toX(i)}
                 y={chartH - 6}
                 textAnchor="middle"
-                fill="#818285"
+                fill="var(--ap-muted)"
                 fontSize="10"
                 fontWeight="600"
               >
@@ -374,37 +374,37 @@ export function FinanceWorkspace({
         </svg>
       </div>
 
-      {!contracts.length && <p style={{ color: '#818285' }}>{t('Contracts and installments issued by HR will appear here.','قراردادها و اقساط صادرشده توسط منابع بشری اینجا نمایش داده می‌شود.')}</p>}
+      {!contracts.length && <p style={{ color: 'var(--ap-muted)' }}>{t('Contracts and installments issued by HR will appear here.','قراردادها و اقساط صادرشده توسط منابع بشری اینجا نمایش داده می‌شود.')}</p>}
       {selectedContract && summary && <>
         <label className="field">{t('Select agreement','انتخاب قرارداد')}<select data-testid="finance-contract-selector" value={selectedContract.id} onChange={e => setSelectedContractId(Number(e.target.value))}>
           {contracts.map(c => <option key={c.id} value={c.id}>{c.contractSerial} — {c.buyers.map(b => b.name).join(', ')} ({c.apartmentNumber})</option>)}
         </select></label>
         <div className="finance-summary">
-          <article style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 10 }}>
-            <span style={{ color: '#818285' }}>{t('Agreement value','ارزش قرارداد')}</span>
-            <strong style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{summary.total.toLocaleString()} {summary.currency}</strong>
+          <article style={{ background: '#FFFFFF', border: '1px solid var(--ap-border)', borderRadius: 10 }}>
+            <span style={{ color: 'var(--ap-muted)' }}>{t('Agreement value','ارزش قرارداد')}</span>
+            <strong style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{summary.total.toLocaleString()} {summary.currency}</strong>
           </article>
-          <article style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 10 }}>
-            <span style={{ color: '#818285' }}>{t('Total paid','مجموع پرداخت‌شده')}</span>
-            <strong style={{ color: '#14A850', fontVariantNumeric: 'tabular-nums' }}>{summary.paid.toLocaleString()} {summary.currency}</strong>
+          <article style={{ background: '#FFFFFF', border: '1px solid var(--ap-border)', borderRadius: 10 }}>
+            <span style={{ color: 'var(--ap-muted)' }}>{t('Total paid','مجموع پرداخت‌شده')}</span>
+            <strong style={{ color: 'var(--staff-positive-text)', fontVariantNumeric: 'tabular-nums' }}>{summary.paid.toLocaleString()} {summary.currency}</strong>
           </article>
-          <article style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 10 }}>
-            <span style={{ color: '#818285' }}>{t('Remaining balance','باقی‌مانده')}</span>
-            <strong style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{summary.remaining.toLocaleString()} {summary.currency}</strong>
+          <article style={{ background: '#FFFFFF', border: '1px solid var(--ap-border)', borderRadius: 10 }}>
+            <span style={{ color: 'var(--ap-muted)' }}>{t('Remaining balance','باقی‌مانده')}</span>
+            <strong style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{summary.remaining.toLocaleString()} {summary.currency}</strong>
           </article>
         </div>
-        <label style={{ color: '#818285', fontVariantNumeric: 'tabular-nums' }}>{t('Payment progress','پیشرفت پرداخت')} {summary.progress}%<progress className="finance-progress" value={summary.progress} max={100}/></label>
+        <label style={{ color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>{t('Payment progress','پیشرفت پرداخت')} {summary.progress}%<progress className="finance-progress" value={summary.progress} max={100}/></label>
       </>}
 
       {/* Draft Customer Deposit Form (Finance Manager) */}
       {canDraft && selectedContract && (
         <form
           className="panel"
-          style={{ marginTop: 14, marginBottom: 18, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 10 }}
+          style={{ marginTop: 14, marginBottom: 18, background: '#FFFFFF', border: '1px solid var(--ap-border)', borderRadius: 10 }}
           onSubmit={handleDraftSubmit}
           data-testid="finance-draft-deposit-form"
         >
-          <h3 style={{ marginTop: 0, color: '#1E293B' }}>
+          <h3 style={{ marginTop: 0, color: 'var(--ap-ink)' }}>
             {t('Record received payment','ثبت پرداخت دریافتی')}
           </h3>
           <div className="form-grid">
@@ -487,7 +487,7 @@ export function FinanceWorkspace({
               type="submit"
               className="button"
               data-testid="submit-draft-deposit-btn"
-              style={{ background: '#0072BC', color: '#FFFFFF', border: '1px solid #0072BC', borderRadius: 8 }}
+              style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
               disabled={busy}
             >
               {busy ? t('Saving…','در حال ذخیره…') : t('Save payment draft','ذخیره پیش‌نویس پرداخت')}
@@ -497,7 +497,7 @@ export function FinanceWorkspace({
       )}
 
       {/* Contract Installment Schedules */}
-      <h3 style={{ marginTop: 14, marginBottom: 8, color: '#1E293B', fontSize: 15 }}>
+      <h3 style={{ marginTop: 14, marginBottom: 8, color: 'var(--ap-ink)', fontSize: 15 }}>
         Active HR Contract Installment Schedules ({contracts.length})
       </h3>
       <div
@@ -505,22 +505,22 @@ export function FinanceWorkspace({
         style={{
           marginBottom: 18,
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           overflowX: 'auto',
         }}
       >
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #E2E8F0', background: '#F8FAFC' }}>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Buyer</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Installment</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Due Date</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scheduled</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Paid</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Remaining</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
+            <tr style={{ borderBottom: '1px solid var(--ap-border)', background: 'var(--ap-canvas)' }}>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Buyer</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Installment</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Due Date</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scheduled</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Paid</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Remaining</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -530,26 +530,26 @@ export function FinanceWorkspace({
                 const isPaid = inst.status === 'paid';
                 const isOverdue = inst.status === 'overdue';
                 return (
-                  <tr key={`${c.id}-${inst.number}`} style={{ borderBottom: '1px solid #E2E8F0' }}>
+                  <tr key={`${c.id}-${inst.number}`} style={{ borderBottom: '1px solid var(--ap-border)' }}>
                     <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      <strong style={{ color: '#1E293B' }}>{c.contractSerial}</strong>
-                      <small style={{ color: '#818285' }}>{c.projectName} • {c.apartmentNumber}</small>
+                      <strong style={{ color: 'var(--ap-ink)' }}>{c.contractSerial}</strong>
+                      <small style={{ color: 'var(--ap-muted)' }}>{c.projectName} • {c.apartmentNumber}</small>
                     </td>
-                    <td style={{ color: '#1E293B' }}>{c.buyers.map((b) => b.name).join(', ')}</td>
+                    <td style={{ color: 'var(--ap-ink)' }}>{c.buyers.map((b) => b.name).join(', ')}</td>
                     <td>
-                      <strong style={{ color: '#1E293B' }}>#{inst.number} {inst.description}</strong>{' '}
-                      <span style={{ color: '#818285', fontVariantNumeric: 'tabular-nums' }}>({inst.percentage}%)</span>
+                      <strong style={{ color: 'var(--ap-ink)' }}>#{inst.number} {inst.description}</strong>{' '}
+                      <span style={{ color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>({inst.percentage}%)</span>
                     </td>
-                    <td style={{ color: '#818285', fontVariantNumeric: 'tabular-nums' }}>{inst.dueDate || 'Milestone'}</td>
-                    <td style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>${inst.scheduledAmount.toLocaleString()} {c.currency}</td>
-                    <td style={{ color: '#14A850', fontVariantNumeric: 'tabular-nums' }}><strong>${inst.paidAmount.toLocaleString()} {c.currency}</strong></td>
-                    <td style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>${remaining.toLocaleString()} {c.currency}</td>
+                    <td style={{ color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>{inst.dueDate || 'Milestone'}</td>
+                    <td style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>${inst.scheduledAmount.toLocaleString()} {c.currency}</td>
+                    <td style={{ color: 'var(--staff-positive-text)', fontVariantNumeric: 'tabular-nums' }}><strong>${inst.paidAmount.toLocaleString()} {c.currency}</strong></td>
+                    <td style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>${remaining.toLocaleString()} {c.currency}</td>
                     <td>
                       <span
                         className={`badge ${inst.status}`}
                         style={{
-                          background: isPaid ? '#E8F7EE' : isOverdue ? '#FEF2F2' : '#F1F5F9',
-                          color: isPaid ? '#14A850' : isOverdue ? '#B91C1C' : '#818285',
+                          background: isPaid ? 'var(--ap-positive-soft)' : isOverdue ? '#FEF2F2' : 'var(--ap-canvas)',
+                          color: isPaid ? 'var(--ap-positive)' : isOverdue ? '#B91C1C' : 'var(--ap-muted)',
                           border: isOverdue ? '1px solid #FECACA' : '1px solid transparent',
                           borderRadius: 999,
                           padding: '2px 8px',
@@ -569,7 +569,7 @@ export function FinanceWorkspace({
       </div>
 
       {/* Customer Deposits Ledger & Finance Manager Approval Queue */}
-      <h3 style={{ marginBottom: 8, color: '#1E293B', fontSize: 15 }}>
+      <h3 style={{ marginBottom: 8, color: 'var(--ap-ink)', fontSize: 15 }}>
         Customer Deposits & Approval Ledger ({deposits.length})
       </h3>
       <div
@@ -577,21 +577,21 @@ export function FinanceWorkspace({
         data-testid="finance-deposit-ledger"
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           overflowX: 'auto',
         }}
       >
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #E2E8F0', background: '#F8FAFC' }}>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Receipt #</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract & Installment</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Customer</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Amount & Method</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Entered / Approved By</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
-              {canApprove && <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Finance Manager Action</th>}
+            <tr style={{ borderBottom: '1px solid var(--ap-border)', background: 'var(--ap-canvas)' }}>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Receipt #</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract & Installment</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Customer</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Amount & Method</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Entered / Approved By</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
+              {canApprove && <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Finance Manager Action</th>}
             </tr>
           </thead>
           <tbody>
@@ -599,15 +599,15 @@ export function FinanceWorkspace({
               const isPosted = dep.status === 'posted';
               const isReversedOrReturned = dep.status === 'reversed' || dep.status === 'returned';
               return (
-              <tr key={dep.id} data-testid={`deposit-row-${dep.id}`} style={{ borderBottom: '1px solid #E2E8F0' }}>
+              <tr key={dep.id} data-testid={`deposit-row-${dep.id}`} style={{ borderBottom: '1px solid var(--ap-border)' }}>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <strong style={{ color: '#1E293B' }}>{dep.receiptNumber}</strong>
-                  <small style={{ color: '#818285' }}>{dep.notes}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{dep.receiptNumber}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{dep.notes}</small>
                   {(dep.status === 'posted' || dep.status === 'reversed') && (
                     <button
                       className="button secondary"
                       type="button"
-                      style={{ marginTop: 4, background: '#FFFFFF', border: '1px solid #E2E8F0', color: '#1E293B', borderRadius: 6 }}
+                      style={{ marginTop: 4, background: '#FFFFFF', border: '1px solid var(--ap-border)', color: 'var(--ap-ink)', borderRadius: 6 }}
                       onClick={() => setReceipt(dep)}
                     >
                       {t('Receipt','رسید')}
@@ -615,24 +615,24 @@ export function FinanceWorkspace({
                   )}
                 </td>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <strong style={{ color: '#1E293B' }}>{dep.contractSerial}</strong>
-                  <small style={{ color: '#818285' }}>Installment #{dep.installmentNumber}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{dep.contractSerial}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>Installment #{dep.installmentNumber}</small>
                 </td>
-                <td style={{ color: '#1E293B' }}>{dep.customerName}</td>
+                <td style={{ color: 'var(--ap-ink)' }}>{dep.customerName}</td>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <strong style={{ color: '#1E293B' }}>${dep.amount.toLocaleString()} {dep.currency}</strong>
-                  <small style={{ color: '#818285' }}>{dep.paymentMethod}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>${dep.amount.toLocaleString()} {dep.currency}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{dep.paymentMethod}</small>
                 </td>
                 <td>
-                  <strong style={{ color: '#1E293B' }}>{dep.enteredBy}</strong>
-                  <small style={{ color: '#818285' }}>{dep.approvedBy ? `Approved: ${dep.approvedBy}` : 'Awaiting Approval'}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{dep.enteredBy}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{dep.approvedBy ? `Approved: ${dep.approvedBy}` : 'Awaiting Approval'}</small>
                 </td>
                 <td>
                   <span
                     className={`badge ${dep.status}`}
                     style={{
-                      background: isPosted ? '#E8F7EE' : isReversedOrReturned ? '#FEF2F2' : '#F1F5F9',
-                      color: isPosted ? '#14A850' : isReversedOrReturned ? '#B91C1C' : '#818285',
+                      background: isPosted ? 'var(--ap-positive-soft)' : isReversedOrReturned ? '#FEF2F2' : 'var(--ap-canvas)',
+                      color: isPosted ? 'var(--ap-positive)' : isReversedOrReturned ? '#B91C1C' : 'var(--ap-muted)',
                       border: isReversedOrReturned ? '1px solid #FECACA' : '1px solid transparent',
                       borderRadius: 999,
                       padding: '2px 8px',
@@ -656,7 +656,7 @@ export function FinanceWorkspace({
                           type="button"
                           className="button"
                           data-testid={`approve-deposit-btn-${dep.id}`}
-                          style={{ background: '#14A850', color: '#FFFFFF', border: '1px solid #14A850', borderRadius: 6 }}
+                          style={{ borderRadius: 6 }}
                           onClick={() => handleDepositAction(dep, 'approve')}
                           disabled={busy}
                         >
@@ -665,7 +665,7 @@ export function FinanceWorkspace({
                         <button
                           type="button"
                           className="button secondary"
-                          style={{ background: '#FFFFFF', color: '#1E293B', border: '1px solid #E2E8F0', borderRadius: 6 }}
+                          style={{ background: '#FFFFFF', color: 'var(--ap-ink)', border: '1px solid var(--ap-border)', borderRadius: 6 }}
                           onClick={() => handleDepositAction(dep, 'return')}
                           disabled={busy}
                         >
@@ -685,7 +685,7 @@ export function FinanceWorkspace({
                               [dep.id]: e.target.value,
                             }))
                           }
-                          style={{ padding: '5px 8px', border: '1px solid #E2E8F0', borderRadius: 6, fontSize: 12, color: '#1E293B', background: '#FFFFFF' }}
+                          style={{ padding: '5px 8px', border: '1px solid var(--ap-border)', borderRadius: 6, fontSize: 12, color: 'var(--ap-ink)', background: '#FFFFFF' }}
                         />
                         <button
                           type="button"

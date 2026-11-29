@@ -110,8 +110,8 @@ export function ApartmentGalleryReorder({
           gap: '0.5rem',
           marginBottom: '0.65rem',
           padding: '0.45rem 0.75rem',
-          background: '#F8FAFC',
-          border: '1px solid #E2E8F0',
+          background: 'var(--ap-canvas)',
+          border: '1px solid var(--ap-border)',
           borderRadius: 8,
         }}
       >
@@ -124,23 +124,23 @@ export function ApartmentGalleryReorder({
               width: 20,
               height: 20,
               borderRadius: 4,
-              background: '#0072BC',
-              color: '#FFFFFF',
+              background: 'var(--ap-primary)',
+              color: 'var(--ap-ink)',
               fontSize: '0.75rem',
               fontWeight: 700,
             }}
           >
             ⠿
           </span>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#1E293B' }}>
+          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ap-ink)' }}>
             Drag & Drop Photos to Reorder
           </span>
-          <span style={{ fontSize: '0.75rem', color: '#818285' }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--ap-muted)' }}>
             · Position 1 is always the primary Cover Photo
           </span>
         </div>
 
-        <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#818285', fontVariantNumeric: 'tabular-nums' }}>
+        <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
           {allPhotos.length} of {maxPhotos} Photos ({allPhotos.length > 0 ? '1 Cover' : '0 Cover'} + {galleryCount} Gallery)
         </div>
       </div>
@@ -173,10 +173,10 @@ export function ApartmentGalleryReorder({
                 background: '#FFFFFF',
                 borderRadius: 10,
                 border: isOver
-                  ? '2px dashed #0072BC'
+                  ? '2px dashed var(--ap-primary)'
                   : isCover
-                  ? '2px solid #0072BC'
-                  : '1px solid #E2E8F0',
+                  ? '2px solid var(--ap-primary)'
+                  : '1px solid var(--ap-border)',
                 padding: '0.55rem',
                 opacity: isDragging ? 0.35 : 1,
                 transform: isOver ? 'translateY(-3px)' : 'none',
@@ -211,12 +211,12 @@ export function ApartmentGalleryReorder({
                         fontWeight: 700,
                         padding: '0.15rem 0.5rem',
                         borderRadius: 4,
-                        background: '#0072BC',
-                        color: '#FFFFFF',
+                        background: 'var(--ap-primary)',
+                        color: 'var(--ap-ink)',
                         letterSpacing: '0.02em',
                       }}
                     >
-                      <span style={{ color: '#E6F2FA' }}>★</span> Cover Photo
+                      <span style={{ color: 'var(--ap-primary-soft)' }}>★</span> Cover Photo
                     </span>
                   ) : (
                     <span
@@ -228,8 +228,8 @@ export function ApartmentGalleryReorder({
                         fontWeight: 600,
                         padding: '0.15rem 0.45rem',
                         borderRadius: 4,
-                        background: '#F1F5F9',
-                        color: '#818285',
+                        background: 'var(--ap-canvas)',
+                        color: 'var(--ap-muted)',
                       }}
                     >
                       Gallery #{i}
@@ -238,7 +238,7 @@ export function ApartmentGalleryReorder({
                   <span
                     style={{
                       fontSize: '0.68rem',
-                      color: '#94A3B8',
+                      color: 'var(--ap-muted)',
                       fontVariantNumeric: 'tabular-nums',
                       fontWeight: 600,
                     }}
@@ -252,7 +252,7 @@ export function ApartmentGalleryReorder({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.2rem',
-                    color: '#94A3B8',
+                    color: 'var(--ap-muted)',
                     cursor: 'grab',
                   }}
                   title="Click and drag to reorder"
@@ -277,7 +277,7 @@ export function ApartmentGalleryReorder({
                   height: 140,
                   borderRadius: 6,
                   overflow: 'hidden',
-                  background: '#F1F5F9',
+                  background: 'var(--ap-canvas)',
                 }}
               >
                 <img
@@ -329,7 +329,7 @@ export function ApartmentGalleryReorder({
                   gap: '0.35rem',
                   marginTop: '0.5rem',
                   paddingTop: '0.4rem',
-                  borderTop: '1px solid #F1F5F9',
+                  borderTop: '1px solid var(--ap-canvas)',
                 }}
               >
                 {/* Reorder Arrow Buttons */}
@@ -342,9 +342,9 @@ export function ApartmentGalleryReorder({
                     aria-label="Move photo left"
                     style={{
                       padding: '0.2rem 0.45rem',
-                      background: i === 0 ? '#F8FAFC' : '#F1F5F9',
-                      color: i === 0 ? '#CBD5E1' : '#334155',
-                      border: '1px solid #E2E8F0',
+                      background: i === 0 ? 'var(--ap-canvas)' : 'var(--ap-canvas)',
+                      color: i === 0 ? 'var(--admin-control-border)' : 'var(--ap-ink)',
+                      border: '1px solid var(--ap-border)',
                       borderRadius: 4,
                       cursor: i === 0 ? 'not-allowed' : 'pointer',
                       fontSize: '0.72rem',
@@ -361,9 +361,9 @@ export function ApartmentGalleryReorder({
                     aria-label="Move photo right"
                     style={{
                       padding: '0.2rem 0.45rem',
-                      background: i === allPhotos.length - 1 ? '#F8FAFC' : '#F1F5F9',
-                      color: i === allPhotos.length - 1 ? '#CBD5E1' : '#334155',
-                      border: '1px solid #E2E8F0',
+                      background: i === allPhotos.length - 1 ? 'var(--ap-canvas)' : 'var(--ap-canvas)',
+                      color: i === allPhotos.length - 1 ? 'var(--admin-control-border)' : 'var(--ap-ink)',
+                      border: '1px solid var(--ap-border)',
                       borderRadius: 4,
                       cursor: i === allPhotos.length - 1 ? 'not-allowed' : 'pointer',
                       fontSize: '0.72rem',
@@ -384,9 +384,9 @@ export function ApartmentGalleryReorder({
                       aria-label="Make primary cover"
                       style={{
                         padding: '0.2rem 0.5rem',
-                        background: '#E6F2FA',
-                        color: '#0072BC',
-                        border: '1px solid #BAE6FD',
+                        background: 'var(--ap-primary-soft)',
+                        color: 'var(--admin-link)',
+                        border: '1px solid var(--admin-info-border)',
                         borderRadius: 4,
                         cursor: 'pointer',
                         fontSize: '0.7rem',
@@ -424,10 +424,10 @@ export function ApartmentGalleryReorder({
         {canAddMore && (
           <div
             style={{
-              border: '2px dashed #CBD5E1',
+              border: '2px dashed var(--admin-control-border)',
               borderRadius: 10,
               padding: '0.55rem',
-              background: '#F8FAFC',
+              background: 'var(--ap-canvas)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -435,10 +435,10 @@ export function ApartmentGalleryReorder({
             }}
           >
             <div style={{ marginBottom: '0.35rem', textAlign: 'center' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#475569' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--ap-muted)' }}>
                 {allPhotos.length === 0 ? '+ Upload Cover Photo' : `+ Add Photo ${allPhotos.length + 1}`}
               </span>
-              <p style={{ margin: '0.15rem 0 0 0', fontSize: '0.68rem', color: '#94A3B8' }}>
+              <p style={{ margin: '0.15rem 0 0 0', fontSize: '0.68rem', color: 'var(--ap-muted)' }}>
                 {allPhotos.length === 0
                   ? 'First photo will be set as Cover'
                   : `Add up to ${maxPhotos - allPhotos.length} more photo(s)`}
@@ -462,14 +462,14 @@ export function ApartmentGalleryReorder({
       <p
         style={{
           fontSize: '0.72rem',
-          color: '#64748B',
+          color: 'var(--ap-muted)',
           margin: '0.65rem 0 0 0',
           display: 'flex',
           alignItems: 'center',
           gap: '0.35rem',
         }}
       >
-        <Lightbulb size={13} style={{ color: '#0072BC', flexShrink: 0 }} aria-hidden="true" />
+        <Lightbulb size={13} style={{ color: 'var(--admin-link)', flexShrink: 0 }} aria-hidden="true" />
         <span>
           <strong>Pro-Tip:</strong> Grab any photo card and drag it onto another card to swap positions. Click <strong>★ Set as Cover</strong> to instantly make any interior or balcony shot the primary cover photo.
         </span>

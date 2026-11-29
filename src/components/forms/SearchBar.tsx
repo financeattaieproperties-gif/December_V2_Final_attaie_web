@@ -166,7 +166,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     <form
       ref={containerRef}
       onSubmit={handleSubmit}
-      className="relative w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-2 z-30"
+      className="ap-ui-panel relative w-full max-w-4xl p-2 z-30"
     >
       <div className="flex flex-col md:flex-row gap-2">
         {/* Purpose Toggle */}
@@ -176,9 +176,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               key={p}
               type="button"
               onClick={() => handlePurposeClick(p)}
-              className={`flex-1 md:flex-none px-6 py-3 text-sm font-bold rounded-lg transition-colors capitalize cursor-pointer ${
+              aria-pressed={activePurpose === p}
+              className={`flex-1 md:flex-none px-2 sm:px-4 py-3 text-sm font-bold rounded-lg transition-colors capitalize cursor-pointer ${
                 activePurpose === p
-                  ? 'bg-white text-brand-gold shadow-sm'
+                  ? 'site-selected'
                   : 'text-neutral-500 hover:text-brand-navy'
               }`}
             >
@@ -199,6 +200,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             role="combobox"
             aria-expanded={isOpen && Boolean(trimmedQuery)}
             aria-autocomplete="list"
+            aria-activedescendant={isOpen && highlightedIndex >= 0 ? `property-search-result-${highlightedIndex}` : undefined}
             aria-controls="global-property-search-results"
             aria-label={t('search.ariaLabel')}
             placeholder={resolvedPlaceholder}
@@ -246,7 +248,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         <div
           id="global-property-search-results"
           role="listbox"
-          className="absolute start-0 end-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-neutral-200/90 overflow-hidden z-50 text-start"
+          className="absolute start-0 end-0 top-full mt-2 bg-white rounded-2xl border border-neutral-200 overflow-hidden z-50 text-start"
         >
           <div className="px-4 py-2.5 bg-neutral-50 border-b border-neutral-100 flex items-center justify-between text-xs font-semibold text-neutral-500">
             <span>
@@ -268,7 +270,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 return (
                   <li
                     key={item.id}
-                    role="option"
+                    id={`property-search-result-${idx}`}
+                  role="option"
                     aria-selected={isHighlighted}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     onClick={() => handleSelectProperty(item)}

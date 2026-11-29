@@ -162,19 +162,19 @@ const STYLES = {
     maxHeight: '90vh',
     overflowY: 'auto',
     background: '#FFFFFF',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     borderRadius: 10,
     padding: '1.25rem',
     boxShadow: '0 20px 50px rgba(15, 23, 42, 0.22)',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
   }),
   input: {
     width: '100%',
     padding: '0.52rem 0.75rem',
     borderRadius: 6,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     fontSize: '0.84rem',
     boxSizing: 'border-box' as const,
   },
@@ -182,15 +182,15 @@ const STYLES = {
     display: 'block',
     fontSize: '0.75rem',
     fontWeight: 600,
-    color: '#818285',
+    color: 'var(--ap-muted)',
     marginBottom: 4,
   },
   primaryBtn: {
     padding: '0.52rem 1rem',
     borderRadius: 6,
     border: 'none',
-    background: '#0072BC',
-    color: '#FFFFFF',
+    background: 'var(--ap-primary)',
+    color: 'var(--ap-ink)',
     fontWeight: 600,
     fontSize: '0.82rem',
     cursor: 'pointer',
@@ -201,9 +201,9 @@ const STYLES = {
   secondaryBtn: {
     padding: '0.52rem 0.95rem',
     borderRadius: 6,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     fontWeight: 600,
     fontSize: '0.82rem',
     cursor: 'pointer',
@@ -224,20 +224,20 @@ const STYLES = {
   },
   th: {
     padding: '0.6rem 0.75rem',
-    background: '#F8FAFC',
+    background: 'var(--ap-canvas)',
     textAlign: 'left' as const,
     fontSize: '0.7rem',
     fontWeight: 600,
-    color: '#818285',
+    color: 'var(--ap-muted)',
     textTransform: 'uppercase' as const,
     letterSpacing: 0.4,
-    borderBottom: '1px solid #E2E8F0',
+    borderBottom: '1px solid var(--ap-border)',
   },
   td: {
     padding: '0.65rem 0.75rem',
-    borderBottom: '1px solid #F1F5F9',
+    borderBottom: '1px solid var(--ap-canvas)',
     fontSize: '0.82rem',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     fontVariantNumeric: 'tabular-nums' as const,
   },
 };
@@ -264,10 +264,10 @@ function AdminConfirmDialog({
   return (
     <div role="dialog" aria-modal="true" style={{ ...STYLES.overlay, zIndex: 1100 }}>
       <div style={STYLES.modal(440)}>
-        <h3 style={{ margin: '0 0 8px 0', fontSize: '1rem', color: '#1E293B' }}>
+        <h3 style={{ margin: '0 0 8px 0', fontSize: '1rem', color: 'var(--ap-ink)' }}>
           {prompt.title}
         </h3>
-        <p style={{ margin: 0, fontSize: '0.84rem', color: '#818285', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ap-muted)', lineHeight: 1.5 }}>
           {prompt.description}
         </p>
         <div
@@ -432,13 +432,13 @@ export function AdminDriveFolderModal({
           }}
         >
           <div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--ap-muted)', textTransform: 'uppercase' }}>
               Google Drive Repository · {ATTAIE_DRIVE_FOLDER_NAME}
             </div>
             <h2 style={{ margin: '2px 0 4px', fontSize: '1.15rem' }}>
               Property Brochures &amp; Architectural Documents
             </h2>
-            <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748B' }}>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ap-muted)' }}>
               Upload and manage brochures, floor plans, and technical dossiers directly in your &lsquo;{ATTAIE_DRIVE_FOLDER_NAME}&rsquo; Drive folder.
             </p>
           </div>
@@ -487,8 +487,8 @@ export function AdminDriveFolderModal({
         )}
 
         {needsAuth ? (
-          <div style={{ textAlign: 'center', padding: '2rem 1rem', background: '#F8FAFC', borderRadius: 8, border: '1px solid #E2E8F0' }}>
-            <p style={{ margin: '0 0 12px', fontSize: '0.86rem', color: '#475569' }}>
+          <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'var(--ap-canvas)', borderRadius: 8, border: '1px solid var(--ap-border)' }}>
+            <p style={{ margin: '0 0 12px', fontSize: '0.86rem', color: 'var(--ap-muted)' }}>
               Sign in with Google Workspace to access and upload files to &lsquo;{ATTAIE_DRIVE_FOLDER_NAME}&rsquo;.
             </p>
             <AdminGoogleSignInButton
@@ -502,8 +502,8 @@ export function AdminDriveFolderModal({
             <form
               onSubmit={(e) => void handleUpload(e)}
               style={{
-                background: '#F8FAFC',
-                border: '1px solid #E2E8F0',
+                background: 'var(--ap-canvas)',
+                border: '1px solid var(--ap-border)',
                 borderRadius: 8,
                 padding: 14,
                 display: 'grid',
@@ -601,9 +601,9 @@ export function AdminDriveFolderModal({
                     style={{
                       padding: '0.35rem 0.7rem',
                       borderRadius: 6,
-                      border: categoryFilter === key ? '1px solid #0072BC' : '1px solid #E2E8F0',
-                      background: categoryFilter === key ? '#E6F2FA' : '#FFFFFF',
-                      color: categoryFilter === key ? '#0072BC' : '#1E293B',
+                      border: categoryFilter === key ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
+                      background: categoryFilter === key ? 'var(--ap-primary-soft)' : '#FFFFFF',
+                      color: categoryFilter === key ? 'var(--ap-primary)' : 'var(--ap-ink)',
                       fontSize: '0.78rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -631,7 +631,7 @@ export function AdminDriveFolderModal({
               </div>
             </div>
 
-            <div style={{ overflowX: 'auto', border: '1px solid #E2E8F0', borderRadius: 8 }}>
+            <div style={{ overflowX: 'auto', border: '1px solid var(--ap-border)', borderRadius: 8 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
@@ -645,7 +645,7 @@ export function AdminDriveFolderModal({
                 <tbody>
                   {files.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ ...STYLES.td, textAlign: 'center', color: '#64748B', padding: '1.5rem' }}>
+                      <td colSpan={5} style={{ ...STYLES.td, textAlign: 'center', color: 'var(--ap-muted)', padding: '1.5rem' }}>
                         No documents found in &lsquo;{ATTAIE_DRIVE_FOLDER_NAME}&rsquo;.
                       </td>
                     </tr>
@@ -699,7 +699,7 @@ export function AdminDriveFolderModal({
                               <>
                                 <strong>{file.name}</strong>
                                 {file.description && (
-                                  <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
+                                  <div style={{ fontSize: '0.74rem', color: 'var(--ap-muted)' }}>
                                     {file.description}
                                   </div>
                                 )}
@@ -961,7 +961,7 @@ export function AdminSheetsExportModal({
 
         {needsAuth ? (
           <div style={{ textAlign: 'center', padding: '1.5rem 1rem' }}>
-            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: '#64748B' }}>
+            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--ap-muted)' }}>
               Sign in with Google to export {summaryText} into your designated Google Sheet.
             </p>
             <AdminGoogleSignInButton
@@ -974,8 +974,8 @@ export function AdminSheetsExportModal({
           <div style={{ display: 'grid', gap: 12 }}>
             <div
               style={{
-                background: '#F8FAFC',
-                border: '1px solid #E2E8F0',
+                background: 'var(--ap-canvas)',
+                border: '1px solid var(--ap-border)',
                 borderRadius: 8,
                 padding: '0.7rem 0.9rem',
                 fontSize: '0.82rem',
@@ -1025,7 +1025,7 @@ export function AdminSheetsExportModal({
               </select>
             </div>
 
-            <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
+            <div style={{ borderTop: '1px solid var(--ap-border)', paddingTop: 10 }}>
               <label style={STYLES.label}>Or Create a New Designated CRM Sheet</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
@@ -1144,10 +1144,10 @@ export function AdminCalendarSyncConfirmModal({
   return (
     <div role="dialog" aria-modal="true" style={STYLES.overlay}>
       <div style={STYLES.modal(480)}>
-        <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', color: '#1E293B' }}>
+        <h3 style={{ margin: '0 0 6px', fontSize: '1.05rem', color: 'var(--ap-ink)' }}>
           Confirm Google Calendar Synchronization
         </h3>
-        <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: '#818285', lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--ap-muted)', lineHeight: 1.5 }}>
           Confirm creating a{' '}
           <strong>
             {pending.scheduleType === 'visit' ? 'Property Visit' : 'Lead Follow-up'}
@@ -1157,8 +1157,8 @@ export function AdminCalendarSyncConfirmModal({
 
         <div
           style={{
-            background: '#F8FAFC',
-            border: '1px solid #E2E8F0',
+            background: 'var(--ap-canvas)',
+            border: '1px solid var(--ap-border)',
             borderRadius: 8,
             padding: '0.75rem 0.9rem',
             fontSize: '0.82rem',

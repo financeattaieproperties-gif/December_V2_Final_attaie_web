@@ -1,19 +1,21 @@
 import type { CSSProperties } from 'react';
 
 export const V1 = {
-  blue: '#0072BC',
-  blueHover: '#005E9B',
-  blueSoft: '#E6F2FA',
-  green: '#14A850',
-  greenSoft: '#E8F7EE',
-  slate: '#818285',
-  slateSoft: '#F1F5F9',
-  canvas: '#F8FAFC',
-  surface: '#FFFFFF',
-  rail: '#FBFBFD',
-  border: '#E2E8F0',
-  borderSoft: '#CBD5E1',
-  ink: '#1E293B',
+  blue: 'var(--ap-primary)',
+  blueHover: 'var(--admin-link)',
+  link: 'var(--admin-link)',
+  blueSoft: 'var(--ap-primary-soft)',
+  green: 'var(--ap-positive)',
+  positiveText: 'var(--admin-positive-text)',
+  greenSoft: 'var(--ap-positive-soft)',
+  slate: 'var(--ap-muted)',
+  slateSoft: 'var(--ap-canvas)',
+  canvas: 'var(--ap-canvas)',
+  surface: 'var(--ap-surface)',
+  rail: 'var(--ap-canvas)',
+  border: 'var(--ap-border)',
+  borderSoft: 'var(--admin-control-border)',
+  ink: 'var(--ap-ink)',
   danger: '#B91C1C',
   dangerSoft: '#FEF2F2',
   dangerBorder: '#FECACA',
@@ -24,8 +26,8 @@ export type V1Tone = 'green' | 'blue' | 'slate' | 'danger';
 export function v1BadgeStyle(tone: V1Tone): CSSProperties {
   const map: Record<V1Tone, { bg: string; color: string; border: string }> = {
     green: { bg: V1.greenSoft, color: '#0F7A3A', border: '#BDE8CE' },
-    blue: { bg: V1.blueSoft, color: V1.blueHover, border: '#B8DCF2' },
-    slate: { bg: V1.slateSoft, color: '#475569', border: V1.border },
+    blue: { bg: V1.blueSoft, color: V1.blueHover, border: 'var(--admin-info-border)' },
+    slate: { bg: V1.slateSoft, color: 'var(--ap-muted)', border: V1.border },
     danger: { bg: V1.dangerSoft, color: V1.danger, border: V1.dangerBorder },
   };
   const c = map[tone];
@@ -55,7 +57,7 @@ export const V1_STYLES = {
     gap: '0.75rem',
   } as const,
   title: {
-    fontSize: '1.35rem',
+    fontSize: 'clamp(1.45rem, 3vw, 1.9rem)',
     fontWeight: 700,
     margin: 0,
     color: V1.ink,
@@ -68,9 +70,10 @@ export const V1_STYLES = {
     margin: '0.22rem 0 0',
   } as const,
   primaryBtn: {
-    padding: '0.55rem 1.1rem',
+    padding: '0.6rem 1rem',
+    minHeight: 40,
     background: V1.blue,
-    color: '#FFFFFF',
+    color: 'var(--ap-ink)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -80,6 +83,7 @@ export const V1_STYLES = {
   } as const,
   secondaryBtn: {
     padding: '0.52rem 0.95rem',
+    minHeight: 40,
     background: V1.surface,
     color: V1.ink,
     border: `1px solid ${V1.border}`,
@@ -149,13 +153,11 @@ export const V1_STYLES = {
   th: {
     padding: '0.7rem 1rem',
     background: V1.canvas,
-    textAlign: 'left' as const,
-    fontSize: '0.7rem',
-    fontWeight: 700,
+    textAlign: 'start' as const,
+    fontSize: '0.75rem',
+    fontWeight: 600,
     color: V1.slate,
     borderBottom: `1px solid ${V1.border}`,
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.05em',
     whiteSpace: 'nowrap' as const,
   } as const,
   td: {

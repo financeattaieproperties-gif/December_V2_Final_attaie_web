@@ -59,8 +59,8 @@ interface ConversionTooltipProps {
 }
 
 function getBarColor(rate: number): string {
-  if (rate > 0) return "#14A850";
-  return "#818285";
+  if (rate > 0) return "var(--ap-positive)";
+  return "var(--ap-muted)";
 }
 
 function ConversionTooltip({ active, payload, isFa }: ConversionTooltipProps) {
@@ -74,8 +74,8 @@ function ConversionTooltip({ active, payload, isFa }: ConversionTooltipProps) {
       dir={isFa ? "rtl" : "ltr"}
       style={{
         backgroundColor: "#FFFFFF",
-        border: "1px solid #E2E8F0",
-        color: "#1E293B",
+        border: "1px solid var(--ap-border)",
+        color: "var(--ap-ink)",
         fontVariantNumeric: "tabular-nums",
       }}
     >
@@ -154,24 +154,24 @@ export function AgentConversionChart({
       dir={isFa ? "rtl" : "ltr"}
       style={{
         backgroundColor: "#FFFFFF",
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--ap-border)",
         fontVariantNumeric: "tabular-nums",
       }}
     >
       <div className="conversion-header">
         <div className="conversion-title-group">
-          <div className="eyebrow" style={{ color: "#818285" }}>
+          <div className="eyebrow" style={{ color: "var(--ap-muted)" }}>
             <TrendingUp size={12} aria-hidden="true" />
             <span>
               {isFa ? "عملکرد تیم فروش" : "SALES TEAM PERFORMANCE"}
             </span>
           </div>
-          <h2 className="conversion-title" style={{ color: "#1E293B" }}>
+          <h2 className="conversion-title" style={{ color: "var(--ap-ink)" }}>
             {isFa
               ? "نرخ تبدیل سرنخ به معامله بر اساس کارمند"
               : "Agent Lead-to-Deal Conversion"}
           </h2>
-          <p className="conversion-subtitle" style={{ color: "#818285" }}>
+          <p className="conversion-subtitle" style={{ color: "var(--ap-muted)" }}>
             {isFa
               ? "نسبت درصدی تبدیل سرنخ‌های فعال به معاملات بسته‌شده برای هر کارمند فروش"
               : "Conversion rate of active leads into closed deals per sales agent"}
@@ -180,37 +180,37 @@ export function AgentConversionChart({
 
         <div className="conversion-kpis">
           <div className="conversion-kpi">
-            <span className="conversion-kpi-label" style={{ color: "#818285" }}>
+            <span className="conversion-kpi-label" style={{ color: "var(--ap-muted)" }}>
               {isFa ? "نرخ تبدیل تیم" : "Team Conversion"}
             </span>
             <strong
               className="conversion-kpi-value"
               data-testid="conversion-team-rate"
-              style={{ color: "#14A850", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--staff-positive-text)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.teamConversionRate}%
             </strong>
           </div>
           <div className="conversion-kpi">
-            <span className="conversion-kpi-label" style={{ color: "#818285" }}>
+            <span className="conversion-kpi-label" style={{ color: "var(--ap-muted)" }}>
               {isFa ? "سرنخ‌های فعال" : "Active Leads"}
             </span>
             <strong
               className="conversion-kpi-value"
               data-testid="conversion-total-active"
-              style={{ color: "#818285", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--ap-muted)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.active}
             </strong>
           </div>
           <div className="conversion-kpi">
-            <span className="conversion-kpi-label" style={{ color: "#818285" }}>
+            <span className="conversion-kpi-label" style={{ color: "var(--ap-muted)" }}>
               {isFa ? "معاملات بسته‌شده" : "Closed Deals"}
             </span>
             <strong
               className="conversion-kpi-value"
               data-testid="conversion-total-closed"
-              style={{ color: "#14A850", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--staff-positive-text)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.closed}
             </strong>
@@ -303,26 +303,26 @@ export function AgentConversionChart({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#E2E8F0"
+                  stroke="var(--ap-border)"
                 />
                 <XAxis
                   dataKey="shortName"
-                  tick={{ fontSize: 12, fill: "#1E293B", fontWeight: 600 }}
-                  axisLine={{ stroke: "#E2E8F0" }}
+                  tick={{ fontSize: 12, fill: "var(--ap-ink)", fontWeight: 600 }}
+                  axisLine={{ stroke: "var(--ap-border)" }}
                   tickLine={false}
                   interval={0}
                 />
                 <YAxis
                   domain={[0, 100]}
                   tickFormatter={(v) => `${v}%`}
-                  tick={{ fontSize: 11, fill: "#818285" }}
+                  tick={{ fontSize: 11, fill: "var(--ap-muted)" }}
                   axisLine={false}
                   tickLine={false}
                   width={44}
                 />
                 <Tooltip
                   content={<ConversionTooltip isFa={isFa} />}
-                  cursor={{ fill: "#F1F5F9" }}
+                  cursor={{ fill: "var(--ap-canvas)" }}
                 />
                 <Bar
                   dataKey="conversionRate"
@@ -364,15 +364,15 @@ export function AgentConversionChart({
                   style={{ fontVariantNumeric: "tabular-nums" }}
                 >
                   <span>
-                    <span style={{ color: "#14A850" }}>
+                    <span style={{ color: "var(--staff-positive-text)" }}>
                       {row.closedCount} {isFa ? "بسته‌شده" : "closed"}
                     </span>{" "}
                     ·{" "}
-                    <span style={{ color: "#818285" }}>
+                    <span style={{ color: "var(--ap-muted)" }}>
                       {row.activeCount} {isFa ? "فعال" : "active"}
                     </span>
                   </span>
-                  <strong style={{ color: "#1E293B" }}>
+                  <strong style={{ color: "var(--ap-ink)" }}>
                     {row.conversionRate}%
                   </strong>
                 </div>

@@ -23,6 +23,21 @@ import { signIn, resetPassword } from "./auth/firebase.mjs";
 
 const envApiBaseUrl = import.meta.env.VITE_STAFF_API_BASE_URL || "";
 let csrf = "";
+
+export function staffVaultApiBase(): string {
+  const runtimeBase = typeof window !== "undefined"
+    ? (window as { __ATTAIE_STAFF_API_BASE_URL__?: string }).__ATTAIE_STAFF_API_BASE_URL__ || ""
+    : "";
+  const endpoint = resolveStaffApiEndpoint("session", envApiBaseUrl, runtimeBase);
+  return endpoint.url.endsWith("/staff-api/v1/session")
+    ? endpoint.url.replace(/\/staff-api\/v1\/session$/, "/api")
+    : "/api";
+}
+
+export function staffVaultHeaders(method: string): Record<string, string> {
+  return { "X-Attaie-Vault-Session": "staff", ...(method === "GET" ? {} : { "X-CSRF-Token": csrf }) };
+}
+
 async function request<T>(
   path: string,
   method = "GET",
@@ -75,6 +90,31 @@ async function request<T>(
   }
   return payload.data as T;
 }
+export type CustomerReviewItem = {
+  id: string; version: number; status: string;
+  titleEn?: string; titleDa?: string; descriptionEn?: string; descriptionDa?: string;
+  cityEn?: string; districtEn?: string; price?: string; currency?: string; photoIds?: string[];
+  businessName?: string; businessAddress?: string; representativeName?: string; businessDetails?: string;
+  tazkiraId?: string; portraitId?: string; licenceId?: string;
+};
+
+/** Separate from the fictional preview client: reviews always use the authenticated service. */
+export const customerReviewApi = {
+  queue: (kind: "listing" | "agency", offset = 0) => request<{ items: CustomerReviewItem[]; nextOffset: number | null }>(`customer-reviews/${kind}?limit=25&offset=${offset}`),
+  decide: (kind: "listing" | "agency", item: CustomerReviewItem, decision: string, note: string) =>
+    request<CustomerReviewItem>(`customer-reviews/${kind}/${item.id}`, "POST", { version: item.version, decision, note }),
+  async evidence(id: string): Promise<void> {
+    const runtimeBase = (window as { __ATTAIE_STAFF_API_BASE_URL__?: string }).__ATTAIE_STAFF_API_BASE_URL__ || "";
+    const endpoint = resolveStaffApiEndpoint(`customer-review-evidence/${id}`, envApiBaseUrl, runtimeBase);
+    const response = await fetch(endpoint.url, { credentials: endpoint.credentials as RequestCredentials, cache: "no-store" });
+    if (!response.ok) throw new Error("Evidence download could not be authorized.");
+    const url = URL.createObjectURL(await response.blob());
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "customer-evidence";
+    document.body.append(anchor); anchor.click(); anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  },
+};
+
 export const api = {
   getActiveUser(): StaffUser | null {
     return null;
@@ -90,6 +130,7 @@ export const api = {
     return data;
   },
   async login(username: string, password: string) {
+    window.dispatchEvent(new Event("attaie-vault-session-ending"));
     const idToken = await signIn(import.meta.env.VITE_STAFF_FIREBASE_API_KEY || "", username, password);
     await this.session();
     const data = await request<Session>("auth/login", "POST", {
@@ -102,6 +143,7 @@ export const api = {
     throw new Error("Password authentication is enabled; Google sign-in is disabled.");
   },
   async logout() {
+    window.dispatchEvent(new Event("attaie-vault-session-ending"));
     return await request("auth/logout", "POST", {});
   },
   load: (view: string, q = "", page = 0, bucket = "all") =>

@@ -331,7 +331,7 @@ export function BiometricSecurityCard({
             }
           }}
         >
-          <p style={{ width: "100%", fontSize: 12, color: "#64748B", margin: 0 }}>
+          <p style={{ width: "100%", fontSize: 12, color: "var(--ap-muted)", margin: 0 }}>
             {t("Confirm your password once to lock biometric unlock on this device.")}
           </p>
           <Field label={t("Email")}>

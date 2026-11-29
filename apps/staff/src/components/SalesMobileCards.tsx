@@ -28,43 +28,43 @@ function initialsOf(name: string) {
 }
 
 const STATUS_DOT_COLOR: Record<string, string> = {
-  active: "#0072BC",
-  due: "#0072BC",
-  draft: "#818285",
+  active: "var(--ap-primary)",
+  due: "var(--ap-primary)",
+  draft: "var(--ap-muted)",
   overtime: "#B91C1C",
-  closed: "#14A850",
-  completed: "#14A850",
-  completed_late: "#818285",
+  closed: "var(--ap-positive)",
+  completed: "var(--ap-positive)",
+  completed_late: "var(--ap-muted)",
   lost: "#B91C1C",
-  upcoming: "#818285",
+  upcoming: "var(--ap-muted)",
 };
 
 const CARD_SURFACE_STYLE: React.CSSProperties = {
   backgroundColor: "#FFFFFF",
-  border: "1px solid #E2E8F0",
+  border: "1px solid var(--ap-border)",
   fontVariantNumeric: "tabular-nums",
 };
 
 const MUTED_META_STYLE: React.CSSProperties = {
-  color: "#818285",
+  color: "var(--ap-muted)",
   fontVariantNumeric: "tabular-nums",
 };
 
 const CALL_BTN_STYLE: React.CSSProperties = {
-  backgroundColor: "#0072BC",
-  borderColor: "#0072BC",
-  color: "#FFFFFF",
+  backgroundColor: "var(--ap-primary)",
+  borderColor: "var(--ap-primary)",
+  color: "var(--ap-ink)",
 };
 
 const WHATSAPP_BTN_STYLE: React.CSSProperties = {
-  backgroundColor: "#E8F7EE",
-  borderColor: "#14A850",
-  color: "#14A850",
+  backgroundColor: "var(--ap-positive-soft)",
+  borderColor: "var(--ap-positive)",
+  color: "var(--staff-positive-text)",
 };
 
 const CLOSED_PILL_STYLE: React.CSSProperties = {
-  backgroundColor: "#E8F7EE",
-  color: "#14A850",
+  backgroundColor: "var(--ap-positive-soft)",
+  color: "var(--staff-positive-text)",
   padding: "2px 8px",
   borderRadius: "9999px",
 };
@@ -86,7 +86,7 @@ export function MobileLeadCardList({
     <div className="mobile-card-feed" data-testid="mobile-leads-card-feed">
       {leads.map((lead) => {
         const contact = formatMobileContactLinks(lead.phone);
-        const dotColor = STATUS_DOT_COLOR[lead.status] || "#818285";
+        const dotColor = STATUS_DOT_COLOR[lead.status] || "var(--ap-muted)";
         const isDraft = lead.status === "draft";
         const isClosed = lead.status === "closed";
         return (
@@ -104,7 +104,7 @@ export function MobileLeadCardList({
                   {initialsOf(lead.customerName || t("New inquiry"))}
                 </span>
                 <div className="crm-mobile-card-titles">
-                  <strong style={{ color: "#1E293B" }}>
+                  <strong style={{ color: "var(--ap-ink)" }}>
                     {lead.customerName || t("New inquiry")}
                   </strong>
                   <div className="crm-mobile-card-meta" style={MUTED_META_STYLE}>
@@ -120,7 +120,7 @@ export function MobileLeadCardList({
               </div>
               <span
                 className="crm-status-inline"
-                style={isClosed ? CLOSED_PILL_STYLE : { color: "#818285" }}
+                style={isClosed ? CLOSED_PILL_STYLE : { color: "var(--ap-muted)" }}
               >
                 <span
                   className="crm-status-dot"
@@ -132,8 +132,8 @@ export function MobileLeadCardList({
             </div>
 
             {lead.projectName && (
-              <div className="crm-mobile-card-project" style={{ color: "#1E293B" }}>
-                <Building2 size={13} aria-hidden="true" style={{ color: "#0072BC", flexShrink: 0 }} />
+              <div className="crm-mobile-card-project" style={{ color: "var(--ap-ink)" }}>
+                <Building2 size={13} aria-hidden="true" style={{ color: "var(--staff-link)", flexShrink: 0 }} />
                 <span>
                   <strong>{lead.projectName}</strong>
                   {lead.apartmentNumber ? ` · ${lead.apartmentNumber}` : ""}
@@ -190,7 +190,7 @@ export function MobileLeadCardList({
                 style={
                   isDraft
                     ? CALL_BTN_STYLE
-                    : { borderColor: "#E2E8F0", color: "#1E293B" }
+                    : { borderColor: "var(--ap-border)", color: "var(--ap-ink)" }
                 }
                 onClick={() =>
                   onSelectLead(lead, isDraft ? "entry" : "detail")
@@ -229,7 +229,7 @@ export function MobileFollowupCardList({
     <div className="mobile-card-feed" data-testid="mobile-followups-card-feed">
       {followups.map((item) => {
         const state = followupState(item, serverTime);
-        const dotColor = STATUS_DOT_COLOR[state] || "#818285";
+        const dotColor = STATUS_DOT_COLOR[state] || "var(--ap-muted)";
         const contact = formatMobileContactLinks(item.phone);
         const isDone = Boolean(item.completedAt);
         const isClosedState = (state as string) === "closed" || state === "completed" || state === "completed_late";
@@ -248,7 +248,7 @@ export function MobileFollowupCardList({
                   {initialsOf(item.customerName)}
                 </span>
                 <div className="crm-mobile-card-titles">
-                  <strong style={{ color: "#1E293B" }}>{item.customerName}</strong>
+                  <strong style={{ color: "var(--ap-ink)" }}>{item.customerName}</strong>
                   <div className="crm-mobile-card-meta" style={MUTED_META_STYLE}>
                     <span className="serial" style={{ fontVariantNumeric: "tabular-nums" }}>
                       {item.serial}
@@ -264,7 +264,7 @@ export function MobileFollowupCardList({
               </div>
               <span
                 className="crm-status-inline"
-                style={isClosedState ? CLOSED_PILL_STYLE : { color: "#818285" }}
+                style={isClosedState ? CLOSED_PILL_STYLE : { color: "var(--ap-muted)" }}
               >
                 <span
                   className="crm-status-dot"
@@ -283,12 +283,12 @@ export function MobileFollowupCardList({
               <span style={{ fontVariantNumeric: "tabular-nums" }}>
                 <CalendarClock size={13} />
                 {t("Scheduled")}:{" "}
-                <strong style={{ color: "#1E293B" }}>{format(item.scheduledAt)}</strong>
+                <strong style={{ color: "var(--ap-ink)" }}>{format(item.scheduledAt)}</strong>
               </span>
               <span style={{ fontVariantNumeric: "tabular-nums" }}>
                 <Clock3 size={13} />
                 {t("Deadline")}:{" "}
-                <strong style={{ color: "#1E293B" }}>
+                <strong style={{ color: "var(--ap-ink)" }}>
                   {format(feedbackDeadline(item.scheduledAt))}
                 </strong>
               </span>
@@ -312,7 +312,7 @@ export function MobileFollowupCardList({
                 style={
                   !isDone
                     ? CALL_BTN_STYLE
-                    : { borderColor: "#E2E8F0", color: "#1E293B" }
+                    : { borderColor: "var(--ap-border)", color: "var(--ap-ink)" }
                 }
                 onClick={() =>
                   onSelectFollowup(item, isDone ? "detail" : "feedback")

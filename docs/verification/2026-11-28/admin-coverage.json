@@ -1,0 +1,35 @@
+{
+  "scope": "Local fictional API screen/render smoke, not hosted authentication.",
+  "routes": [
+    "overview",
+    "properties",
+    "properties/new",
+    "properties/1/edit",
+    "projects",
+    "projects/new",
+    "projects/1/edit",
+    "tasks",
+    "leads",
+    "chat",
+    "vault",
+    "visits",
+    "agents",
+    "agents/new",
+    "agents/1/edit",
+    "branches",
+    "branches/new",
+    "branches/1/edit",
+    "careers",
+    "careers/new",
+    "careers/1/edit",
+    "careers/applications",
+    "careers/1/applications",
+    "seo",
+    "settings"
+  ],
+  "widths": [
+    1440,
+    375
+  ],
+  "screenshots": 50
+}

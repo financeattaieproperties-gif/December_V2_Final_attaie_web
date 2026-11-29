@@ -43,7 +43,7 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
     (filters.purpose !== 'buy' ? 1 : 0);
 
   return (
-    <div className={`bg-white/60 backdrop-blur-md rounded-2xl shadow-sm border border-white/60 p-6 ${className || ''}`}>
+    <div className={`ap-ui-panel p-5 ${className || ''}`}>
       <div className="flex justify-between items-center mb-6 pb-4 border-b border-brand-gold/15">
         <div className="flex items-center gap-3">
           <div className="w-1 h-5 bg-brand-gold rounded-full" />
@@ -52,7 +52,7 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
             <motion.span
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              className="w-5 h-5 rounded-full bg-brand-gold text-white text-xs font-bold flex items-center justify-center"
+              className="w-5 h-5 rounded-full bg-brand-gold-lt text-brand-navy text-xs font-bold flex items-center justify-center"
             >
               {activeCount}
             </motion.span>
@@ -76,15 +76,17 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
             {(['buy', 'rent', 'commercial'] as const).map(p => (
               <button
                 key={p}
+                type="button"
+                aria-pressed={filters.purpose === p}
                 onClick={() => updateFilter('purpose', p)}
                 className={`relative flex-1 py-2 text-sm font-semibold rounded-lg capitalize z-10 transition-colors duration-200 ${
-                  filters.purpose === p ? 'text-white' : 'text-neutral-500 hover:text-neutral-700'
+                  filters.purpose === p ? 'text-brand-navy' : 'text-neutral-500 hover:text-neutral-700'
                 }`}
               >
                 {filters.purpose === p && (
                   <motion.span
                     layoutId="filter-purpose-pill"
-                    className="absolute inset-0 bg-brand-navy rounded-lg shadow-sm"
+                    className="absolute inset-0 site-selected rounded-lg"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -121,13 +123,15 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
             {['Studio', '1', '2', '3', '4', '5+'].map(bed => (
               <motion.button
                 key={bed}
+                type="button"
+                aria-pressed={filters.beds.includes(bed)}
                 onClick={() => handleArrayToggle('beds', bed)}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 17 }}
                 className={`px-3 py-1.5 text-sm rounded-lg border font-medium transition-colors duration-150 ${
                   filters.beds.includes(bed)
-                    ? 'bg-brand-navy text-white border-brand-navy'
+                    ? 'site-selected'
                     : 'bg-white text-neutral-700 border-neutral-200 hover:border-brand-gold/50 hover:text-brand-navy'
                 }`}
               >

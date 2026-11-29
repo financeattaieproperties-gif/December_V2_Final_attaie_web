@@ -9,7 +9,7 @@ const S = {
   top: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem', flexWrap: 'wrap' as const },
   title: V1_STYLES.title,
   card: V1_STYLES.card,
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '1rem' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 220px), 1fr))', gap: '1rem' },
   full: { gridColumn: '1 / -1' },
   section: { padding: '1.5rem' },
   label: { display: 'block', fontSize: '0.8rem', fontWeight: 600, color: V1.ink, marginBottom: '0.3rem' },

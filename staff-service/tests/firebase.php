@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require_once __DIR__.'/../src/FirebaseAuth.php';
 use Staff\FirebaseAuth;
+use Staff\FirebaseAuthException;
+use Staff\FirebaseAuthUnavailableException;
 $key=openssl_pkey_new(['private_key_bits'=>2048,'private_key_type'=>OPENSSL_KEYTYPE_RSA,'config'=>__DIR__.'/openssl.cnf']);
 $public=openssl_pkey_get_details($key)['key'];
 $now=time(); $checks=0;
@@ -10,7 +12,14 @@ $encode=fn($v)=>rtrim(strtr(base64_encode(json_encode($v)),'+/','-_'),'=');
 $token=function(array $body, string $algorithm='RS256') use($encode,$key) { $raw=$encode(['alg'=>$algorithm,'kid'=>'fixture-key']).'.'.$encode($body); openssl_sign($raw,$signature,$key,OPENSSL_ALGO_SHA256); return $raw.'.'.rtrim(strtr(base64_encode($signature),'+/','-_'),'='); };
 $verifier=new FirebaseAuth('fixture-project','fixture-api-key', fn()=>['fixture-key'=>$public], fn($jwt)=>['users'=>[['localId'=>'fixture-agent','email'=>'agent@example.test','emailVerified'=>true,'validSince'=>(string)($now-100)]]]);
 $expect=function(bool $condition)use(&$checks){$checks++;if(!$condition)throw new RuntimeException('Assertion '.$checks.' failed');};
-$deny=function(callable $operation)use($expect){try{$operation();}catch(\Staff\FirebaseAuthException $e){$expect(true);return;}$expect(false);};
+$deny=function(callable $operation, string $expected=FirebaseAuthException::class)use($expect){
+ try{$operation();}catch(FirebaseAuthException $e){
+  if (get_class($e)!==$expected) throw new RuntimeException('Expected '.$expected.', got '.get_class($e));
+  $expect(true);
+  return;
+ }
+ $expect(false);
+};
 $expect($verifier->verify($token($claims))['uid']==='fixture-agent');
 foreach(['aud'=>'wrong-project','iss'=>'wrong-issuer','sub'=>'','exp'=>$now-1,'iat'=>$now+500,'auth_time'=>$now+500] as $field=>$value) $deny(fn()=>$verifier->verify($token(array_replace($claims,[$field=>$value]))));
 $deny(fn()=>$verifier->verify($token($claims,'none')));
@@ -21,5 +30,17 @@ foreach([['localId'=>'different-user'],['localId'=>'fixture-agent','disabled'=>t
  $deny(fn()=>$blocked->verify($valid));
 }
 $unavailable=new FirebaseAuth('fixture-project','fixture-api-key',fn()=>['fixture-key'=>$public],fn()=>throw new RuntimeException('offline'));
-$deny(fn()=>$unavailable->verify($valid));
+$deny(fn()=>$unavailable->verify($valid), FirebaseAuthUnavailableException::class);
+$unavailableCertificates=new FirebaseAuth('fixture-project','fixture-api-key',fn()=>throw new RuntimeException('certificates offline'));
+$deny(fn()=>$unavailableCertificates->verify($valid), FirebaseAuthUnavailableException::class);
+$missingCertificates=new FirebaseAuth('fixture-project','fixture-api-key',fn()=>[]);
+$deny(fn()=>$missingCertificates->verify($valid), FirebaseAuthUnavailableException::class);
+$invalidCertificate=new FirebaseAuth('fixture-project','fixture-api-key',fn()=>['fixture-key'=>'invalid public key']);
+$deny(fn()=>$invalidCertificate->verify($valid), FirebaseAuthUnavailableException::class);
+$unknownKey=new FirebaseAuth('fixture-project','fixture-api-key',fn()=>['other-key'=>$public]);
+$deny(fn()=>$unknownKey->verify($valid));
+$missingConfiguration=new FirebaseAuth('fixture-project','');
+$deny(fn()=>$missingConfiguration->verify($valid), FirebaseAuthUnavailableException::class);
+$rejected=new FirebaseAuth('fixture-project','fixture-api-key',fn()=>['fixture-key'=>$public],fn()=>throw new FirebaseAuthException('Token expired'));
+$deny(fn()=>$rejected->verify($valid));
 echo "$checks Firebase verification assertions passed\n";

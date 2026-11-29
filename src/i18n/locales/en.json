@@ -1,5 +1,61 @@
 {
+  "customerAccount": "My account",
+  "propertyGallery": {
+    "title": "Property photos",
+    "navigation": "Photo navigation",
+    "open": "Open fullscreen gallery",
+    "fullscreen": "Fullscreen",
+    "close": "Close fullscreen gallery",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "view": "View photo {{number}}",
+    "position": "Photo {{number}} of {{total}}"
+  },
+  "propertyDetail": {
+    "back": "Back to properties",
+    "monthlyRent": "Monthly rent",
+    "salePrice": "Sale price",
+    "overview": "Property overview",
+    "specs": "Property specifications",
+    "payment": "Payment plans",
+    "description": "Description",
+    "descriptionUnavailable": "Details are unavailable.",
+    "classification": "Property type",
+    "livingArea": "Living area",
+    "listingReference": "Listing reference",
+    "video": "Video walkthrough",
+    "videoTitle": "{{title}} — Video tour",
+    "map": "Location and nearby places",
+    "loadingMap": "Loading neighborhood map…",
+    "inquiry": "Ask about this property",
+    "inquiryHint": "Use Enquire Now in the main menu or contact our Kabul team above.",
+    "whatsappMessage": "Hello Attaie Properties, I am interested in “{{title}}” (ref. {{reference}}). Please share more details."
+  },
+  "propertyBrowse": {
+    "title": "Browse properties",
+    "individual": "Individual properties",
+    "views": "Property catalog view",
+    "grid": "Grid",
+    "split": "List and map",
+    "map": "Map",
+    "loadingProjects": "Loading projects",
+    "projectsCount_one": "{{count}} project",
+    "projectsCount_other": "{{count}} projects",
+    "propertiesCount_one": "{{count}} property found",
+    "propertiesCount_other": "{{count}} properties found",
+    "noMatches": "No properties match your filters",
+    "adjustFilters": "Adjust or clear your filters to see more properties."
+  },
+  "inventoryState": {
+    "loadError": "The listings could not be loaded. Please try again.",
+    "retry": "Try again",
+    "noImages": "No photos have been published for this property.",
+    "propertyNotFound": "Property not found",
+    "propertyNotFoundHint": "This listing may have been removed. Browse current properties to see what is available."
+  },
   "nav": {
+    "mainNavigation": "Main navigation",
+    "loading": "Loading…",
     "home": "Home",
     "properties": "Properties",
     "projects": "Projects",
@@ -272,6 +328,16 @@
     }
   },
   "landing": {
+    "heroLocation": "Kabul, Afghanistan",
+    "heroTitle": "Find your next property in Kabul.",
+    "heroPhoto": "Architecture and cityscape in Kabul",
+    "exploreProperties": "Explore properties",
+    "viewSignatureProjects": "View signature projects",
+    "loadingProperties": "Loading properties",
+    "callDirect": "Call Attaie Properties",
+    "bedsExact": "{{count}} bedrooms",
+    "oneBed": "1 bedroom",
+    "budgetUpTo1m": "Up to $1,000,000",
     "heroEyebrow": "Attaie Properties",
     "heroTitleLine1": "Find Your",
     "heroTitleLine2": "Ideal Property With Us",
@@ -330,6 +396,13 @@
     "whatsappUs": "WhatsApp Us"
   },
   "locations": {
+    "sherpur": "Sherpur",
+    "karteParwan": "Karte Parwan",
+    "karteChar": "Karte Char",
+    "karteSe": "Karte Se",
+    "kololaPushta": "Kolola Pushta",
+    "darulaman": "Darulaman",
+    "microrayan": "Microrayan",
     "eyebrow": "Where to Look",
     "title": "Popular Districts",
     "subtitle": "The Kabul neighborhoods our clients ask for most.",
@@ -471,6 +544,9 @@
     "print": "Print receipt"
   },
   "inquiryForm": {
+    "nameRequired": "Enter your name.",
+    "invalidEmail": "Enter a valid email address.",
+    "phoneRequired": "Enter your phone number.",
     "about": "Inquire about {{propertyName}}",
     "title": "Contact an Agent",
     "name": "Full Name",

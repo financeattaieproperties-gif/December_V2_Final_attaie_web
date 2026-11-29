@@ -5,6 +5,7 @@ require_once __DIR__ . '/Domain.php';
 require_once __DIR__ . '/FirebaseAuth.php';
 require_once __DIR__ . '/Completion.php';
 require_once __DIR__ . '/LeadPropertyClaims.php';
+require_once __DIR__ . '/CustomerReview.php';
 use PDO;
 use RuntimeException;
 use InvalidArgumentException;
@@ -16,6 +17,7 @@ final class HttpError extends RuntimeException {
 final class App {
     use Completion;
     use LeadPropertyClaims;
+    use CustomerReview;
     private PDO $db;
     private array $config;
     private array $user = [];
@@ -117,6 +119,8 @@ final class App {
         if ($route === 'auth/login' && $method === 'POST') return $this->login($this->body());
         if (!$this->user) throw new HttpError(401, 'Please sign in.');
         if ($route === 'auth/logout' && $method === 'POST') { $_SESSION=[]; session_destroy(); setcookie(session_name(), '', ['expires'=>1,'path'=>'/','secure'=>session_get_cookie_params()['secure'],'httponly'=>true,'samesite'=>session_get_cookie_params()['samesite'] ?? 'Strict']); return ['success'=>true]; }
+        $customerReview = $this->customerReviewRoute($route, $method);
+        if ($customerReview !== null) return $customerReview;
         if ($method === 'GET') {
             if (preg_match('#^files/([a-f0-9]{32})$#D',$route,$m)) $this->downloadPrivate($m[1]);
             if ($route === 'dashboard') return $this->workspace();

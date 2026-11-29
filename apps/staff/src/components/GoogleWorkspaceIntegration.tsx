@@ -193,7 +193,7 @@ function StaffConfirmDialog({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'rgba(15, 23, 42, 0.45)',
+        background: 'rgba(23, 26, 31, 0.45)',
         padding: 16,
       }}
     >
@@ -202,17 +202,17 @@ function StaffConfirmDialog({
           width: '100%',
           maxWidth: 440,
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           padding: 20,
-          boxShadow: '0 16px 40px rgba(15, 23, 42, 0.16)',
+          boxShadow: '0 16px 40px rgba(23, 26, 31, 0.16)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-          <AlertCircle size={20} color={prompt.danger ? '#B91C1C' : '#0072BC'} />
+          <AlertCircle size={20} color={prompt.danger ? '#B91C1C' : 'var(--ap-primary)'} />
           <div style={{ flex: 1 }}>
-            <h3 style={{ margin: 0, fontSize: 15, color: '#1E293B' }}>{prompt.title}</h3>
-            <p style={{ marginTop: 6, fontSize: 13, color: '#64748B', lineHeight: 1.5 }}>
+            <h3 style={{ margin: 0, fontSize: 15, color: 'var(--ap-ink)' }}>{prompt.title}</h3>
+            <p style={{ marginTop: 6, fontSize: 13, color: 'var(--ap-muted)', lineHeight: 1.5 }}>
               {prompt.description}
             </p>
           </div>
@@ -474,7 +474,7 @@ export function StaffDriveDocumentsPanel({
       </div>
 
       {needsAuth ? (
-        <div style={{ padding: '20px 16px', textAlign: 'center', color: '#64748B' }}>
+        <div style={{ padding: '20px 16px', textAlign: 'center', color: 'var(--ap-muted)' }}>
           <p style={{ marginBottom: 12 }}>
             Connect Google Workspace to upload property brochures and architectural documents into
             the dedicated &lsquo;{ATTAIE_DRIVE_FOLDER_NAME}&rsquo; folder.
@@ -490,8 +490,8 @@ export function StaffDriveDocumentsPanel({
           <form
             onSubmit={(e) => void handleUpload(e)}
             style={{
-              background: '#F8FAFC',
-              border: '1px solid #E2E8F0',
+              background: 'var(--ap-canvas)',
+              border: '1px solid var(--ap-border)',
               borderRadius: 8,
               padding: 14,
               display: 'grid',
@@ -599,7 +599,7 @@ export function StaffDriveDocumentsPanel({
                 placeholder="Search folder…"
                 style={{
                   padding: '6px 10px',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid var(--ap-border)',
                   borderRadius: 6,
                   fontSize: 13,
                 }}
@@ -628,7 +628,7 @@ export function StaffDriveDocumentsPanel({
               <tbody>
                 {files.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', color: '#64748B', padding: 20 }}>
+                    <td colSpan={5} style={{ textAlign: 'center', color: 'var(--ap-muted)', padding: 20 }}>
                       No files in &lsquo;{ATTAIE_DRIVE_FOLDER_NAME}&rsquo; matching this filter.
                     </td>
                   </tr>
@@ -646,7 +646,7 @@ export function StaffDriveDocumentsPanel({
                                 onChange={(e) => setRenameDraft(e.target.value)}
                                 style={{
                                   padding: '4px 8px',
-                                  border: '1px solid #CBD5E1',
+                                  border: '1px solid var(--ap-border)',
                                   borderRadius: 6,
                                   fontSize: 12,
                                 }}
@@ -878,7 +878,7 @@ export function StaffSheetsExportModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'rgba(15, 23, 42, 0.45)',
+        background: 'rgba(23, 26, 31, 0.45)',
         padding: 16,
       }}
     >
@@ -900,10 +900,10 @@ export function StaffSheetsExportModal({
           width: '100%',
           maxWidth: 520,
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           padding: 20,
-          boxShadow: '0 20px 50px rgba(15, 23, 42, 0.2)',
+          boxShadow: '0 20px 50px rgba(23, 26, 31, 0.2)',
         }}
       >
         <div
@@ -934,7 +934,7 @@ export function StaffSheetsExportModal({
 
         {needsAuth ? (
           <div style={{ padding: '16px 0', textAlign: 'center' }}>
-            <p style={{ fontSize: 13, color: '#64748B', marginBottom: 14 }}>
+            <p style={{ fontSize: 13, color: 'var(--ap-muted)', marginBottom: 14 }}>
               Sign in with Google to export {recordSummary} to your designated Google Sheet.
             </p>
             <StaffGoogleSignInButton
@@ -947,8 +947,8 @@ export function StaffSheetsExportModal({
           <div style={{ display: 'grid', gap: 14 }}>
             <div
               style={{
-                background: '#F8FAFC',
-                border: '1px solid #E2E8F0',
+                background: 'var(--ap-canvas)',
+                border: '1px solid var(--ap-border)',
                 borderRadius: 8,
                 padding: 12,
                 fontSize: 12.5,
@@ -998,13 +998,13 @@ export function StaffSheetsExportModal({
 
             <div
               style={{
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--ap-border)',
                 paddingTop: 12,
                 display: 'grid',
                 gap: 8,
               }}
             >
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#64748B' }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--ap-muted)' }}>
                 Or Create a New Designated CRM Sheet
               </label>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -1014,7 +1014,7 @@ export function StaffSheetsExportModal({
                   style={{
                     flex: 1,
                     padding: '7px 10px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid var(--ap-border)',
                     borderRadius: 6,
                     fontSize: 13,
                   }}
@@ -1128,7 +1128,7 @@ export function StaffCalendarSyncConfirmModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'rgba(15, 23, 42, 0.48)',
+        background: 'rgba(23, 26, 31, 0.48)',
         padding: 16,
       }}
     >
@@ -1137,19 +1137,19 @@ export function StaffCalendarSyncConfirmModal({
           width: '100%',
           maxWidth: 460,
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           padding: 20,
-          boxShadow: '0 20px 50px rgba(15, 23, 42, 0.22)',
+          boxShadow: '0 20px 50px rgba(23, 26, 31, 0.22)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Calendar size={18} />
-          <h3 style={{ margin: 0, fontSize: 15.5, color: '#1E293B' }}>
+          <h3 style={{ margin: 0, fontSize: 15.5, color: 'var(--ap-ink)' }}>
             Confirm Google Calendar Synchronization
           </h3>
         </div>
-        <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.5, marginBottom: 12 }}>
+        <p style={{ fontSize: 13, color: 'var(--ap-muted)', lineHeight: 1.5, marginBottom: 12 }}>
           CRM record saved! Confirm creating the{' '}
           <strong>
             {pending.scheduleType === 'visit' ? 'Property Visit' : 'Lead Follow-up'}
@@ -1159,8 +1159,8 @@ export function StaffCalendarSyncConfirmModal({
 
         <div
           style={{
-            background: '#F8FAFC',
-            border: '1px solid #E2E8F0',
+            background: 'var(--ap-canvas)',
+            border: '1px solid var(--ap-border)',
             borderRadius: 8,
             padding: 12,
             fontSize: 12.5,

@@ -24,7 +24,7 @@ const S = {
   } as const,
   isolationBanner: {
     background: '#FFFFFF',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     padding: '0.85rem 1.1rem',
     marginBottom: '1.25rem',
@@ -33,7 +33,7 @@ const S = {
     alignItems: 'center',
     flexWrap: 'wrap' as const,
     gap: '0.75rem',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     fontSize: '0.84rem',
   } as const,
   filterRow: {
@@ -45,16 +45,16 @@ const S = {
   pill: (active: boolean) => V1_STYLES.filterPill(active),
   card: {
     background: '#FFFFFF',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     padding: '1.25rem',
     marginBottom: '1rem',
   } as const,
   serialBadge: {
     display: 'inline-block',
-    background: '#F1F5F9',
-    color: '#1E293B',
-    border: '1px solid #E2E8F0',
+    background: 'var(--ap-canvas)',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
     fontWeight: 700,
     fontSize: '0.78rem',
@@ -83,13 +83,13 @@ const S = {
     height: 86,
     objectFit: 'cover' as const,
     borderRadius: 6,
-    border: '1px solid #E2E8F0',
-    background: '#F8FAFC',
+    border: '1px solid var(--ap-border)',
+    background: 'var(--ap-canvas)',
   } as const,
   btnApprove: {
     padding: '0.5rem 0.95rem',
     background: V1.blue,
-    color: '#FFFFFF',
+    color: 'var(--ap-ink)',
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -99,8 +99,8 @@ const S = {
   } as const,
   btnPublish: {
     padding: '0.5rem 1rem',
-    background: V1.green,
-    color: '#FFFFFF',
+    background: V1.blue,
+    color: V1.ink,
     border: 'none',
     borderRadius: 6,
     fontWeight: 600,
@@ -121,10 +121,10 @@ const S = {
   } as const,
   input: {
     padding: '0.45rem 0.7rem',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     borderRadius: 6,
     fontSize: '0.82rem',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
   } as const,
 };
 
@@ -210,9 +210,9 @@ export default function PublishingTasks() {
           style={{
             padding: '0.5rem 0.95rem',
             borderRadius: 6,
-            border: '1px solid #E2E8F0',
+            border: '1px solid var(--ap-border)',
             background: '#FFFFFF',
-            color: '#1E293B',
+            color: 'var(--ap-ink)',
             fontWeight: 600,
             fontSize: '0.8rem',
             cursor: 'pointer',
@@ -230,9 +230,9 @@ export default function PublishingTasks() {
         </div>
         <span
           style={{
-            background: '#F1F5F9',
-            color: '#1E293B',
-            border: '1px solid #E2E8F0',
+            background: 'var(--ap-canvas)',
+            color: 'var(--ap-ink)',
+            border: '1px solid var(--ap-border)',
             padding: '0.25rem 0.65rem',
             borderRadius: 6,
             fontWeight: 600,
@@ -292,9 +292,9 @@ export default function PublishingTasks() {
       </div>
 
       {loading ? (
-        <p style={{ color: '#6B7280', fontSize: '0.9rem' }}>Loading isolated submission queue…</p>
+        <p style={{ color: 'var(--ap-muted)', fontSize: '0.9rem' }}>Loading isolated submission queue…</p>
       ) : filtered.length === 0 ? (
-        <div style={{ ...S.card, textAlign: 'center', color: '#6B7280', padding: '2.5rem' }}>
+        <div style={{ ...S.card, textAlign: 'center', color: 'var(--ap-muted)', padding: '2.5rem' }}>
           No submission posts match the selected status filter.
         </div>
       ) : (
@@ -314,14 +314,14 @@ export default function PublishingTasks() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                   <span style={S.serialBadge}>{item.property_serial}</span>
                   <span style={S.statusBadge(item.submission_status)}>{item.submission_status}</span>
-                  <span style={{ fontSize: '0.8rem', color: '#6B7280', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--ap-muted)', fontWeight: 600 }}>
                     Platform: {item.social_platform}
                   </span>
                 </div>
-                <h3 style={{ margin: '0.5rem 0 0.2rem', fontSize: '1.05rem', color: '#1E293B', fontWeight: 700 }}>
+                <h3 style={{ margin: '0.5rem 0 0.2rem', fontSize: '1.05rem', color: 'var(--ap-ink)', fontWeight: 700 }}>
                   {item.property_type} — {item.address}
                 </h3>
-                <div style={{ fontSize: '0.82rem', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
                   Customer / Owner: <strong>{item.customer_name}</strong> · Submitted by:{' '}
                   <strong>{item.submitted_by}</strong>
                   {item.website_property_id ? (
@@ -410,12 +410,12 @@ export default function PublishingTasks() {
 
             <div
               style={{
-                background: '#F9FAFB',
-                border: '1px solid #F3F4F6',
+                background: 'var(--ap-canvas)',
+                border: '1px solid var(--ap-canvas)',
                 borderRadius: 8,
                 padding: '0.75rem 0.95rem',
                 fontSize: '0.85rem',
-                color: '#374151',
+                color: 'var(--ap-ink)',
                 lineHeight: 1.5,
               }}
             >

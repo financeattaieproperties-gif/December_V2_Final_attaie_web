@@ -1,0 +1,7 @@
+# Preserve upstream font-license text and significant whitespace inside generated PDF/string bundles.
+docs/previews/customer-platform/revised/assets/*-OFL.txt -whitespace
+packages/customer-design-system/assets/*-OFL.txt -whitespace
+sales-android/www/assets/*.js -whitespace linguist-generated=true
+sales-android/app/src/main/assets/www/assets/*.js -whitespace linguist-generated=true
+sales-desktop/www/assets/*.js -whitespace linguist-generated=true
+callcenter-desktop/www/assets/*.js -whitespace linguist-generated=true

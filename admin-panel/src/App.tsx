@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter, HashRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
@@ -23,8 +23,6 @@ import CareerApplications from './pages/CareerApplications';
 import ChatInbox from './pages/ChatInbox';
 import PublishingTasks from './pages/PublishingTasks';
 import VaultPage from './pages/VaultPage';
-
-const FullscreenCalendar = lazy(() => import('./components/ui/FullscreenCalendar').then(m => ({ default: m.default })));
 
 const isElectron = !!window.electronAPI?.isElectron;
 const Router = isElectron ? HashRouter : BrowserRouter;
@@ -83,7 +81,7 @@ function ProtectedRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
+      <div className="admin-appFrame">
         {isElectron && <TitleBar />}
         <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <Router basename={basename}>

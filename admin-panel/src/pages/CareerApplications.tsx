@@ -10,8 +10,8 @@ const S = {
   filterBar: { display: 'flex', gap: '0.75rem', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap' as const } as const,
   select:  { padding: '0.55rem 0.85rem', border: `1px solid ${V1.borderSoft}`, borderRadius: 6, fontSize: '0.86rem', background: V1.surface, minWidth: 260, color: V1.ink } as const,
   card:    { ...V1_STYLES.card, marginBottom: '1rem' } as const,
-  grid:    { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '1.25rem' } as const,
-  btn:     (bg: string, color = '#fff', border = 'none') => ({
+  grid:    { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 360px), 1fr))', gap: '1.25rem' } as const,
+  btn:     (bg: string, color: string = V1.ink, border = 'none') => ({
     display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.42rem 0.8rem', background: bg, color, border, borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.78rem', textDecoration: 'none', whiteSpace: 'nowrap' as const,
   }),
   modalOverlay: { position: 'fixed' as const, inset: 0, background: 'rgba(30,41,59,0.72)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' } as const,
@@ -128,8 +128,8 @@ export default function CareerApplications() {
                 </div>
 
                 <div style={{ fontSize: '0.83rem', color: V1.ink, display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '0.75rem', background: V1.canvas, border: `1px solid ${V1.border}`, borderRadius: 6, marginBottom: '1rem', fontVariantNumeric: 'tabular-nums' }}>
-                  <div><strong>Email:</strong> <a href={`mailto:${app.email}`} style={{ color: V1.blue, textDecoration: 'underline' }}>{app.email}</a></div>
-                  <div><strong>Phone:</strong> <a href={`tel:${app.phone}`} style={{ color: V1.blue, textDecoration: 'underline' }}>{app.phone}</a></div>
+                  <div><strong>Email:</strong> <a href={`mailto:${app.email}`} style={{ color: V1.link, textDecoration: 'underline' }}>{app.email}</a></div>
+                  <div><strong>Phone:</strong> <a href={`tel:${app.phone}`} style={{ color: V1.link, textDecoration: 'underline' }}>{app.phone}</a></div>
                   <div><strong>Address:</strong> {app.address}</div>
                 </div>
 

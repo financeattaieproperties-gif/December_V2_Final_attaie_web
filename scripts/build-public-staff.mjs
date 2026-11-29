@@ -18,7 +18,7 @@ for (const role of roles) {
   const outDir = path.join(root, "public", role);
   process.env.STAFF_ROLE = role;
   process.env.STAFF_MOBILE_APP = "0";
-  process.env.STAFF_ALLOW_PREVIEW = "1";
+  process.env.STAFF_ALLOW_PREVIEW = "0";
 
   await build({
     configFile: path.join(root, "apps/staff/vite.config.mjs"),

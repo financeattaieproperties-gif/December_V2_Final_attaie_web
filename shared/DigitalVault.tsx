@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import {
   Folder,
   FolderPlus,
@@ -21,7 +21,6 @@ import {
   HardDrive,
   X,
   AlertCircle,
-  ExternalLink,
 } from 'lucide-react';
 
 export interface VaultFolder {
@@ -51,17 +50,19 @@ export interface Breadcrumb {
 }
 
 interface DigitalVaultProps {
-  currentUser?: {
-    name?: string;
-    role?: string;
-    uid?: string;
-  };
   apiBaseUrl?: string;
+  sessionKey?: string;
+  requestHeaders?: (method: string) => Record<string, string> | Promise<Record<string, string>>;
+  transport?: (url: string, options: RequestInit) => Promise<Response>;
 }
 
+const previewTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'video/mp4', 'video/webm']);
+
 export const DigitalVault: React.FC<DigitalVaultProps> = ({
-  currentUser,
   apiBaseUrl = '/api',
+  sessionKey,
+  requestHeaders,
+  transport = fetch,
 }) => {
   const [currentFolderId, setCurrentFolderId] = useState<number | null>(null);
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>([]);
@@ -76,15 +77,98 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
   const [showNewFolderModal, setShowNewFolderModal] = useState<boolean>(false);
   const [newFolderName, setNewFolderName] = useState<string>('');
   const [previewFile, setPreviewFile] = useState<VaultFile | null>(null);
+  const [preview, setPreview] = useState<{ id: number; url?: string; error?: string } | null>(null);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const downloadScope = useRef<AbortController | null>(null);
 
-  const notify = (message: string, type: 'success' | 'error' = 'success') => {
+  useLayoutEffect(() => {
+    const scope = new AbortController();
+    downloadScope.current = scope;
+    const expire = () => scope.abort();
+    window.addEventListener('attaie-vault-session-ending', expire);
+    return () => {
+      window.removeEventListener('attaie-vault-session-ending', expire);
+      scope.abort();
+      downloadScope.current = null;
+    };
+  }, [apiBaseUrl, requestHeaders, sessionKey, transport]);
+
+  const notify = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     setNotification({ message, type });
     setTimeout(() => {
       setNotification((prev) => (prev?.message === message ? null : prev));
     }, 4000);
+  }, []);
+
+  const vaultRequest = useCallback(async (query = '', options: RequestInit = {}) => {
+    const method = options.method ?? 'GET';
+    const headers = new Headers(await requestHeaders?.(method));
+    new Headers(options.headers).forEach((value, name) => headers.set(name, value));
+    if (options.signal?.aborted) throw new DOMException('Vault request ended', 'AbortError');
+    const response = await transport(`${apiBaseUrl}/vault.php${query}`, {
+      credentials: 'include',
+      cache: 'no-store',
+      ...options,
+      headers,
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || `Server returned ${response.status}`);
+    }
+    return response;
+  }, [apiBaseUrl, requestHeaders, transport]);
+
+  useEffect(() => {
+    const scope = downloadScope.current;
+    if (!previewFile || !scope || scope.signal.aborted) return;
+    const controller = new AbortController();
+    let url: string | undefined;
+    const expire = () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+      setPreview(null);
+    };
+    scope.signal.addEventListener('abort', expire, { once: true });
+    vaultRequest(`?download_id=${previewFile.id}&preview=1`, { signal: controller.signal })
+      .then(response => response.blob())
+      .then(blob => {
+        if (controller.signal.aborted) return;
+        if (!previewTypes.has(blob.type)) throw new Error('This file cannot be previewed');
+        url = URL.createObjectURL(blob);
+        setPreview({ id: previewFile.id, url });
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setPreview({ id: previewFile.id, error: error.message });
+      });
+    return () => {
+      scope.signal.removeEventListener('abort', expire);
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [previewFile, sessionKey, vaultRequest]);
+
+  const downloadFile = async (file: VaultFile) => {
+    const scope = downloadScope.current;
+    const isCurrent = () => scope !== null && downloadScope.current === scope && !scope.signal.aborted;
+    if (!scope || !isCurrent()) return;
+    try {
+      const response = await vaultRequest(`?download_id=${file.id}`, { signal: scope.signal });
+      if (!isCurrent()) return;
+      const blob = await response.blob();
+      if (!isCurrent()) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.original_name;
+      document.body.appendChild(link);
+      if (isCurrent()) link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      if (isCurrent()) notify(error instanceof Error ? error.message : 'Download failed', 'error');
+    }
   };
 
   const fetchVault = useCallback(
@@ -95,17 +179,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
         if (folderId !== null) params.set('folder_id', String(folderId));
         if (query.trim() !== '') params.set('q', query.trim());
 
-        const res = await fetch(`${apiBaseUrl}/vault.php?${params.toString()}`, {
-          credentials: 'include',
-          headers: {
-            'Accept': 'application/json',
-            ...(currentUser?.name ? { 'X-Staff-Name': currentUser.name } : {}),
-            ...(currentUser?.role ? { 'X-Staff-Role': currentUser.role } : {}),
-            ...(currentUser?.uid ? { 'X-Staff-Uid': currentUser.uid } : {}),
-          },
-        });
-
-        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        const res = await vaultRequest(`?${params.toString()}`, { headers: { Accept: 'application/json' } });
         const data = await res.json();
         setFolders(data.folders || []);
         setFiles(data.files || []);
@@ -116,7 +190,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
         setLoading(false);
       }
     },
-    [apiBaseUrl, currentUser]
+    [notify, vaultRequest]
   );
 
   useEffect(() => {
@@ -128,25 +202,18 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
     if (!newFolderName.trim()) return;
 
     try {
-      const res = await fetch(`${apiBaseUrl}/vault.php`, {
+      await vaultRequest('', {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          ...(currentUser?.name ? { 'X-Staff-Name': currentUser.name } : {}),
-          ...(currentUser?.role ? { 'X-Staff-Role': currentUser.role } : {}),
         },
         body: JSON.stringify({
           action: 'create_folder',
           name: newFolderName.trim(),
           parent_id: currentFolderId,
-          uploader_name: currentUser?.name || 'Staff Member',
         }),
       });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to create folder');
 
       notify(`Folder "${newFolderName.trim()}" created successfully`);
       setNewFolderName('');
@@ -173,30 +240,19 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
         const formData = new FormData();
         formData.append('file', file);
         if (currentFolderId !== null) formData.append('folder_id', String(currentFolderId));
-        formData.append('uploader_name', currentUser?.name || 'Staff Member');
-        if (currentUser?.role) formData.append('uploader_role', currentUser.role);
-
-        const res = await fetch(`${apiBaseUrl}/vault.php`, {
+        await vaultRequest('', {
           method: 'POST',
-          credentials: 'include',
-          headers: {
-            'Accept': 'application/json',
-            ...(currentUser?.name ? { 'X-Staff-Name': currentUser.name } : {}),
-            ...(currentUser?.role ? { 'X-Staff-Role': currentUser.role } : {}),
-          },
+          headers: { Accept: 'application/json' },
           body: formData,
         });
 
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || `Failed uploading ${file.name}`);
-        }
         uploadedCount++;
       }
       notify(`Successfully uploaded ${uploadedCount} file(s)`);
       fetchVault(currentFolderId, searchQuery);
     } catch (err: any) {
       notify(err.message || 'Upload failed', 'error');
+      if (uploadedCount > 0) fetchVault(currentFolderId, searchQuery);
     } finally {
       setIsUploading(false);
       setUploadProgressText('');
@@ -205,21 +261,18 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
   };
 
   const handleDelete = async (type: 'folder' | 'file', id: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete ${type} "${name}"?`)) return;
+    const target = type === 'folder' ? `folder "${name}" and everything inside it` : `file "${name}"`;
+    if (!window.confirm(`Are you sure you want to delete ${target}?`)) return;
 
     try {
-      const res = await fetch(`${apiBaseUrl}/vault.php`, {
+      await vaultRequest('', {
         method: 'DELETE',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
         body: JSON.stringify({ type, id }),
       });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `Failed to delete ${type}`);
 
       notify(`Deleted ${name} successfully`);
       fetchVault(currentFolderId, searchQuery);
@@ -259,20 +312,21 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
     return <File className="w-5 h-5 text-slate-500" />;
   };
 
-  const canPreviewInBrowser = (file: VaultFile) => {
-    const mime = file.mime_type.toLowerCase();
-    const ext = file.original_name.split('.').pop()?.toLowerCase() || '';
-    return (
-      mime.startsWith('image/') ||
-      mime.startsWith('video/') ||
-      mime.startsWith('audio/') ||
-      mime.includes('pdf') ||
-      ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'pdf', 'txt', 'mp4', 'webm'].includes(ext)
-    );
+  const canPreviewInBrowser = (file: VaultFile) => previewTypes.has(file.mime_type);
+  const openPreview = (file: VaultFile) => {
+    setPreview(null);
+    setPreviewFile(file);
   };
+  const previewState = preview?.id === previewFile?.id ? preview : null;
+
+  const vaultTheme = {
+    '--vault-link': '#165E88',
+    '--vault-control-border': 'rgba(23, 26, 31, 0.28)',
+    '--vault-info-border': 'rgba(41, 143, 206, 0.24)',
+  } as React.CSSProperties;
 
   return (
-    <div className="digital-vault-container alabaster-card" style={{ padding: '24px', borderRadius: '16px', background: '#FFFFFF', border: '1px solid #E2E8F0', boxShadow: '0 4px 20px -2px rgba(10, 25, 47, 0.05)' }}>
+    <div className="digital-vault-container alabaster-card" style={{ ...vaultTheme, padding: 'clamp(12px, 4vw, 24px)', borderRadius: '12px', background: 'var(--ap-surface, #FFFFFF)', border: '1px solid var(--ap-border, #E2E8F0)' }}>
       {/* Toast Notification */}
       {notification && (
         <div
@@ -304,16 +358,16 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '20px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <HardDrive className="w-6 h-6 text-[#0072BC]" style={{ color: '#0072BC' }} />
-            <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#0A192F', margin: 0, letterSpacing: '-0.02em' }}>
+            <HardDrive className="w-6 h-6" style={{ color: 'var(--vault-link, #165E88)' }} />
+            <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ap-ink, #0A192F)', margin: 0, letterSpacing: '-0.02em' }}>
               Digital Vault
             </h2>
-            <span style={{ fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '12px', background: '#E6F2FA', color: '#0072BC' }}>
+            <span style={{ fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '12px', background: 'var(--ap-primary-soft, #E6F2FA)', color: 'var(--vault-link, #165E88)' }}>
               Full Access Storage
             </span>
           </div>
-          <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
-            Shared organization drive for all team members. Upload any file type, create folders, preview, and download.
+          <p style={{ fontSize: '13px', color: 'var(--ap-muted, #64748B)', margin: '4px 0 0 0' }}>
+            Shared organization drive for documents, images, and videos. Files can be up to 20 MB.
           </p>
         </div>
 
@@ -329,16 +383,16 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 600,
-              background: '#F1F5F9',
-              color: '#334155',
-              border: '1px solid #E2E8F0',
+              background: 'var(--ap-canvas, #F1F5F9)',
+              color: 'var(--ap-ink, #334155)',
+              border: '1px solid var(--ap-border, #E2E8F0)',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
             }}
-            onMouseOver={(e) => (e.currentTarget.style.background = '#E2E8F0')}
-            onMouseOut={(e) => (e.currentTarget.style.background = '#F1F5F9')}
+            onMouseOver={(e) => (e.currentTarget.style.background = 'var(--ap-border, #E2E8F0)')}
+            onMouseOut={(e) => (e.currentTarget.style.background = 'var(--ap-canvas, #F1F5F9)')}
           >
-            <FolderPlus size={16} style={{ color: '#0072BC' }} />
+            <FolderPlus size={16} style={{ color: 'var(--vault-link, #165E88)' }} />
             <span>New Folder</span>
           </button>
 
@@ -362,16 +416,16 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: 600,
-              background: '#0072BC',
-              color: '#FFFFFF',
+              background: 'var(--ap-primary, #0072BC)',
+              color: 'var(--ap-ink, #171A1F)',
               border: 'none',
               cursor: isUploading ? 'not-allowed' : 'pointer',
               boxShadow: '0 2px 8px rgba(0, 114, 188, 0.25)',
               opacity: isUploading ? 0.8 : 1,
               transition: 'background 0.15s ease',
             }}
-            onMouseOver={(e) => !isUploading && (e.currentTarget.style.background = '#005E9B')}
-            onMouseOut={(e) => !isUploading && (e.currentTarget.style.background = '#0072BC')}
+            onMouseOver={(e) => !isUploading && (e.currentTarget.style.background = '#53A5D7')}
+            onMouseOut={(e) => !isUploading && (e.currentTarget.style.background = 'var(--ap-primary, #0072BC)')}
           >
             <UploadCloud size={16} />
             <span>{isUploading ? 'Uploading...' : 'Upload Files'}</span>
@@ -381,35 +435,35 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
 
       {/* Uploading Status Banner */}
       {isUploading && (
-        <div style={{ padding: '10px 16px', background: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '8px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: '#0284C7' }}>
+        <div style={{ padding: '10px 16px', background: 'var(--ap-primary-soft, #F0F9FF)', border: '1px solid var(--vault-info-border)', borderRadius: '8px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: 'var(--vault-link, #165E88)' }}>
           <RefreshCw size={16} className="animate-spin" />
           <span>{uploadProgressText}</span>
         </div>
       )}
 
       {/* Navigation Toolbar: Breadcrumbs & Search */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '10px 14px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '10px 14px', background: 'var(--ap-canvas, #F8FAFC)', borderRadius: '10px', border: '1px solid var(--ap-border, #E2E8F0)', marginBottom: '20px' }}>
         {/* Breadcrumb path */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', flex: 1, minWidth: '220px', overflowX: 'auto' }}>
           <button
             type="button"
             onClick={() => setCurrentFolderId(null)}
-            style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', color: currentFolderId === null ? '#0A192F' : '#64748B', fontWeight: currentFolderId === null ? 700 : 500, cursor: 'pointer', padding: '4px 6px', borderRadius: '4px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', color: currentFolderId === null ? 'var(--ap-ink, #0A192F)' : 'var(--ap-muted, #64748B)', fontWeight: currentFolderId === null ? 700 : 500, cursor: 'pointer', padding: '4px 6px', borderRadius: '4px' }}
           >
-            <Home size={15} style={{ color: '#0072BC' }} />
+            <Home size={15} style={{ color: 'var(--vault-link, #165E88)' }} />
             <span>Vault Root</span>
           </button>
 
           {breadcrumbs.map((b, idx) => (
             <React.Fragment key={b.id}>
-              <ChevronRight size={14} style={{ color: '#94A3B8' }} />
+              <ChevronRight size={14} style={{ color: 'var(--ap-muted, #94A3B8)' }} />
               <button
                 type="button"
                 onClick={() => setCurrentFolderId(b.id)}
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: idx === breadcrumbs.length - 1 ? '#0A192F' : '#64748B',
+                  color: idx === breadcrumbs.length - 1 ? 'var(--ap-ink, #0A192F)' : 'var(--ap-muted, #64748B)',
                   fontWeight: idx === breadcrumbs.length - 1 ? 700 : 500,
                   cursor: 'pointer',
                   padding: '4px 6px',
@@ -426,7 +480,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
         {/* Search Input & Refresh */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{ position: 'relative', width: '220px' }}>
-            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--ap-muted, #94A3B8)' }} />
             <input
               type="text"
               value={searchQuery}
@@ -437,9 +491,9 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                 padding: '6px 10px 6px 30px',
                 fontSize: '12.5px',
                 borderRadius: '6px',
-                border: '1px solid #CBD5E1',
+                border: '1px solid var(--vault-control-border)',
                 background: '#FFFFFF',
-                color: '#1E293B',
+                color: 'var(--ap-ink, #1E293B)',
                 outline: 'none',
               }}
             />
@@ -447,7 +501,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--ap-muted, #94A3B8)', cursor: 'pointer' }}
               >
                 <X size={13} />
               </button>
@@ -458,7 +512,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
             type="button"
             onClick={() => fetchVault(currentFolderId, searchQuery)}
             title="Refresh vault"
-            style={{ padding: '6px 8px', background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: '6px', cursor: 'pointer', color: '#475569' }}
+            style={{ padding: '6px 8px', background: '#FFFFFF', border: '1px solid var(--vault-control-border)', borderRadius: '6px', cursor: 'pointer', color: 'var(--ap-muted, #475569)' }}
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -467,17 +521,17 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
 
       {/* Main Content Area */}
       {loading ? (
-        <div style={{ padding: '60px 0', textAlign: 'center', color: '#64748B' }}>
-          <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 12px auto', color: '#0072BC' }} />
+        <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--ap-muted, #64748B)' }}>
+          <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 12px auto', color: 'var(--vault-link, #165E88)' }} />
           <p style={{ fontSize: '14px' }}>Loading digital vault items...</p>
         </div>
       ) : folders.length === 0 && files.length === 0 ? (
-        <div style={{ padding: '60px 20px', textAlign: 'center', background: '#F8FAFC', borderRadius: '12px', border: '1px dashed #CBD5E1' }}>
-          <Folder size={40} style={{ color: '#94A3B8', margin: '0 auto 12px auto' }} />
-          <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#334155', margin: '0 0 6px 0' }}>
+        <div style={{ padding: '60px 20px', textAlign: 'center', background: 'var(--ap-canvas, #F8FAFC)', borderRadius: '12px', border: '1px dashed var(--vault-control-border)' }}>
+          <Folder size={40} style={{ color: 'var(--ap-muted, #94A3B8)', margin: '0 auto 12px auto' }} />
+          <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ap-ink, #334155)', margin: '0 0 6px 0' }}>
             {searchQuery ? 'No matching files or folders found' : 'This folder is empty'}
           </h3>
-          <p style={{ fontSize: '13px', color: '#64748B', maxWidth: '380px', margin: '0 auto 16px auto' }}>
+          <p style={{ fontSize: '13px', color: 'var(--ap-muted, #64748B)', maxWidth: '380px', margin: '0 auto 16px auto' }}>
             {searchQuery
               ? 'Try modifying your search term or navigate back to root.'
               : 'Upload project documents, legal agreements, floor plans, blueprints, or spreadsheets for your team.'}
@@ -486,14 +540,14 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
             <button
               type="button"
               onClick={() => setShowNewFolderModal(true)}
-              style={{ padding: '8px 14px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600, background: '#F1F5F9', border: '1px solid #E2E8F0', cursor: 'pointer' }}
+              style={{ padding: '8px 14px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600, background: 'var(--ap-canvas, #F1F5F9)', border: '1px solid var(--ap-border, #E2E8F0)', cursor: 'pointer' }}
             >
               + Create Folder
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              style={{ padding: '8px 16px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600, background: '#0072BC', color: '#FFF', border: 'none', cursor: 'pointer' }}
+              style={{ padding: '8px 16px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600, background: 'var(--ap-primary, #0072BC)', color: 'var(--ap-ink, #171A1F)', border: 'none', cursor: 'pointer' }}
             >
               Upload First File
             </button>
@@ -504,7 +558,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
           {/* Folders Grid */}
           {folders.length > 0 && (
             <div style={{ marginBottom: '24px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ap-muted, #475569)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
                 Folders ({folders.length})
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
@@ -517,28 +571,28 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '12px 14px',
-                      background: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      background: 'var(--ap-canvas, #F8FAFC)',
+                      border: '1px solid var(--ap-border, #E2E8F0)',
                       borderRadius: '10px',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
                     onMouseOver={(e) => {
-                      e.currentTarget.style.background = '#F1F5F9';
-                      e.currentTarget.style.borderColor = '#CBD5E1';
+                      e.currentTarget.style.background = 'var(--ap-canvas, #F1F5F9)';
+                      e.currentTarget.style.borderColor = 'var(--vault-control-border)';
                     }}
                     onMouseOut={(e) => {
-                      e.currentTarget.style.background = '#F8FAFC';
-                      e.currentTarget.style.borderColor = '#E2E8F0';
+                      e.currentTarget.style.background = 'var(--ap-canvas, #F8FAFC)';
+                      e.currentTarget.style.borderColor = 'var(--ap-border, #E2E8F0)';
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                      <Folder size={20} style={{ color: '#0072BC', flexShrink: 0 }} />
+                      <Folder size={20} style={{ color: 'var(--vault-link, #165E88)', flexShrink: 0 }} />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0A192F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--ap-ink, #0A192F)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {f.name}
                         </div>
-                        <div style={{ fontSize: '11px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--ap-muted, #64748B)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <User size={10} />
                           <span>{f.created_by_name}</span>
                         </div>
@@ -552,9 +606,9 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                         e.stopPropagation();
                         handleDelete('folder', f.id, f.name);
                       }}
-                      style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer', padding: '4px', borderRadius: '4px' }}
+                      style={{ background: 'none', border: 'none', color: 'var(--ap-muted, #94A3B8)', cursor: 'pointer', padding: '4px', borderRadius: '4px' }}
                       onMouseOver={(e) => (e.currentTarget.style.color = '#DC2626')}
-                      onMouseOut={(e) => (e.currentTarget.style.color = '#94A3B8')}
+                      onMouseOut={(e) => (e.currentTarget.style.color = 'var(--ap-muted, #94A3B8)')}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -567,13 +621,13 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
           {/* Files List Table */}
           {files.length > 0 && (
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ap-muted, #475569)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
                 Files ({files.length})
               </div>
-              <div style={{ border: '1px solid #E2E8F0', borderRadius: '10px', overflow: 'hidden', background: '#FFFFFF' }}>
+              <div style={{ border: '1px solid var(--ap-border, #E2E8F0)', borderRadius: '10px', overflowX: 'auto', background: '#FFFFFF' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                   <thead>
-                    <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontSize: '12px', fontWeight: 600 }}>
+                    <tr style={{ background: 'var(--ap-canvas, #F8FAFC)', borderBottom: '1px solid var(--ap-border, #E2E8F0)', color: 'var(--ap-muted, #475569)', fontSize: '12px', fontWeight: 600 }}>
                       <th style={{ padding: '10px 14px' }}>File Name</th>
                       <th style={{ padding: '10px 14px' }}>Size</th>
                       <th style={{ padding: '10px 14px' }}>Uploaded By</th>
@@ -586,10 +640,10 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                       <tr
                         key={file.id}
                         style={{
-                          borderBottom: idx === files.length - 1 ? 'none' : '1px solid #F1F5F9',
+                          borderBottom: idx === files.length - 1 ? 'none' : '1px solid var(--ap-canvas, #F1F5F9)',
                           transition: 'background 0.15s ease',
                         }}
-                        onMouseOver={(e) => (e.currentTarget.style.background = '#FBFBFD')}
+                        onMouseOver={(e) => (e.currentTarget.style.background = 'var(--ap-canvas, #FBFBFD)')}
                         onMouseOut={(e) => (e.currentTarget.style.background = '#FFFFFF')}
                       >
                         <td style={{ padding: '12px 14px' }}>
@@ -597,10 +651,10 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                             {getFileIcon(file.mime_type, file.original_name)}
                             <div>
                               <div
-                                onClick={() => canPreviewInBrowser(file) ? setPreviewFile(file) : window.open(file.file_url, '_blank')}
+                                onClick={() => canPreviewInBrowser(file) ? openPreview(file) : downloadFile(file)}
                                 style={{
                                   fontWeight: 600,
-                                  color: '#0072BC',
+                                  color: 'var(--vault-link, #165E88)',
                                   cursor: 'pointer',
                                   maxWidth: '360px',
                                   overflow: 'hidden',
@@ -611,27 +665,27 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                               >
                                 {file.original_name}
                               </div>
-                              <span style={{ fontSize: '11px', color: '#94A3B8' }}>{file.mime_type}</span>
+                              <span style={{ fontSize: '11px', color: 'var(--ap-muted, #94A3B8)' }}>{file.mime_type}</span>
                             </div>
                           </div>
                         </td>
 
-                        <td style={{ padding: '12px 14px', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--ap-muted, #475569)', fontVariantNumeric: 'tabular-nums' }}>
                           {formatFileSize(file.file_size)}
                         </td>
 
                         <td style={{ padding: '12px 14px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontWeight: 600, color: '#1E293B' }}>{file.uploader_name}</span>
+                            <span style={{ fontWeight: 600, color: 'var(--ap-ink, #1E293B)' }}>{file.uploader_name}</span>
                             {file.uploader_role && (
-                              <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '4px', background: '#F1F5F9', color: '#475569', textTransform: 'capitalize' }}>
+                              <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '4px', background: 'var(--ap-canvas, #F1F5F9)', color: 'var(--ap-muted, #475569)', textTransform: 'capitalize' }}>
                                 {file.uploader_role}
                               </span>
                             )}
                           </div>
                         </td>
 
-                        <td style={{ padding: '12px 14px', color: '#64748B', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>
+                        <td style={{ padding: '12px 14px', color: 'var(--ap-muted, #64748B)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <Clock size={12} />
                             <span>{file.created_at ? new Date(file.created_at).toLocaleDateString() : 'N/A'}</span>
@@ -643,13 +697,13 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                             {canPreviewInBrowser(file) ? (
                               <button
                                 type="button"
-                                onClick={() => setPreviewFile(file)}
+                                onClick={() => openPreview(file)}
                                 title="Preview in browser"
                                 style={{
                                   padding: '5px 8px',
                                   borderRadius: '6px',
-                                  background: '#E6F2FA',
-                                  color: '#0072BC',
+                                  background: 'var(--ap-primary-soft, #E6F2FA)',
+                                  color: 'var(--vault-link, #165E88)',
                                   border: 'none',
                                   cursor: 'pointer',
                                   display: 'flex',
@@ -662,40 +716,19 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                                 <Eye size={13} />
                                 <span>Preview</span>
                               </button>
-                            ) : (
-                              <a
-                                href={file.file_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                title="Open file"
-                                style={{
-                                  padding: '5px 8px',
-                                  borderRadius: '6px',
-                                  background: '#F1F5F9',
-                                  color: '#475569',
-                                  textDecoration: 'none',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  fontSize: '11.5px',
-                                  fontWeight: 600,
-                                }}
-                              >
-                                <ExternalLink size={13} />
-                                <span>Open</span>
-                              </a>
-                            )}
+                            ) : null}
 
-                            <a
-                              href={file.file_url}
-                              download={file.original_name}
+                            <button
+                              type="button"
+                              onClick={() => downloadFile(file)}
+                              aria-label={`Download ${file.original_name}`}
                               title="Download to computer"
                               style={{
                                 padding: '5px 8px',
                                 borderRadius: '6px',
-                                background: '#F1F5F9',
-                                color: '#1E293B',
-                                border: '1px solid #CBD5E1',
+                                background: 'var(--ap-canvas, #F1F5F9)',
+                                color: 'var(--ap-ink, #1E293B)',
+                                border: '1px solid var(--vault-control-border)',
                                 textDecoration: 'none',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -703,7 +736,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                               }}
                             >
                               <Download size={13} />
-                            </a>
+                            </button>
 
                             <button
                               type="button"
@@ -762,15 +795,15 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <FolderPlus size={20} style={{ color: '#0072BC' }} />
-                <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0, color: '#0A192F' }}>
+                <FolderPlus size={20} style={{ color: 'var(--vault-link, #165E88)' }} />
+                <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0, color: 'var(--ap-ink, #0A192F)' }}>
                   Create New Folder
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowNewFolderModal(false)}
-                style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--ap-muted, #94A3B8)', cursor: 'pointer' }}
               >
                 <X size={18} />
               </button>
@@ -778,7 +811,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
 
             <form onSubmit={handleCreateFolder}>
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, color: 'var(--ap-muted, #475569)', marginBottom: '6px' }}>
                   Folder Name
                 </label>
                 <input
@@ -792,7 +825,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid var(--vault-control-border)',
                     fontSize: '13.5px',
                     outline: 'none',
                   }}
@@ -803,13 +836,13 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowNewFolderModal(false)}
-                  style={{ padding: '8px 14px', borderRadius: '8px', background: '#F1F5F9', border: '1px solid #E2E8F0', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+                  style={{ padding: '8px 14px', borderRadius: '8px', background: 'var(--ap-canvas, #F1F5F9)', border: '1px solid var(--ap-border, #E2E8F0)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 18px', borderRadius: '8px', background: '#0072BC', color: '#FFFFFF', border: 'none', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+                  style={{ padding: '8px 18px', borderRadius: '8px', background: 'var(--ap-primary, #0072BC)', color: 'var(--ap-ink, #171A1F)', border: 'none', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
                 >
                   Create Folder
                 </button>
@@ -825,12 +858,11 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(10, 25, 47, 0.75)',
-            backdropFilter: 'blur(6px)',
+            background: 'rgba(23, 26, 31, 0.46)',
             display: 'flex',
             flexDirection: 'column',
             zIndex: 1000,
-            padding: '24px',
+            padding: 'clamp(10px, 4vw, 24px)',
           }}
           onClick={() => setPreviewFile(null)}
         >
@@ -839,10 +871,12 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '12px 20px',
-              background: '#0A192F',
+              gap: '12px',
+              flexWrap: 'wrap',
+              padding: '12px clamp(12px, 4vw, 20px)',
+              background: 'var(--ap-surface, #FFFFFF)',
               borderRadius: '12px 12px 0 0',
-              color: '#FFFFFF',
+              color: 'var(--ap-ink, #171A1F)',
               maxWidth: '1100px',
               width: '100%',
               margin: '0 auto',
@@ -855,24 +889,26 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
                 <div style={{ fontSize: '14px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '500px' }}>
                   {previewFile.original_name}
                 </div>
-                <div style={{ fontSize: '11px', color: '#94A3B8' }}>
+                <div style={{ fontSize: '11px', color: 'var(--ap-muted, #94A3B8)' }}>
                   Uploaded by {previewFile.uploader_name} · {formatFileSize(previewFile.file_size)}
                 </div>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <a
-                href={previewFile.file_url}
-                download={previewFile.original_name}
+              <button
+                type="button"
+                onClick={() => downloadFile(previewFile)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  background: '#0072BC',
-                  color: '#FFFFFF',
+                  background: 'var(--ap-primary, #0072BC)',
+                  color: '#fff',
+                  border: 'none',
+                  cursor: 'pointer',
                   textDecoration: 'none',
                   fontSize: '12.5px',
                   fontWeight: 600,
@@ -880,11 +916,12 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
               >
                 <Download size={14} />
                 <span>Download</span>
-              </a>
+              </button>
               <button
                 type="button"
+                aria-label="Close file preview"
                 onClick={() => setPreviewFile(null)}
-                style={{ background: 'none', border: 'none', color: '#CBD5E1', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--ap-muted, #545454)', cursor: 'pointer' }}
               >
                 <X size={20} />
               </button>
@@ -894,7 +931,7 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
           <div
             style={{
               flex: 1,
-              background: '#1E293B',
+              background: 'var(--ap-canvas, #F6F8FA)',
               borderRadius: '0 0 12px 12px',
               maxWidth: '1100px',
               width: '100%',
@@ -907,37 +944,29 @@ export const DigitalVault: React.FC<DigitalVaultProps> = ({
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {previewFile.mime_type.startsWith('image/') ? (
+            {previewState?.error ? (
+              <p role="alert">{previewState.error}</p>
+            ) : !previewState?.url ? (
+              <p role="status">Loading preview…</p>
+            ) : previewFile.mime_type.startsWith('image/') ? (
               <img
-                src={previewFile.file_url}
+                src={previewState.url}
                 alt={previewFile.original_name}
                 style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: '8px' }}
               />
             ) : previewFile.mime_type.includes('pdf') ? (
               <iframe
-                src={previewFile.file_url}
+                src={previewState.url}
                 title={previewFile.original_name}
                 style={{ width: '100%', height: '75vh', border: 'none', borderRadius: '8px', background: '#FFFFFF' }}
               />
             ) : previewFile.mime_type.startsWith('video/') ? (
               <video
-                src={previewFile.file_url}
+                src={previewState.url}
                 controls
-                autoPlay
                 style={{ maxWidth: '100%', maxHeight: '75vh', borderRadius: '8px' }}
               />
-            ) : (
-              <div style={{ color: '#FFFFFF', textAlign: 'center' }}>
-                <p>This file type cannot be rendered inline.</p>
-                <a
-                  href={previewFile.file_url}
-                  download={previewFile.original_name}
-                  style={{ color: '#38BDF8', textDecoration: 'underline', fontWeight: 600 }}
-                >
-                  Click here to download
-                </a>
-              </div>
-            )}
+            ) : null}
           </div>
         </div>
       )}

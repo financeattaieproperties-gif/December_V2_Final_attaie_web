@@ -8,9 +8,13 @@ import {
   dialog,
   Notification,
   shell,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
 } from 'electron';
 import { join } from 'path';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { pathToFileURL } from 'url';
+import type { VaultBridgeRequest, VaultBridgeResponse } from '../../src/electron';
 
 // ── Window state persistence ──────────────────────────────────────────────────
 const stateFile = join(app.getPath('userData'), 'window-state.json');
@@ -196,6 +200,125 @@ function registerIPC(win: BrowserWindow) {
   win.on('unmaximize', () => win.webContents.send('win:maximize-change', false));
 }
 
+const VAULT_BRIDGE_LIMIT = 21 * 1024 * 1024;
+const V2_VAULT_ORIGIN = 'https://website.attaieproperties.com';
+
+function sameRendererDocument(candidate: string, expected: string): boolean {
+  try {
+    const url = new URL(candidate);
+    url.hash = '';
+    return url.href === expected;
+  } catch {
+    return false;
+  }
+}
+
+function registerVaultIPC(win: BrowserWindow, rendererUrl: string) {
+  const requests = new Map<string, AbortController>();
+  const contents = win.webContents;
+  const trustedSender = (event: IpcMainEvent | IpcMainInvokeEvent) =>
+    event.sender === contents && event.senderFrame === contents.mainFrame
+    && sameRendererDocument(event.senderFrame.url, rendererUrl);
+  const cancelAll = () => {
+    for (const request of requests.values()) request.abort();
+    requests.clear();
+  };
+
+  ipcMain.handle('vault:request', async (event, request: VaultBridgeRequest): Promise<VaultBridgeResponse> => {
+    if (!trustedSender(event) || typeof request?.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(request.id) || requests.has(request.id)) {
+      throw new Error('Invalid desktop vault request');
+    }
+    const target = new URL(request.url);
+    const devOrigin = isDev ? process.env['ATTAIE_ADMIN_DEV_VAULT_ORIGIN'] : undefined;
+    const devLoopback = target.origin === devOrigin && ['127.0.0.1', 'localhost'].includes(target.hostname)
+      && ['https:', 'http:'].includes(target.protocol);
+    if ((target.origin !== V2_VAULT_ORIGIN && !devLoopback) || target.pathname !== '/api/vault.php'
+      || target.username || target.password || target.hash || target.search.length > 2048
+      || !['GET', 'POST', 'DELETE'].includes(request.method)) {
+      throw new Error('Desktop Vault requires the V2 testing server');
+    }
+    for (const key of target.searchParams.keys()) {
+      if (!['download_id', 'folder_id', 'q', 'preview'].includes(key)) throw new Error('Invalid desktop vault query');
+    }
+    const headers = new Headers();
+    if (request.method !== 'GET') {
+      if (typeof request.csrf !== 'string' || !request.csrf || request.csrf.length > 128
+        || typeof request.contentType !== 'string' || !/^(application\/json|multipart\/form-data; boundary=[a-z0-9-]+)$/i.test(request.contentType)
+        || !(request.body instanceof ArrayBuffer) || request.body.byteLength > VAULT_BRIDGE_LIMIT) {
+        throw new Error('Invalid desktop vault upload or session token');
+      }
+      headers.set('Content-Type', request.contentType);
+      headers.set('X-CSRF-Token', request.csrf);
+    }
+    const controller = new AbortController();
+    requests.set(request.id, controller);
+    const timeout = setTimeout(() => controller.abort(), 120_000);
+    try {
+      const response = await contents.session.fetch(target.href, {
+        method: request.method,
+        headers,
+        credentials: 'include',
+        redirect: 'error',
+        cache: 'no-store',
+        signal: controller.signal,
+        body: request.method === 'GET' ? undefined : request.body,
+      });
+      const reader = response.body?.getReader();
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      if (reader) {
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            size += value.byteLength;
+            if (size > VAULT_BRIDGE_LIMIT) {
+              controller.abort();
+              throw new Error('Desktop vault response exceeds the permitted size');
+            }
+            chunks.push(value);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      }
+      if (controller.signal.aborted) throw new Error('Desktop vault request ended');
+      const body = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) {
+        body.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return {
+        status: response.status,
+        contentType: response.headers.get('Content-Type') || 'application/octet-stream',
+        body: body.buffer,
+      };
+    } finally {
+      clearTimeout(timeout);
+      requests.delete(request.id);
+    }
+  });
+  const cancel = (event: IpcMainEvent, id: string) => {
+    if (trustedSender(event)) requests.get(id)?.abort();
+  };
+  ipcMain.on('vault:cancel', cancel);
+  contents.on('will-navigate', (event, url) => {
+    if (!sameRendererDocument(url, rendererUrl)) event.preventDefault();
+  });
+  contents.on('will-redirect', (event, url) => {
+    if (!sameRendererDocument(url, rendererUrl)) event.preventDefault();
+  });
+  contents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
+    if (isMainFrame && !isInPlace) cancelAll();
+  });
+  contents.once('destroyed', () => {
+    cancelAll();
+    ipcMain.removeHandler('vault:request');
+    ipcMain.removeListener('vault:cancel', cancel);
+  });
+}
+
 // ── Create window ─────────────────────────────────────────────────────────────
 function createWindow() {
   const state = loadWindowState();
@@ -211,7 +334,7 @@ function createWindow() {
     show: false,
     backgroundColor: '#F9FAFB',
     webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
+      preload: join(__dirname, '../preload/index.mjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
@@ -221,10 +344,14 @@ function createWindow() {
   if (state.maximized) mainWindow.maximize();
 
   // Load renderer
-  if (isDev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL']);
+  const rendererFile = join(__dirname, '../renderer/index.html');
+  const devRenderer = isDev ? process.env['ELECTRON_RENDERER_URL'] : undefined;
+  const rendererUrl = devRenderer ? new URL(devRenderer).href : pathToFileURL(rendererFile).href;
+  registerVaultIPC(mainWindow, rendererUrl);
+  if (devRenderer) {
+    mainWindow.loadURL(devRenderer);
   } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
+    mainWindow.loadFile(rendererFile);
   }
 
   mainWindow.once('ready-to-show', () => {

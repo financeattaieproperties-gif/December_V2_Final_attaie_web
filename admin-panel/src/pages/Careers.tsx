@@ -13,7 +13,7 @@ const S = {
   table:   { ...V1_STYLES.table, fontSize: '0.88rem' } as const,
   th:      V1_STYLES.th,
   td:      V1_STYLES.td,
-  actBtn:  (bg: string, color = '#fff', border = 'none') => ({
+  actBtn:  (bg: string, color: string = V1.ink, border = 'none') => ({
     padding: '0.35rem 0.7rem', background: bg, color, border, borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.78rem', whiteSpace: 'nowrap' as const,
   }),
   badge:   (status: string, isExpired?: boolean) => {
@@ -91,7 +91,7 @@ export default function Careers() {
       <div style={S.header}>
         <div>
           <h1 style={S.title}>Careers & Job Announcements</h1>
-          <p style={{ margin: '0.25rem 0 0', fontSize: '0.85rem', color: '#64748b' }}>
+          <p style={{ margin: '0.25rem 0 0', fontSize: '0.85rem', color: 'var(--ap-muted)' }}>
             Publish job openings, manage deadlines, and review candidate applications.
           </p>
         </div>
@@ -136,9 +136,9 @@ export default function Careers() {
 
       <div style={S.card}>
         {loading ? (
-          <p style={{ padding: '2rem', color: '#64748b' }}>Loading career announcements…</p>
+          <p style={{ padding: '2rem', color: 'var(--ap-muted)' }}>Loading career announcements…</p>
         ) : jobs.length === 0 ? (
-          <div style={{ padding: '3rem 2rem', textAlign: 'center', color: '#64748b' }}>
+          <div style={{ padding: '3rem 2rem', textAlign: 'center', color: 'var(--ap-muted)' }}>
             <p style={{ marginBottom: '1rem', fontWeight: 600 }}>No job announcements posted yet.</p>
             <button style={S.addBtn} onClick={() => navigate('/careers/new')}>+ Create First Job Announcement</button>
           </div>
@@ -169,8 +169,8 @@ export default function Careers() {
                   return (
                     <tr key={job.id}>
                       <td style={S.td}>
-                        <div style={{ fontWeight: 600, color: '#1E293B' }}>{job.title}</div>
-                        <div style={{ fontSize: '0.78rem', color: '#818285' }}>{job.location}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--ap-ink)' }}>{job.title}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--ap-muted)' }}>{job.location}</div>
                       </td>
                       <td style={S.td}>{job.employment_type}</td>
                       <td style={S.td}>
@@ -183,7 +183,7 @@ export default function Careers() {
                       </td>
                       <td style={S.td}>
                         <button
-                          style={S.actBtn('#E6F2FA', '#0072BC', '1px solid #BAE6FD')}
+                          style={S.actBtn(V1.blueSoft, V1.link, '1px solid var(--admin-info-border)')}
                           onClick={() => navigate(`/careers/${job.id}/applications`)}
                         >
                           {job.application_count ?? 0} Applicants →
@@ -199,7 +199,7 @@ export default function Careers() {
                           </button>
                           {job.status !== 'published' && (
                             <button
-                              style={S.actBtn(V1.green)}
+                              style={S.actBtn(V1.blue)}
                               onClick={() => quickStatus(job, 'published')}
                             >
                               Publish
@@ -207,7 +207,7 @@ export default function Careers() {
                           )}
                           {job.status === 'published' && (
                             <button
-                              style={S.actBtn('#d97706')}
+                              style={S.actBtn('#FEF3C7', '#92400E')}
                               onClick={() => quickStatus(job, 'closed')}
                             >
                               Close
@@ -215,7 +215,7 @@ export default function Careers() {
                           )}
                           {job.status !== 'draft' && (
                             <button
-                              style={S.actBtn('#e2e8f0', '#334155')}
+                              style={S.actBtn('var(--ap-border)', 'var(--ap-ink)')}
                               onClick={() => quickStatus(job, 'draft')}
                             >
                               Unpublish

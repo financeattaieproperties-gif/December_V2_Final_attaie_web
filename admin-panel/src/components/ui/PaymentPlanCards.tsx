@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "./button";
+import { cn } from "../../lib/utils";
 
 interface Plan {
   name: string;
@@ -22,7 +22,7 @@ export function PaymentPlanCards({ plans }: { plans: Plan[] }) {
               </li>
             ))}
           </ul>
-          <Button className="w-full bg-[#0F172A] text-white hover:bg-[#1E293B]">
+          <Button className="w-full bg-[var(--ap-ink)] text-white hover:bg-[var(--ap-ink)]">
             Select Plan
           </Button>
         </div>

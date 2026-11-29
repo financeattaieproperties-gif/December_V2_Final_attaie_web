@@ -100,7 +100,7 @@ export default function Properties() {
           role="alert"
           style={{
             background: V1.dangerSoft,
-            border: `1px solid ${V1.danger}40`,
+            border: `1px solid ${V1.dangerBorder}`,
             color: V1.danger,
             padding: '0.75rem 1rem',
             borderRadius: 8,

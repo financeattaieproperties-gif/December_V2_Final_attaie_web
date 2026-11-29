@@ -24,7 +24,7 @@ const S = {
   headerRow:    { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' as const, gap: '1rem', marginBottom: '1.75rem' } as const,
   title:        { ...V1_STYLES.title, marginBottom: '0.25rem' } as const,
   sub:          { color: V1.slate, fontSize: '0.85rem', margin: 0 } as const,
-  grid:         { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.25rem', alignItems: 'start' } as const,
+  grid:         { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: '1.25rem', alignItems: 'start' } as const,
   card:         { ...V1_STYLES.card, marginBottom: '1.25rem' } as const,
   section:      { padding: '1.35rem 1.5rem' } as const,
   divider:      { borderTop: `1px solid ${V1.slateSoft}` } as const,
@@ -51,7 +51,7 @@ const S = {
   tag:          { fontSize: '0.72rem', fontWeight: 600, padding: '0.2rem 0.55rem', borderRadius: 6, background: V1.slateSoft, color: V1.ink, border: `1px solid ${V1.border}` } as const,
   serpBox:      { background: V1.canvas, border: `1px solid ${V1.border}`, borderRadius: 8, padding: '1rem 1.15rem' } as const,
   serpUrl:      { fontSize: '0.78rem', color: V1.slate, marginBottom: '0.2rem', wordBreak: 'break-all' as const } as const,
-  serpTitle:    { fontSize: '1.05rem', color: V1.blue, fontWeight: 600, marginBottom: '0.25rem', lineHeight: 1.3 } as const,
+  serpTitle:    { fontSize: '1.05rem', color: V1.link, fontWeight: 600, marginBottom: '0.25rem', lineHeight: 1.3 } as const,
   serpDesc:     { fontSize: '0.83rem', color: V1.slate, lineHeight: 1.45, margin: 0 } as const,
   socialCard:   { border: `1px solid ${V1.border}`, borderRadius: 8, overflow: 'hidden', background: V1.surface } as const,
   socialImgBox: { height: 180, background: V1.slateSoft, position: 'relative' as const, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' } as const,
@@ -59,7 +59,7 @@ const S = {
   socialDomain: { fontSize: '0.7rem', color: V1.slate, textTransform: 'uppercase' as const, letterSpacing: 0.5, marginBottom: '0.2rem' } as const,
   socialTitle:  { fontSize: '0.92rem', fontWeight: 600, color: V1.ink, marginBottom: '0.2rem', lineHeight: 1.3 } as const,
   socialDesc:   { fontSize: '0.78rem', color: V1.slate, lineHeight: 1.4, margin: 0 } as const,
-  statGrid:     { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' } as const,
+  statGrid:     { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 135px), 1fr))', gap: '0.75rem', marginBottom: '1.25rem' } as const,
   statBox:      (active: boolean): React.CSSProperties => ({
     padding: '0.85rem 1rem',
     borderRadius: 8,
@@ -422,10 +422,10 @@ export default function SeoPage() {
               <p style={{ ...S.secHdr, marginBottom: '0.35rem' }}>
                 Automatic XML Sitemap Crawler & Search Engine Index
               </p>
-              <div style={{ fontSize: '0.84rem', color: '#4B5563', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.84rem', color: 'var(--ap-muted)', lineHeight: 1.45 }}>
                 Automatically crawls published <strong>Properties</strong>, <strong>Projects</strong>, <strong>Careers</strong>, and <strong>Agents</strong> (with Google Image Sitemap metadata) whenever records change.
                 {sitemapReport?.generated_at && (
-                  <span style={{ marginLeft: '0.5rem', color: '#6B7280', fontSize: '0.78rem' }}>
+                  <span style={{ marginLeft: '0.5rem', color: 'var(--ap-muted)', fontSize: '0.78rem' }}>
                     • Last crawled: <strong>{new Date(sitemapReport.generated_at).toLocaleString()}</strong>
                   </span>
                 )}
@@ -529,7 +529,7 @@ export default function SeoPage() {
                             href={item.loc}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ fontSize: '0.74rem', color: V1.blue, textDecoration: 'none', wordBreak: 'break-all' }}
+                            style={{ fontSize: '0.74rem', color: V1.link, textDecoration: 'none', wordBreak: 'break-all' }}
                           >
                             {item.loc}
                           </a>
@@ -550,7 +550,7 @@ export default function SeoPage() {
               {showRawXml && (
                 <div style={{ marginTop: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
                       Generated /sitemap.xml Output ({sitemapReport.xml.length.toLocaleString()} bytes)
                     </span>
                     <button type="button" style={S.btnSecondary} onClick={handleCopyXml}>
@@ -699,7 +699,7 @@ export default function SeoPage() {
                 </div>
               </div>
 
-              <div style={{ ...S.fieldGroup, paddingTop: '0.5rem', borderTop: '1px solid #F3F4F6' }}>
+              <div style={{ ...S.fieldGroup, paddingTop: '0.5rem', borderTop: '1px solid var(--ap-canvas)' }}>
                 <div style={S.labelRow}>
                   <label style={S.label}>Twitter / X Card Image Override (Optional)</label>
                 </div>
@@ -718,7 +718,7 @@ export default function SeoPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="admin-formGrid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
                   <label style={{ ...S.label, display: 'block', marginBottom: '0.35rem' }}>Twitter Card Style</label>
                   <select
@@ -772,7 +772,7 @@ export default function SeoPage() {
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       />
                     ) : (
-                      <span style={{ color: '#9CA3AF', fontSize: '0.85rem' }}>No Social Image</span>
+                      <span style={{ color: 'var(--ap-muted)', fontSize: '0.85rem' }}>No Social Image</span>
                     )}
                   </div>
                   <div style={S.socialBody}>

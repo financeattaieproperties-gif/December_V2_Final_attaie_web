@@ -48,8 +48,8 @@ export interface LeadConversionFunnelChartProps {
 }
 
 const FUNNEL_COLORS = {
-  closed: "#14A850",
-  active: "#0072BC",
+  closed: "var(--ap-positive)",
+  active: "var(--ap-primary)",
   lost: "#B91C1C",
 } as const;
 
@@ -74,8 +74,8 @@ function FunnelTooltip({ active, payload, isFa }: FunnelTooltipProps) {
       dir={isFa ? "rtl" : "ltr"}
       style={{
         backgroundColor: "#FFFFFF",
-        border: "1px solid #E2E8F0",
-        color: "#1E293B",
+        border: "1px solid var(--ap-border)",
+        color: "var(--ap-ink)",
         fontVariantNumeric: "tabular-nums",
       }}
     >
@@ -151,23 +151,23 @@ export function LeadConversionFunnelChart({
       dir={isFa ? "rtl" : "ltr"}
       style={{
         backgroundColor: "#FFFFFF",
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--ap-border)",
         fontVariantNumeric: "tabular-nums",
       }}
     >
       <div className="funnel-header">
         <div className="funnel-title-group">
-          <div className="funnel-kicker" style={{ color: "#818285" }}>
+          <div className="funnel-kicker" style={{ color: "var(--ap-muted)" }}>
             <span>{isFa ? "۳۰ روز اخیر" : "Last 30 Days"}</span>
             <span aria-hidden="true">·</span>
             <span>
               {isFa ? "تفکیک وضعیت کارمندان" : "Agent Status Breakdown"}
             </span>
           </div>
-          <h2 className="funnel-title" style={{ color: "#1E293B" }}>
+          <h2 className="funnel-title" style={{ color: "var(--ap-ink)" }}>
             {isFa ? "قیف تبدیل سرنخ‌ها" : "Lead Conversion Funnel"}
           </h2>
-          <p className="funnel-subtitle" style={{ color: "#818285" }}>
+          <p className="funnel-subtitle" style={{ color: "var(--ap-muted)" }}>
             {isFa
               ? "مقایسه انباشته سرنخ‌های فعال، معاملات بسته‌شده و از دست‌رفته برای هر کارمند فروش"
               : "Stacked distribution of Active, Closed, and Lost leads per sales agent"}
@@ -176,7 +176,7 @@ export function LeadConversionFunnelChart({
 
         <div className="funnel-kpis">
           <div className="funnel-kpi">
-            <span className="funnel-kpi-label" style={{ color: "#818285" }}>
+            <span className="funnel-kpi-label" style={{ color: "var(--ap-muted)" }}>
               <i
                 className="funnel-swatch"
                 style={{ background: FUNNEL_COLORS.active }}
@@ -186,19 +186,19 @@ export function LeadConversionFunnelChart({
             <strong
               className="funnel-kpi-value"
               data-testid="funnel-total-active"
-              style={{ color: "#0072BC", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--staff-link)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.active}
             </strong>
             <small
               className="funnel-kpi-meta"
-              style={{ color: "#818285", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--ap-muted)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.activePct}%
             </small>
           </div>
           <div className="funnel-kpi">
-            <span className="funnel-kpi-label" style={{ color: "#818285" }}>
+            <span className="funnel-kpi-label" style={{ color: "var(--ap-muted)" }}>
               <i
                 className="funnel-swatch"
                 style={{ background: FUNNEL_COLORS.closed }}
@@ -208,19 +208,19 @@ export function LeadConversionFunnelChart({
             <strong
               className="funnel-kpi-value"
               data-testid="funnel-total-closed"
-              style={{ color: "#14A850", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--staff-positive-text)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.closed}
             </strong>
             <small
               className="funnel-kpi-meta"
-              style={{ color: "#818285", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--ap-muted)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.closedPct}%
             </small>
           </div>
           <div className="funnel-kpi">
-            <span className="funnel-kpi-label" style={{ color: "#818285" }}>
+            <span className="funnel-kpi-label" style={{ color: "var(--ap-muted)" }}>
               <i
                 className="funnel-swatch"
                 style={{ background: FUNNEL_COLORS.lost }}
@@ -236,25 +236,25 @@ export function LeadConversionFunnelChart({
             </strong>
             <small
               className="funnel-kpi-meta"
-              style={{ color: "#818285", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--ap-muted)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.lostPct}%
             </small>
           </div>
           <div className="funnel-kpi">
-            <span className="funnel-kpi-label" style={{ color: "#818285" }}>
+            <span className="funnel-kpi-label" style={{ color: "var(--ap-muted)" }}>
               {isFa ? "مجموع قیف" : "30-Day Funnel"}
             </span>
             <strong
               className="funnel-kpi-value"
               data-testid="funnel-total-pipeline"
-              style={{ color: "#1E293B", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--ap-ink)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.pipelineTotal}
             </strong>
             <small
               className="funnel-kpi-meta"
-              style={{ color: "#818285", fontVariantNumeric: "tabular-nums" }}
+              style={{ color: "var(--ap-muted)", fontVariantNumeric: "tabular-nums" }}
             >
               {summary.totals.teamConversionRate}%{" "}
               {isFa ? "تبدیل" : "conv."}
@@ -315,25 +315,25 @@ export function LeadConversionFunnelChart({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#E2E8F0"
+                  stroke="var(--ap-border)"
                 />
                 <XAxis
                   dataKey="shortName"
-                  tick={{ fontSize: 12, fill: "#1E293B", fontWeight: 600 }}
-                  axisLine={{ stroke: "#E2E8F0" }}
+                  tick={{ fontSize: 12, fill: "var(--ap-ink)", fontWeight: 600 }}
+                  axisLine={{ stroke: "var(--ap-border)" }}
                   tickLine={false}
                   interval={0}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11, fill: "#818285" }}
+                  tick={{ fontSize: 11, fill: "var(--ap-muted)" }}
                   axisLine={false}
                   tickLine={false}
                   width={36}
                 />
                 <Tooltip
                   content={<FunnelTooltip isFa={isFa} />}
-                  cursor={{ fill: "#F1F5F9" }}
+                  cursor={{ fill: "var(--ap-canvas)" }}
                 />
                 <Bar
                   dataKey="closedCount"

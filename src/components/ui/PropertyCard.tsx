@@ -55,7 +55,6 @@ export const PropertyCard = ({
   const { t } = useTranslation();
   const [saved, setSaved] = useState(false);
   const [heartAnim, setHeartAnim] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
   const priceDisplay =
@@ -79,16 +78,9 @@ export const PropertyCard = ({
       <MotionLink
         to={`/properties/${id}`}
         layout
-        className="group flex flex-col h-full bg-white/90 backdrop-blur-md rounded-2xl overflow-hidden transition-colors duration-300 border border-brand-navy/8 hover:border-brand-gold/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+        className="ap-ui-panel group flex flex-col h-full overflow-hidden transition-colors duration-300 border border-brand-navy/8 hover:border-brand-gold/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
         whileHover={{ y: -6 }}
         transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-        style={{
-          boxShadow: isHovered
-            ? '0 20px 60px -12px rgba(2,14,58,0.20), 0 8px 24px -8px rgba(2,14,58,0.10)'
-            : '0 1px 4px 0 rgba(2,14,58,0.07), 0 2px 8px -2px rgba(2,14,58,0.06)',
-        }}
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
       >
         {/* Image / MotionCarousel Photo Slider */}
         <motion.div
@@ -119,7 +111,7 @@ export const PropertyCard = ({
                   <div key={`${id}-photo-${idx}`} className="w-full h-full aspect-[4/3]">
                     <img
                       src={src}
-                      alt={`${title} — photo ${idx + 1}`}
+                      alt={`${title} — ${t('propertyGallery.position', { number: idx + 1, total: photoList.length })}`}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
@@ -136,7 +128,7 @@ export const PropertyCard = ({
           ) : photoList.length === 1 ? (
             <motion.img
               src={photoList[0]}
-              alt={`${title} — ${type} for ${listingType === 'rent' ? 'rent' : 'sale'} in ${location}`}
+              alt={title}
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
               loading="lazy"
@@ -172,7 +164,7 @@ export const PropertyCard = ({
                     ? 'bg-red-500 text-white'
                     : listingType === 'rent'
                     ? 'bg-brand-navy text-white'
-                    : 'bg-brand-gold text-white'
+                    : 'bg-brand-gold text-brand-navy'
                 }`}
               >
                 {tag ?? (listingType === 'rent' ? t('propertyCard.forRent') : t('propertyCard.forSale'))}
@@ -182,7 +174,7 @@ export const PropertyCard = ({
 
           {/* Status badge */}
           <div className="absolute top-3 end-12 z-20">
-            <Badge status={status} className="bg-white/90 backdrop-blur-sm shadow-md">
+            <Badge status={status} className={status === 'available' ? 'ap-ui-status-positive site-property-availability' : 'bg-white'}>
               {t(`propertyCard.status.${status}`, status)}
             </Badge>
           </div>

@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Calculator,
   FileText,
-  Sparkles,
   Phone,
   MessageCircle,
   CalendarCheck,
@@ -120,40 +119,40 @@ export default function PropertyDetailPage() {
       <Navbar />
 
       {/* Top hierarchy bar */}
-      <header className="bg-brand-navy pt-24 pb-4 border-b border-white/10">
+      <header className="site-section-heading pt-24 pb-4">
         <div className="container-custom">
-          <Breadcrumbs variant="light" items={breadcrumbItems} />
+          <Breadcrumbs items={breadcrumbItems} />
         </div>
       </header>
 
       {/* Swiper Fullscreen Gallery + GSAP Image Reveal */}
-      <div>
+      <div className="pt-4">
         {loading ? (
-          <div className="w-full h-[58vh] min-h-[420px] bg-neutral-200 animate-pulse" />
+          <div className="site-gallery-placeholder bg-neutral-200 animate-pulse" />
         ) : allImages.length > 0 ? (
           <div className="relative">
             <Suspense
               fallback={
-                <div className="w-full h-[58vh] min-h-[420px] bg-neutral-200 animate-pulse flex items-center justify-center">
+                <div className="site-gallery-placeholder bg-neutral-200 animate-pulse flex items-center justify-center">
                   <div className="w-8 h-8 rounded-full border-2 border-brand-gold border-t-transparent animate-spin" />
                 </div>
               }
             >
               <ImageGallery images={allImages} alt={property?.title ?? 'Property'} />
             </Suspense>
-            <div className="absolute top-5 left-0 right-0 z-20 container-custom pointer-events-none">
+            <div className="container-custom mt-3">
               <Link
                 to="/properties"
-                className="pointer-events-auto inline-flex items-center gap-2 text-white hover:text-brand-gold transition-colors text-xs font-bold bg-brand-navy/80 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-xl shadow-lg"
+                className="site-text-action text-sm"
               >
-                <ArrowLeft size={15} />
-                <span>Back to Properties</span>
+                <ArrowLeft size={16} className="rtl:rotate-180" aria-hidden="true" />
+                <span>{t('propertyDetail.back')}</span>
               </Link>
             </div>
           </div>
         ) : property ? (
-          <div className="w-full h-[58vh] min-h-[420px] bg-brand-navy flex items-center justify-center">
-            <span className="text-white/70 text-sm">{t('inventoryState.noImages')}</span>
+          <div className="site-gallery-placeholder bg-white border border-neutral-200 flex items-center justify-center">
+            <span className="text-neutral-600 text-sm">{t('inventoryState.noImages')}</span>
           </div>
         ) : null}
       </div>
@@ -166,8 +165,6 @@ export default function PropertyDetailPage() {
         className="container-custom pt-8 pb-24 sm:pb-16 flex-grow"
         ref={detailPanelsRef}
       >
-        <Breadcrumbs items={breadcrumbItems} className="mb-6" />
-
         {error && (
           <div role="alert" className="p-6 bg-red-50 border border-red-200 rounded-lg text-red-700">
             <p>{t(error)}</p>
@@ -194,11 +191,11 @@ export default function PropertyDetailPage() {
           <div className="flex flex-col lg:flex-row gap-12">
             <div className="flex-1 min-w-0">
               <div data-gsap-detail className="flex flex-wrap items-center gap-2 mb-4">
-                <Badge status={property.status} />
-                <Badge type={property.type} />
+                <Badge status={property.status} className={property.status === 'available' ? 'ap-ui-status-positive site-property-availability' : undefined} />
+                <Badge type={t(`propertyTypes.${property.type}`, property.type)} />
                 {property.serial_number && (
                   <span className="font-mono text-xs font-bold text-brand-gold px-2.5 py-1 rounded-lg bg-brand-gold/10 tabular-nums">
-                    Ref. {property.serial_number}
+                    {t('propertyCard.ref')} {property.serial_number}
                   </span>
                 )}
               </div>
@@ -219,12 +216,12 @@ export default function PropertyDetailPage() {
 
               <div data-gsap-detail className="flex flex-wrap items-end justify-between gap-4 mb-6">
                 <div>
-                  <p className="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-1">
-                    {property.listing_type === 'rent' ? 'Monthly Rent' : 'Verified Sale Price'}
+                  <p className="text-xs font-semibold text-neutral-600 mb-1">
+                    {t(property.listing_type === 'rent' ? 'propertyDetail.monthlyRent' : 'propertyDetail.salePrice')}
                   </p>
-                  <p className="text-4xl font-bold text-brand-gold tabular-nums">
+                  <p className="text-4xl font-bold text-brand-navy tabular-nums">
                     {property.listing_type === 'rent'
-                      ? `$${property.price.toLocaleString()} / mo`
+                      ? `$${property.price.toLocaleString()} ${t('propertyCard.perMonth')}`
                       : `$${property.price.toLocaleString()}`}
                   </p>
                 </div>
@@ -234,7 +231,7 @@ export default function PropertyDetailPage() {
                   <button
                     type="button"
                     onClick={() => setVisitOpen(true)}
-                    className="rounded-xl bg-brand-navy px-5 py-3 text-sm font-bold text-white hover:bg-brand-navy-light transition-colors cursor-pointer"
+                    className="ap-ui-primary text-sm cursor-pointer"
                   >
                     {t('visitDialog.requestVisitBtn')}
                   </button>
@@ -253,7 +250,7 @@ export default function PropertyDetailPage() {
                     className="flex items-center gap-2 text-neutral-700 bg-brand-ivory px-4 py-2 rounded-xl cursor-default"
                   >
                     <Bed size={20} className="text-brand-gold" />
-                    <span className="font-bold">{property.beds}</span> Beds
+                    <span className="font-bold">{property.beds}</span> {t('propertyCard.beds')}
                   </motion.div>
                 )}
                 {property.baths != null && (
@@ -263,7 +260,7 @@ export default function PropertyDetailPage() {
                     className="flex items-center gap-2 text-neutral-700 bg-brand-ivory px-4 py-2 rounded-xl cursor-default"
                   >
                     <Bath size={20} className="text-brand-gold" />
-                    <span className="font-bold">{property.baths}</span> Baths
+                    <span className="font-bold">{property.baths}</span> {t('propertyCard.baths')}
                   </motion.div>
                 )}
                 {property.area != null && (
@@ -273,7 +270,7 @@ export default function PropertyDetailPage() {
                     className="flex items-center gap-2 text-neutral-700 bg-brand-ivory px-4 py-2 rounded-xl cursor-default"
                   >
                     <Maximize2 size={20} className="text-brand-gold" />
-                    <span className="font-bold">{property.area}</span> m²
+                    <span className="font-bold">{property.area}</span> {t('propertyCard.sqm')}
                   </motion.div>
                 )}
                 {property.floor != null && (
@@ -283,7 +280,7 @@ export default function PropertyDetailPage() {
                     className="flex items-center gap-2 text-neutral-700 bg-brand-ivory px-4 py-2 rounded-xl cursor-default"
                   >
                     <Building size={20} className="text-brand-gold" />
-                    Floor <span className="font-bold ml-1">{property.floor}</span>
+                    {t('propertyCard.floor')} <span className="font-bold">{property.floor}</span>
                   </motion.div>
                 )}
                 <motion.div
@@ -299,21 +296,21 @@ export default function PropertyDetailPage() {
               {/* 21st.dev Interactive Detail Panels with Motion.dev Tab Transitions */}
               <div
                 data-gsap-detail
-                className="bg-white rounded-2xl border border-brand-navy/8 p-6 md:p-8 mb-8 shadow-brand-md"
+                className="ap-ui-panel p-5 md:p-8 mb-8"
               >
                 <div className="flex flex-wrap items-center gap-2 pb-5 mb-6 border-b border-neutral-100">
                   {[
-                    { id: 'overview' as const, label: 'Property Overview', icon: FileText },
+                    { id: 'overview' as const, label: t('propertyDetail.overview'), icon: FileText },
                     {
                       id: 'specs' as const,
-                      label: 'Verification & Specs',
+                      label: t('propertyDetail.specs'),
                       icon: ShieldCheck,
                     },
-                    ...(property.listing_type !== 'rent'
+                    ...(property.listing_type !== 'rent' && property.price > 0
                       ? [
                           {
                             id: 'payment' as const,
-                            label: isRtl ? 'پلان‌های پرداخت' : 'Payment Plans',
+                            label: t('propertyDetail.payment'),
                             icon: Calculator,
                           },
                         ]
@@ -325,10 +322,11 @@ export default function PropertyDetailPage() {
                       <button
                         key={tab.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => setActiveDetailTab(tab.id)}
                         className={`relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                           active
-                            ? 'bg-brand-navy text-white'
+                            ? 'site-selected'
                             : 'bg-brand-ivory text-neutral-600 hover:text-brand-navy'
                         }`}
                       >
@@ -349,11 +347,10 @@ export default function PropertyDetailPage() {
                       transition={{ duration: 0.22 }}
                     >
                       <h2 className="text-xl font-bold text-brand-navy mb-3">
-                        Architectural Description
+                        {t('propertyDetail.description')}
                       </h2>
                       <p className="text-neutral-600 leading-relaxed text-base md:text-lg">
-                        {property.description ||
-                          'Verified Kabul residence represented by Attaie Properties with full legal documentation and private viewing availability.'}
+                        {property.description || t('propertyDetail.descriptionUnavailable')}
                       </p>
                     </motion.div>
                   )}
@@ -369,29 +366,15 @@ export default function PropertyDetailPage() {
                     >
                       {[
                         {
-                          label: 'Title & Deed Verification',
-                          value: 'Qabala Sharaee / Verified Clear Title',
+                          label: t('propertyDetail.classification'),
+                          value: `${t(`propertyTypes.${property.type}`, property.type)} · ${t(property.listing_type === 'rent' ? 'propertyCard.forRent' : 'propertyCard.forSale')}`,
                         },
                         {
-                          label: 'Property Classification',
-                          value: `${property.type} (${
-                            property.listing_type === 'rent' ? 'For Rent' : 'For Sale'
-                          })`,
+                          label: t('propertyDetail.livingArea'),
+                          value: property.area != null ? `${property.area} ${t('propertyCard.sqm')}` : t('propertyDetail.descriptionUnavailable'),
                         },
                         {
-                          label: 'Total Living Area',
-                          value: property.area ? `${property.area} m²` : 'Standard Layout',
-                        },
-                        {
-                          label: 'Power & Water Infrastructure',
-                          value: '24/7 Solar-Hybrid Backup & Filtered Water',
-                        },
-                        {
-                          label: 'Security & Access',
-                          value: 'Guarded Entrance & Dedicated Parking',
-                        },
-                        {
-                          label: 'Listing Reference',
+                          label: t('propertyDetail.listingReference'),
                           value: property.serial_number || `ATP-${property.id}`,
                         },
                       ].map((row) => (
@@ -406,7 +389,7 @@ export default function PropertyDetailPage() {
                     </motion.div>
                   )}
 
-                  {activeDetailTab === 'payment' && (
+                  {activeDetailTab === 'payment' && property.listing_type !== 'rent' && property.price > 0 && (
                     <motion.div
                       key="payment"
                       initial={{ opacity: 0, y: 8 }}
@@ -416,7 +399,7 @@ export default function PropertyDetailPage() {
                     >
                       <PaymentPlanComparisonCard
                         projectName={property.title}
-                        initialPrice={property.price || 125000}
+                        initialPrice={property.price}
                         isRtl={isRtl}
                       />
                     </motion.div>
@@ -436,14 +419,13 @@ export default function PropertyDetailPage() {
                   <div className="flex items-center gap-2.5 mb-3">
                     <div className="w-1 h-5 bg-brand-gold rounded-full" />
                     <h2 className="text-xl font-bold text-brand-navy">
-                      Apartment &amp; Interior Video Walkthrough
+                      {t('propertyDetail.video')}
                     </h2>
                   </div>
                   <Suspense fallback={<div className="w-full aspect-video bg-neutral-900 rounded-2xl animate-pulse" />}>
                     <ApartmentWalkthroughVideo
                       url={property.video_url}
-                      title={`${property.title} — Video Tour`}
-                      subtitle={`High-definition interior walkthrough & architectural layout for ${property.type || 'residence'} in ${property.location || 'Kabul'}`}
+                      title={t('propertyDetail.videoTitle', { title: property.title })}
                       posterUrl={property.image_url || property.gallery_images?.[0]}
                       location={property.location}
                       unitNumber={property.serial_number}
@@ -463,10 +445,10 @@ export default function PropertyDetailPage() {
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-1 h-5 bg-brand-gold rounded-full" />
                   <h2 className="text-xl font-bold text-brand-navy">
-                    Location, Neighborhood &amp; Commute Map
+                    {t('propertyDetail.map')}
                   </h2>
                 </div>
-                <Suspense fallback={<MapSkeleton heightClass="h-[460px]" label="Loading Neighborhood Map…" />}>
+                <Suspense fallback={<MapSkeleton heightClass="h-[460px]" label={t('propertyDetail.loadingMap')} />}>
                   <AttaieGoogleMap
                     mode="single-property"
                     items={[
@@ -476,7 +458,7 @@ export default function PropertyDetailPage() {
                         locationQuery: property.location || 'Kabul, Afghanistan',
                         priceDisplay:
                           property.listing_type === 'rent'
-                            ? `$${property.price.toLocaleString()} / mo`
+                            ? `$${property.price.toLocaleString()} ${t('propertyCard.perMonth')}`
                             : `$${property.price.toLocaleString()}`,
                         type: property.type,
                         status: property.status,
@@ -497,26 +479,14 @@ export default function PropertyDetailPage() {
             {/* Sticky Verified Advisor Direct Actions Sidebar (Inquiry Form Removed) */}
             <aside className="w-full lg:w-96 shrink-0">
               <div className="sticky top-28 space-y-4">
-                <div className="p-4 rounded-2xl bg-brand-navy text-white flex items-center justify-between gap-3 shadow-sm">
-                  <div className="flex items-center gap-2.5">
-                    <Sparkles size={16} className="text-brand-gold shrink-0" />
-                    <span className="text-xs font-semibold">
-                      Direct Advisor Response within 2 Hours
-                    </span>
-                  </div>
-                  <span className="text-xs font-mono text-brand-gold font-bold tabular-nums">
-                    {property.serial_number || `ATP-${property.id}`}
-                  </span>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-brand-navy/10 p-6 shadow-brand-md space-y-5">
+                <div className="ap-ui-panel p-5 space-y-5">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-1">
-                      {property.listing_type === 'rent' ? 'Monthly Rent' : 'Verified Sale Price'}
+                    <span className="text-xs font-semibold text-neutral-600 block mb-1">
+                      {t(property.listing_type === 'rent' ? 'propertyDetail.monthlyRent' : 'propertyDetail.salePrice')}
                     </span>
-                    <p className="text-3xl font-extrabold text-brand-gold tabular-nums">
+                    <p className="text-3xl font-bold text-brand-navy tabular-nums">
                       {property.listing_type === 'rent'
-                        ? `$${property.price.toLocaleString()} / mo`
+                        ? `$${property.price.toLocaleString()} ${t('propertyCard.perMonth')}`
                         : `$${property.price.toLocaleString()}`}
                     </p>
                     <p className="text-xs text-neutral-500 mt-1">
@@ -527,16 +497,14 @@ export default function PropertyDetailPage() {
                   <div className="space-y-2.5 pt-2 border-t border-neutral-100">
                     <a
                       href={`https://wa.me/93782222279?text=${encodeURIComponent(
-                        `Hello Attaie Properties, I am interested in "${property.title}" (Ref: ${
-                          property.serial_number || property.id
-                        }). Please share more details.`
+                        t('propertyDetail.whatsappMessage', { title: property.title, reference: property.serial_number || property.id })
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors"
+                      className="ap-ui-secondary w-full inline-flex items-center justify-center gap-2 text-sm font-semibold hover:bg-brand-cream"
                     >
                       <MessageCircle size={17} />
-                      <span>Chat on WhatsApp</span>
+                      <span>{t('landing.whatsappUs')}</span>
                     </a>
 
                     <div className="w-full">
@@ -546,9 +514,9 @@ export default function PropertyDetailPage() {
                     <button
                       type="button"
                       onClick={() => setVisitOpen(true)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-navy hover:bg-brand-navy-light text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+                      className="ap-ui-primary w-full inline-flex items-center justify-center gap-2 text-sm cursor-pointer"
                     >
-                      <CalendarCheck size={17} className="text-brand-gold" />
+                      <CalendarCheck size={17} aria-hidden="true" />
                       <span>{t('visitDialog.requestVisitBtn', 'Schedule Private Viewing')}</span>
                     </button>
                   </div>
@@ -556,10 +524,10 @@ export default function PropertyDetailPage() {
                   <div className="p-3.5 rounded-xl bg-brand-ivory text-xs text-neutral-600 space-y-1.5 border border-neutral-200/60">
                     <div className="flex items-center gap-2 text-brand-navy font-bold">
                       <ShieldCheck size={15} className="text-brand-gold shrink-0" />
-                      <span>Official Inquiry & Deals</span>
+                      <span>{t('propertyDetail.inquiry')}</span>
                     </div>
                     <p className="leading-relaxed">
-                      To send an inquiry for this property, simply use the <strong className="text-brand-navy">Enquire</strong> button in the top navigation bar, or connect directly with our Kabul team above.
+                      {t('propertyDetail.inquiryHint')}
                     </p>
                   </div>
                 </div>
@@ -579,22 +547,22 @@ export default function PropertyDetailPage() {
             type="button"
             data-testid="mobile-request-visit-fab"
             onClick={() => setVisitOpen(true)}
-            className="w-full py-3.5 px-4 rounded-2xl bg-brand-navy/95 text-white font-bold text-sm shadow-2xl backdrop-blur-md border border-white/15 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all hover:bg-brand-navy"
+            className="ap-ui-primary w-full text-sm flex items-center justify-between cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-brand-gold/20 flex items-center justify-center text-brand-gold shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-brand-navy/10 flex items-center justify-center text-brand-navy shrink-0">
                 <CalendarCheck size={19} />
               </span>
               <div className="text-left rtl:text-right min-w-0">
-                <span className="block text-[10px] uppercase tracking-wider font-semibold text-brand-gold truncate">
+                <span className="block text-[10px] uppercase tracking-wider font-semibold text-brand-navy truncate">
                   {t('visitDialog.eyebrow', 'Private Viewing')}
                 </span>
-                <span className="block text-sm font-bold text-white truncate">
+                <span className="block text-sm font-bold text-brand-navy truncate">
                   {t('visitDialog.requestVisitBtn', 'Request Property Visit')}
                 </span>
               </div>
             </div>
-            <span className="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-white font-semibold flex items-center gap-1.5 shrink-0 ml-2 rtl:mr-2 rtl:ml-0">
+            <span className="text-xs bg-brand-navy/10 px-3 py-1.5 rounded-lg text-brand-navy font-semibold flex items-center gap-1.5 shrink-0 ml-2 rtl:mr-2 rtl:ml-0">
               <span>{t('visitDialog.bookNow', 'Book Now')}</span>
               <span aria-hidden="true" className="rtl:rotate-180">→</span>
             </span>

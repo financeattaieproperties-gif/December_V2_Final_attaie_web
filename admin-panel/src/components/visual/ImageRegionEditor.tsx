@@ -87,11 +87,11 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
   const svgPolygonString = points.map((p) => `${p.x * 100},${p.y * 100}`).join(' ');
 
   return (
-    <div style={{ background: '#f8fafc', padding: '1rem', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+    <div style={{ background: 'var(--ap-canvas)', padding: '1rem', borderRadius: 10, border: '1px solid var(--ap-border)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
         <div>
-          <h4 style={{ margin: 0, fontSize: '0.9rem', color: '#1e293b', fontWeight: 700 }}>{title}</h4>
-          <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>{instructions}</p>
+          <h4 style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ap-ink)', fontWeight: 700 }}>{title}</h4>
+          <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--ap-muted)' }}>{instructions}</p>
         </div>
 
         <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -103,9 +103,9 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
                 padding: '0.35rem 0.65rem',
                 fontSize: '0.75rem',
                 borderRadius: 6,
-                border: isSettingAnchor ? '1px solid #0F172A' : '1px solid #CBD5E1',
-                background: isSettingAnchor ? '#0F172A' : '#FFFFFF',
-                color: isSettingAnchor ? '#FFFFFF' : '#334155',
+                border: isSettingAnchor ? '1px solid var(--ap-ink)' : '1px solid var(--admin-control-border)',
+                background: isSettingAnchor ? 'var(--ap-ink)' : '#FFFFFF',
+                color: isSettingAnchor ? '#FFFFFF' : 'var(--ap-ink)',
                 cursor: 'pointer',
                 fontWeight: 600,
               }}
@@ -122,9 +122,9 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
               padding: '0.35rem 0.65rem',
               fontSize: '0.75rem',
               borderRadius: 6,
-              border: '1px solid #cbd5e1',
+              border: '1px solid var(--admin-control-border)',
               background: '#fff',
-              color: '#334155',
+              color: 'var(--ap-ink)',
               cursor: points.length === 0 ? 'not-allowed' : 'pointer',
             }}
           >
@@ -183,7 +183,7 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
             <polygon
               points={svgPolygonString}
               fill="rgba(1, 69, 242, 0.25)"
-              stroke="#0145F2"
+              stroke="var(--ap-primary)"
               strokeWidth="0.5"
             />
           )}
@@ -194,7 +194,7 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
               y1={`${points[0].y * 100}`}
               x2={`${points[1].x * 100}`}
               y2={`${points[1].y * 100}`}
-              stroke="#0145F2"
+              stroke="var(--ap-primary)"
               strokeWidth="0.5"
             />
           )}
@@ -212,7 +212,7 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
               width: 14,
               height: 14,
               borderRadius: '50%',
-              background: i === 0 ? '#22c55e' : '#0145F2',
+              background: i === 0 ? 'var(--ap-positive)' : 'var(--ap-primary)',
               border: '2px solid #fff',
               transform: 'translate(-50%, -50%)',
               cursor: 'grab',
@@ -233,7 +233,7 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
               transform: 'translate(-50%, -50%)',
               padding: '0.15rem 0.4rem',
               borderRadius: 4,
-              background: '#0F172A',
+              background: 'var(--ap-ink)',
               color: '#FFFFFF',
               fontSize: '0.65rem',
               fontWeight: 700,
@@ -246,7 +246,7 @@ export const ImageRegionEditor: React.FC<ImageRegionEditorProps> = ({
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.4rem', fontSize: '0.72rem', color: '#64748B', fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.4rem', fontSize: '0.72rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
         <span>Points: {points.length} {points.length < 3 ? '(min 3 required for a closed polygon)' : '• Closed shape'}</span>
         {labelAnchor && <span>Anchor: ({labelAnchor.x}, {labelAnchor.y})</span>}
       </div>

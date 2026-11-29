@@ -199,7 +199,7 @@ const S = {
     borderRadius: 6,
     border: 'none',
     background: V1.blue,
-    color: '#FFFFFF',
+    color: 'var(--ap-ink)',
     fontWeight: 600,
     fontSize: '0.8rem',
     cursor: 'pointer',
@@ -218,12 +218,12 @@ const S = {
   searchInput: {
     padding: '0.52rem 0.85rem',
     borderRadius: 6,
-    border: '1px solid #CBD5E1',
+    border: '1px solid var(--admin-control-border)',
     fontSize: '0.85rem',
     flex: '1 1 340px',
     maxWidth: 440,
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
   } as const,
   filterPills: { display: 'flex', gap: '0.4rem', flexWrap: 'wrap' as const } as const,
   pill: (active: boolean) => V1_STYLES.filterPill(active),
@@ -233,20 +233,20 @@ const S = {
     background: '#FFFFFF',
     borderRadius: 8,
     overflow: 'hidden',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
   },
   th: {
     padding: '0.7rem 1rem',
-    background: '#F8FAFC',
+    background: 'var(--ap-canvas)',
     textAlign: 'left' as const,
     fontSize: '0.7rem',
     fontWeight: 600,
-    color: '#64748B',
+    color: 'var(--ap-muted)',
     textTransform: 'uppercase' as const,
     letterSpacing: 0.5,
-    borderBottom: '1px solid #E2E8F0',
+    borderBottom: '1px solid var(--ap-border)',
   },
-  td: { padding: '0.75rem 1rem', borderBottom: '1px solid #F1F5F9', fontSize: '0.85rem', color: '#1E293B', fontVariantNumeric: 'tabular-nums' },
+  td: { padding: '0.75rem 1rem', borderBottom: '1px solid var(--ap-canvas)', fontSize: '0.85rem', color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' },
 };
 
 const LEAD_PAGE_SIZE = 15;
@@ -435,7 +435,7 @@ export default function Leads() {
         data-testid="admin-leads-pipeline-summary-card"
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 8,
           padding: '1.15rem 1.25rem',
           marginBottom: '1.25rem',
@@ -452,10 +452,10 @@ export default function Leads() {
           }}
         >
           <div>
-            <strong style={{ fontSize: '0.95rem', color: '#1E293B' }}>
+            <strong style={{ fontSize: '0.95rem', color: 'var(--ap-ink)' }}>
               Pipeline Health Summary
             </strong>
-            <span style={{ fontSize: '0.8rem', color: '#818285', marginLeft: '0.6rem' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--ap-muted)', marginLeft: '0.6rem' }}>
               Total leads broken down by status
             </span>
           </div>
@@ -464,9 +464,9 @@ export default function Leads() {
             style={{
               fontSize: '0.75rem',
               fontWeight: 600,
-              background: '#F1F5F9',
-              color: '#1E293B',
-              border: '1px solid #E2E8F0',
+              background: 'var(--ap-canvas)',
+              color: 'var(--ap-ink)',
+              border: '1px solid var(--ap-border)',
               padding: '0.2rem 0.65rem',
               borderRadius: 6,
             }}
@@ -481,18 +481,18 @@ export default function Leads() {
             height: 8,
             borderRadius: 6,
             overflow: 'hidden',
-            background: '#F1F5F9',
+            background: 'var(--ap-canvas)',
             marginBottom: '0.9rem',
           }}
         >
           {pipelineSummary.active > 0 && (
-            <div style={{ width: `${Math.max(5, pipelineSummary.activePct)}%`, background: '#0ea5e9' }} />
+            <div style={{ width: `${Math.max(5, pipelineSummary.activePct)}%`, background: 'var(--ap-primary)' }} />
           )}
           {pipelineSummary.draft > 0 && (
             <div style={{ width: `${Math.max(5, pipelineSummary.draftPct)}%`, background: '#f59e0b' }} />
           )}
           {pipelineSummary.closed > 0 && (
-            <div style={{ width: `${Math.max(5, pipelineSummary.closedPct)}%`, background: '#16a34a' }} />
+            <div style={{ width: `${Math.max(5, pipelineSummary.closedPct)}%`, background: 'var(--ap-positive)' }} />
           )}
           {pipelineSummary.lost > 0 && (
             <div style={{ width: `${Math.max(5, pipelineSummary.lostPct)}%`, background: '#dc2626' }} />
@@ -507,10 +507,10 @@ export default function Leads() {
           }}
         >
           {[
-            { key: 'ALL', label: 'Total Leads', count: pipelineSummary.total, pct: 100, dot: '#0072BC' },
-            { key: 'BUCKET_ACTIVE', label: 'Active', count: pipelineSummary.active, pct: pipelineSummary.activePct, dot: '#0072BC' },
-            { key: 'BUCKET_DRAFT', label: 'Draft / New', count: pipelineSummary.draft, pct: pipelineSummary.draftPct, dot: '#818285' },
-            { key: 'BUCKET_CLOSED', label: 'Closed', count: pipelineSummary.closed, pct: pipelineSummary.closedPct, dot: '#14A850' },
+            { key: 'ALL', label: 'Total Leads', count: pipelineSummary.total, pct: 100, dot: 'var(--ap-primary)' },
+            { key: 'BUCKET_ACTIVE', label: 'Active', count: pipelineSummary.active, pct: pipelineSummary.activePct, dot: 'var(--ap-primary)' },
+            { key: 'BUCKET_DRAFT', label: 'Draft / New', count: pipelineSummary.draft, pct: pipelineSummary.draftPct, dot: 'var(--ap-muted)' },
+            { key: 'BUCKET_CLOSED', label: 'Closed', count: pipelineSummary.closed, pct: pipelineSummary.closedPct, dot: 'var(--ap-positive)' },
             { key: 'BUCKET_LOST', label: 'Lost', count: pipelineSummary.lost, pct: pipelineSummary.lostPct, dot: '#B91C1C' },
           ].map((stat) => {
             const active = stageFilter === stat.key;
@@ -525,8 +525,8 @@ export default function Leads() {
                   alignItems: 'flex-start',
                   padding: '0.75rem 0.9rem',
                   borderRadius: 8,
-                  border: active ? '1px solid #0072BC' : '1px solid #E2E8F0',
-                  background: active ? '#E6F2FA' : '#FFFFFF',
+                  border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
+                  background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
                   cursor: 'pointer',
                   textAlign: 'left',
                 }}
@@ -540,7 +540,7 @@ export default function Leads() {
                     marginBottom: '0.35rem',
                   }}
                 >
-                  <span style={{ fontSize: '0.76rem', fontWeight: 600, color: '#818285' }}>
+                  <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--ap-muted)' }}>
                     {stat.label}
                   </span>
                 </div>
@@ -552,8 +552,8 @@ export default function Leads() {
                     alignItems: 'baseline',
                   }}
                 >
-                  <strong className="tabular-nums" style={{ fontSize: '1.35rem', color: '#1E293B' }}>{stat.count}</strong>
-                  <span className="tabular-nums" style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B' }}>
+                  <strong className="tabular-nums" style={{ fontSize: '1.35rem', color: 'var(--ap-ink)' }}>{stat.count}</strong>
+                  <span className="tabular-nums" style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--ap-muted)' }}>
                     {stat.pct}%
                   </span>
                 </div>
@@ -666,7 +666,7 @@ export default function Leads() {
                 <td style={S.td}>
                   <p>{t(l.followup_status || 'new')}</p>
                   {l.followup_at && <p>{t('nextTime')}: <time dateTime={inquiryTime(l.followup_at)}>{new Date(inquiryTime(l.followup_at)).toLocaleString()}</time></p>}
-                  <button type="button" onClick={() => setEditing(l)} style={{minHeight:36,padding:'0.35rem 0.75rem',background:V1.blue,color:'#FFFFFF',border:'none',borderRadius:6,cursor:'pointer',fontWeight:600,fontSize:'0.78rem'}}>{t('edit')}</button>
+                  <button type="button" onClick={() => setEditing(l)} style={{minHeight:36,padding:'0.35rem 0.75rem',background:V1.blue,color:'var(--ap-ink)',border:'none',borderRadius:6,cursor:'pointer',fontWeight:600,fontSize:'0.78rem'}}>{t('edit')}</button>
                 </td>
               </tr>
             ))}

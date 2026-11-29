@@ -5,96 +5,6 @@ import { getAdminServerUrl, isDesktopClient, setAdminServerUrl } from '../api';
 import { V1 } from '../components/variant1';
 
 const S = {
-  page: {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column' as const,
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: '#F8FAFC',
-    padding: '1.5rem',
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    color: '#1E293B',
-    position: 'relative' as const,
-    boxSizing: 'border-box' as const,
-  } as const,
-  brand: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: '1.5rem',
-  } as const,
-  brandCaption: {
-    fontSize: 11,
-    letterSpacing: '0.18em',
-    textTransform: 'uppercase' as const,
-    color: '#818285',
-    fontWeight: 600,
-  } as const,
-  card: {
-    background: '#FFFFFF',
-    borderRadius: 16,
-    padding: '2.25rem 2rem',
-    width: '100%',
-    maxWidth: 420,
-    boxShadow: '0 8px 30px rgba(15, 23, 42, 0.06)',
-    border: '1px solid #E2E8F0',
-    boxSizing: 'border-box' as const,
-  } as const,
-  avatarBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    background: '#E6F2FA',
-    border: '1px solid #BAE6FD',
-    color: '#0072BC',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    margin: '0 auto 1rem',
-    fontWeight: 700,
-    fontSize: '1.1rem',
-    letterSpacing: '-0.02em',
-  } as const,
-  title: {
-    fontSize: '1.5rem',
-    fontWeight: 700,
-    marginBottom: '0.35rem',
-    color: '#1E293B',
-    letterSpacing: '-0.025em',
-    textAlign: 'center' as const,
-  } as const,
-  sub: {
-    fontSize: '0.84rem',
-    color: '#818285',
-    marginBottom: '1.25rem',
-    lineHeight: 1.5,
-    textAlign: 'center' as const,
-  } as const,
-  roleBox: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    padding: '8px 12px',
-    marginBottom: '1.15rem',
-    borderRadius: 8,
-    background: '#F8FAFC',
-    border: '1px solid #E2E8F0',
-    fontSize: 11.5,
-    color: '#475569',
-    fontVariantNumeric: 'tabular-nums',
-  } as const,
-  codeBadge: {
-    fontSize: 11,
-    fontWeight: 600,
-    color: '#14A850',
-    background: '#E8F7EE',
-    padding: '2px 8px',
-    borderRadius: 5,
-    border: '1px solid #BBF7D0',
-  } as const,
   inputWrap: {
     position: 'relative' as const,
     display: 'flex',
@@ -107,7 +17,7 @@ const S = {
     insetInlineStart: 14,
     top: '50%',
     transform: 'translateY(-50%)',
-    color: '#818285',
+    color: 'var(--ap-muted)',
     pointerEvents: 'none' as const,
     display: 'flex',
     alignItems: 'center',
@@ -115,25 +25,26 @@ const S = {
   } as const,
   input: {
     width: '100%',
-    padding: '0.75rem 1rem 0.75rem 2.75rem',
-    border: '1px solid #E2E8F0',
-    borderRadius: 10,
+    paddingBlock: '0.75rem',
+    paddingInline: '2.75rem 1rem',
+    border: '1px solid var(--admin-control-border)',
+    borderRadius: 8,
     fontSize: '0.9rem',
     outline: 'none',
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     boxSizing: 'border-box' as const,
     transition: 'border-color 0.2s, box-shadow 0.2s',
   } as const,
   passwordInput: {
     width: '100%',
-    padding: '0.75rem 2.75rem 0.75rem 2.75rem',
-    border: '1px solid #E2E8F0',
-    borderRadius: 10,
+    padding: '0.75rem 2.75rem',
+    border: '1px solid var(--admin-control-border)',
+    borderRadius: 8,
     fontSize: '0.9rem',
     outline: 'none',
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     boxSizing: 'border-box' as const,
     transition: 'border-color 0.2s, box-shadow 0.2s',
   } as const,
@@ -147,7 +58,7 @@ const S = {
     borderRadius: 8,
     border: 'none',
     background: 'transparent',
-    color: '#818285',
+    color: 'var(--ap-muted)',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -158,9 +69,11 @@ const S = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap' as const,
+    gap: '0.6rem',
     margin: '0.2rem 0 1.15rem',
     fontSize: '0.82rem',
-    color: '#818285',
+    color: 'var(--ap-muted)',
   } as const,
   rememberLabel: {
     display: 'flex',
@@ -168,10 +81,10 @@ const S = {
     gap: 7,
     cursor: 'pointer',
     userSelect: 'none' as const,
-    color: '#475569',
+    color: 'var(--ap-muted)',
   } as const,
   checkbox: {
-    accentColor: '#0072BC',
+    accentColor: 'var(--ap-primary)',
     width: 15,
     height: 15,
     borderRadius: 4,
@@ -180,7 +93,7 @@ const S = {
   forgotBtn: {
     background: 'none',
     border: 'none',
-    color: '#0072BC',
+    color: 'var(--admin-link)',
     fontSize: '0.82rem',
     fontWeight: 600,
     cursor: 'pointer',
@@ -188,9 +101,9 @@ const S = {
     textDecoration: 'none',
   } as const,
   notice: {
-    background: '#E6F2FA',
-    color: '#0072BC',
-    border: '1px solid #BAE6FD',
+    background: 'var(--ap-primary-soft)',
+    color: 'var(--admin-link)',
+    border: '1px solid var(--admin-info-border)',
     padding: '0.65rem 0.85rem',
     borderRadius: 8,
     marginBottom: '1rem',
@@ -200,10 +113,10 @@ const S = {
   btn: {
     width: '100%',
     padding: '0.78rem 1rem',
-    background: '#0072BC',
+    background: 'var(--ap-primary)',
     border: 'none',
     borderRadius: 10,
-    color: '#FFFFFF',
+    color: 'var(--ap-ink)',
     fontWeight: 600,
     fontSize: '0.92rem',
     cursor: 'pointer',
@@ -212,36 +125,6 @@ const S = {
     justifyContent: 'center',
     gap: 8,
     transition: 'background-color 0.15s, transform 0.1s',
-  } as const,
-  divider: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    margin: '1.15rem 0',
-    fontSize: 12,
-    color: V1.slate,
-    fontWeight: 500,
-  } as const,
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    background: V1.border,
-  } as const,
-  googleBtn: {
-    width: '100%',
-    padding: '0.75rem 1rem',
-    background: V1.surface,
-    border: `1px solid ${V1.border}`,
-    borderRadius: 10,
-    color: V1.ink,
-    fontWeight: 600,
-    fontSize: '0.88rem',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    transition: 'background-color 0.15s, border-color 0.15s',
   } as const,
   err: {
     background: V1.dangerSoft,
@@ -253,35 +136,10 @@ const S = {
     fontSize: '0.82rem',
     textAlign: 'center' as const,
   } as const,
-  accountRow: {
-    marginTop: '1.25rem',
-    textAlign: 'center' as const,
-    fontSize: '0.82rem',
-    color: '#94A3B8',
-  } as const,
-  accountLink: {
-    color: '#FFFFFF',
-    fontWeight: 600,
-    textDecoration: 'none',
-    cursor: 'pointer',
-    background: 'none',
-    border: 'none',
-    padding: 0,
-    marginLeft: 6,
-  } as const,
-  privateNote: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginTop: '1.15rem',
-    fontSize: 11,
-    color: '#64748B',
-  } as const,
   footer: {
     marginTop: '1.75rem',
     fontSize: 11,
-    color: '#64748B',
+    color: 'var(--ap-muted)',
     textAlign: 'center' as const,
   } as const,
 };
@@ -336,7 +194,7 @@ export default function Login() {
       .then((cfg) => {
         if (!active) return;
         const url = cfg?.loginBackgrounds?.admin;
-        if (url) setBgUrl(url);
+        if (typeof url === 'string' && url) setBgUrl(url);
       })
       .catch(() => {
         try {
@@ -406,172 +264,141 @@ export default function Login() {
   const dateLabel = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const timeLabel = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-  const pageStyle = bgUrl
-    ? {
-        ...S.page,
-        backgroundImage: `linear-gradient(rgba(248, 250, 252, 0.72), rgba(248, 250, 252, 0.72)), url("${bgUrl}")`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }
-    : S.page;
+  const pageStyle = bgUrl ? { backgroundImage: `url(${JSON.stringify(bgUrl)})` } : undefined;
 
   return (
-    <div style={pageStyle} data-panel-id="admin">
-      <div
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: '6px 14px',
-          marginBottom: '1rem',
-          borderRadius: 999,
-          background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
-          fontSize: 12,
-          fontWeight: 600,
-          color: '#475569',
-          fontVariantNumeric: 'tabular-nums',
-        }}
-      >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <Calendar size={13} color="#0072BC" />
-          <span>{dateLabel}</span>
-        </span>
-        <span style={{ color: '#CBD5E1' }}>•</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <Clock size={13} color="#14A850" />
-          <span>{timeLabel}</span>
-        </span>
-      </div>
-      <div style={S.card}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.1rem' }}>
-          <img
-            src="/login-logo.png"
-            alt="Attaie Properties"
-            style={{ maxWidth: 210, width: '100%', height: 'auto', display: 'block' }}
-          />
+    <main className="admin-login" style={pageStyle} data-panel-id="admin">
+      <div className="admin-loginContent">
+        <div className="admin-loginTime">
+          <span><Calendar size={13} aria-hidden="true" />{dateLabel}</span>
+          <span><Clock size={13} aria-hidden="true" />{timeLabel}</span>
         </div>
-        <h1 style={S.title}>
-          {rememberedUser ? `Welcome Back, ${rememberedUser}` : 'Welcome Back'}
-        </h1>
+        <div className="admin-loginCard">
+          <img
+            src={new URL('../../../public/login-logo.png', import.meta.url).href}
+            alt="Attaie Properties"
+            className="admin-loginLogo"
+          />
+          <h1>{rememberedUser ? `Welcome back, ${rememberedUser}` : 'Sign in to Admin CRM'}</h1>
 
-        {desktopMode && (
-          <div style={{ marginBottom: '1rem', padding: '8px 10px', borderRadius: 8, background: V1.canvas, border: `1px solid ${V1.border}`, fontSize: 11, color: V1.slate }}>
-            {!editingServer ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: V1.ink }}>
-                  <Globe size={13} color={V1.blue} />
-                  <span>{serverUrl.replace(/^https?:\/\//, '')}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => { setServerDraft(serverUrl); setEditingServer(true); }}
-                  style={{ background: 'none', border: 'none', color: V1.blue, fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: 0, flexShrink: 0 }}
-                >
-                  Change Server
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <input
-                  type="url"
-                  value={serverDraft}
-                  onChange={e => setServerDraft(e.target.value)}
-                  placeholder="https://attaieproperties.com"
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: `1px solid ${V1.border}`, background: V1.surface, color: V1.ink, fontSize: 11, boxSizing: 'border-box' }}
-                />
-                <div style={{ display: 'flex', gap: 6, justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button type="button" onClick={() => setServerDraft('https://attaieproperties.com')} style={{ background: V1.slateSoft, border: `1px solid ${V1.border}`, color: V1.ink, fontSize: 10, padding: '3px 6px', borderRadius: 4, cursor: 'pointer' }}>Main</button>
-                    <button type="button" onClick={() => setServerDraft('https://www.attaieproperties.com')} style={{ background: V1.slateSoft, border: `1px solid ${V1.border}`, color: V1.ink, fontSize: 10, padding: '3px 6px', borderRadius: 4, cursor: 'pointer' }}>WWW</button>
-                  </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" onClick={() => setEditingServer(false)} style={{ background: 'none', border: 'none', color: V1.slate, fontSize: 11, cursor: 'pointer' }}>Cancel</button>
-                    <button type="button" onClick={saveServer} style={{ background: V1.blue, border: 'none', color: '#fff', fontSize: 11, fontWeight: 600, padding: '4px 9px', borderRadius: 5, cursor: 'pointer' }}>Save</button>
+          {desktopMode && (
+            <div style={{ marginBottom: '1rem', padding: '8px 10px', borderRadius: 8, background: V1.canvas, border: `1px solid ${V1.border}`, fontSize: 11, color: V1.slate }}>
+              {!editingServer ? (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: V1.ink }}>
+                    <Globe size={13} color={V1.blue} />
+                    <span>{serverUrl.replace(/^https?:\/\//, '')}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => { setServerDraft(serverUrl); setEditingServer(true); }}
+                    style={{ background: 'none', border: 'none', color: V1.link, fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: 0, flexShrink: 0 }}
+                  >
+                    Change Server
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <input
+                    type="url"
+                    aria-label="Server URL"
+                    value={serverDraft}
+                    onChange={e => setServerDraft(e.target.value)}
+                    placeholder="https://attaieproperties.com"
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: 6, border: `1px solid ${V1.border}`, background: V1.surface, color: V1.ink, fontSize: 11, boxSizing: 'border-box' }}
+                  />
+                  <div style={{ display: 'flex', gap: 6, justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <button type="button" onClick={() => setServerDraft('https://attaieproperties.com')} style={{ background: V1.slateSoft, border: `1px solid ${V1.border}`, color: V1.ink, fontSize: 10, padding: '3px 6px', borderRadius: 4, cursor: 'pointer' }}>Main</button>
+                      <button type="button" onClick={() => setServerDraft('https://www.attaieproperties.com')} style={{ background: V1.slateSoft, border: `1px solid ${V1.border}`, color: V1.ink, fontSize: 10, padding: '3px 6px', borderRadius: 4, cursor: 'pointer' }}>WWW</button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="button" onClick={() => setEditingServer(false)} style={{ background: 'none', border: 'none', color: V1.slate, fontSize: 11, cursor: 'pointer' }}>Cancel</button>
+                      <button type="button" onClick={saveServer} style={{ background: V1.blue, border: 'none', color: 'var(--ap-ink)', fontSize: 11, fontWeight: 600, padding: '4px 9px', borderRadius: 5, cursor: 'pointer' }}>Save</button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {err && <div style={S.err}>{err}</div>}
-
-        <form onSubmit={submit}>
-          <div style={S.inputWrap}>
-            <span style={S.inputIcon}>
-              <Mail size={17} />
-            </span>
-            <input
-              id="admin-login-username"
-              style={S.input}
-              placeholder="Email address or username"
-              value={u}
-              onChange={e => setU(e.target.value)}
-              autoComplete="username"
-              required
-            />
-          </div>
-
-          <div style={S.inputWrap}>
-            <span style={S.inputIcon}>
-              <Lock size={17} />
-            </span>
-            <input
-              id="admin-login-password"
-              style={S.passwordInput}
-              placeholder="Password"
-              type={showPassword ? 'text' : 'password'}
-              value={p}
-              onChange={e => setP(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              style={S.passwordToggle}
-              onClick={() => setShowPassword(prev => !prev)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              aria-pressed={showPassword}
-              title={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-
-          <div style={S.utilRow}>
-            <label style={S.rememberLabel}>
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={e => setRememberMe(e.target.checked)}
-                style={S.checkbox}
-              />
-              <span>Remember me</span>
-            </label>
-            <button
-              type="button"
-              style={S.forgotBtn}
-              onClick={() => setShowForgotNotice(prev => !prev)}
-            >
-              Forgot password?
-            </button>
-          </div>
-
-          {showForgotNotice && (
-            <div style={S.notice}>
-              Please contact Attaie IT Administration (Kabul Head Office) to reset credentials.
+              )}
             </div>
           )}
 
-          <button style={S.btn} disabled={busy}>
-            <span>{busy ? 'Signing in…' : 'Sign In'}</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </form>
+          {err && <div style={S.err} role="alert">{err}</div>}
+
+          <form onSubmit={submit}>
+            <label htmlFor="admin-login-username">Email address or username</label>
+            <div style={S.inputWrap}>
+              <span style={S.inputIcon}>
+                <Mail size={17} />
+              </span>
+              <input
+                id="admin-login-username"
+                style={S.input}
+                value={u}
+                onChange={e => setU(e.target.value)}
+                autoComplete="username"
+                required
+              />
+            </div>
+
+            <label htmlFor="admin-login-password">Password</label>
+            <div style={S.inputWrap}>
+              <span style={S.inputIcon}>
+                <Lock size={17} />
+              </span>
+              <input
+                id="admin-login-password"
+                style={S.passwordInput}
+                type={showPassword ? 'text' : 'password'}
+                value={p}
+                onChange={e => setP(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                style={S.passwordToggle}
+                onClick={() => setShowPassword(prev => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+
+            <div style={S.utilRow}>
+              <label style={S.rememberLabel}>
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={e => setRememberMe(e.target.checked)}
+                  style={S.checkbox}
+                />
+                <span>Remember me</span>
+              </label>
+              <button
+                type="button"
+                style={S.forgotBtn}
+                onClick={() => setShowForgotNotice(prev => !prev)}
+                aria-expanded={showForgotNotice}
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            {showForgotNotice && (
+              <div style={S.notice}>
+                Please contact Attaie IT Administration (Kabul Head Office) to reset credentials.
+              </div>
+            )}
+
+            <button style={S.btn} disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+        </div>
+        <footer style={S.footer}>Attaie Properties 2026 - Developed By Mohammad Roheen Ahmadi</footer>
       </div>
-      <footer style={S.footer}>Attaie Properties 2026 - Developed By Mohammad Roheen Ahmadi</footer>
-    </div>
+    </main>
   );
 }

@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { VaultBridgeRequest, VaultBridgeResponse } from '../../src/electron';
 
 export type ImageDialogResult = {
   fileBuffer: string; // base64
@@ -44,6 +45,10 @@ const electronAPI = {
   // Open URL in default browser
   openExternal: (url: string): Promise<void> =>
     ipcRenderer.invoke('open:external', url),
+
+  vaultRequest: (request: VaultBridgeRequest): Promise<VaultBridgeResponse> =>
+    ipcRenderer.invoke('vault:request', request),
+  cancelVaultRequest: (id: string): void => ipcRenderer.send('vault:cancel', id),
 };
 
 contextBridge.exposeInMainWorld('electronAPI', electronAPI);

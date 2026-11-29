@@ -1,0 +1,23 @@
+{
+  "scope": "Local fictional public catalog; career detail exercises not-found state.",
+  "routes": [
+    "/",
+    "/properties",
+    "/properties/91",
+    "/projects",
+    "/projects/91",
+    "/contact",
+    "/about",
+    "/agents",
+    "/agents/91",
+    "/careers",
+    "/careers/91",
+    "/careers/999999",
+    "/workspace",
+    "/page-not-found"
+  ],
+  "widths": [
+    1440,
+    375
+  ]
+}

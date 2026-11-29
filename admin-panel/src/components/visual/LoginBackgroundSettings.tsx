@@ -58,16 +58,16 @@ export const LoginBackgroundSettings: React.FC = () => {
   };
 
   if (loading) {
-    return <p style={{ fontSize: '0.85rem', color: '#818285' }}>Loading login background settings…</p>;
+    return <p style={{ fontSize: '0.85rem', color: 'var(--ap-muted)' }}>Loading login background settings…</p>;
   }
 
   return (
-    <div style={{ background: '#FFFFFF', borderRadius: 10, padding: '1.5rem', border: '1px solid #E2E8F0', marginBottom: '1.5rem' }}>
+    <div style={{ background: '#FFFFFF', borderRadius: 10, padding: '1.5rem', border: '1px solid var(--ap-border)', marginBottom: '1.5rem' }}>
       <div style={{ marginBottom: '1rem' }}>
-        <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#1E293B' }}>
+        <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
           Role Login Page Backgrounds
         </h3>
-        <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: '#818285' }}>
+        <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: 'var(--ap-muted)' }}>
           Upload a custom background image for each department's login screen.
         </p>
       </div>
@@ -84,9 +84,9 @@ export const LoginBackgroundSettings: React.FC = () => {
               style={{
                 padding: '6px 11px',
                 borderRadius: 7,
-                border: active ? '1px solid #0072BC' : '1px solid #E2E8F0',
-                background: active ? '#E6F2FA' : '#FFFFFF',
-                color: active ? '#0072BC' : '#475569',
+                border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
+                background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
+                color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
                 fontSize: '0.78rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -102,7 +102,7 @@ export const LoginBackgroundSettings: React.FC = () => {
                     width: 7,
                     height: 7,
                     borderRadius: '50%',
-                    background: '#14A850',
+                    background: 'var(--ap-positive)',
                     display: 'inline-block',
                   }}
                   title="Custom background set"
@@ -113,7 +113,7 @@ export const LoginBackgroundSettings: React.FC = () => {
         })}
       </div>
 
-      <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#334155', marginBottom: '0.45rem' }}>
+      <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ap-ink)', marginBottom: '0.45rem' }}>
         Background Image for {LOGIN_ROLES.find((r) => r.id === selectedRole)?.label ?? selectedRole}
       </div>
       <ImageUpload
@@ -128,8 +128,8 @@ export const LoginBackgroundSettings: React.FC = () => {
           onClick={() => handleSave()}
           style={{
             padding: '0.55rem 1.15rem',
-            background: '#0072BC',
-            color: '#FFFFFF',
+            background: 'var(--ap-primary)',
+            color: 'var(--ap-ink)',
             border: 'none',
             borderRadius: 7,
             fontWeight: 600,
@@ -147,8 +147,8 @@ export const LoginBackgroundSettings: React.FC = () => {
             style={{
               padding: '0.55rem 1rem',
               background: '#FFFFFF',
-              color: '#818285',
-              border: '1px solid #E2E8F0',
+              color: 'var(--ap-muted)',
+              border: '1px solid var(--ap-border)',
               borderRadius: 7,
               fontWeight: 600,
               cursor: 'pointer',
@@ -163,8 +163,8 @@ export const LoginBackgroundSettings: React.FC = () => {
             style={{
               fontSize: '0.8rem',
               fontWeight: 600,
-              color: toast.ok ? '#14A850' : '#B91C1C',
-              background: toast.ok ? '#E8F7EE' : '#FEF2F2',
+              color: toast.ok ? 'var(--ap-positive)' : '#B91C1C',
+              background: toast.ok ? 'var(--ap-positive-soft)' : '#FEF2F2',
               padding: '4px 10px',
               borderRadius: 6,
             }}

@@ -20,7 +20,7 @@ const S = {
   select:   { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.88rem', outline: 'none', background: V1.surface, boxSizing: 'border-box' as const, color: V1.ink } as const,
   textarea: { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.border}`, borderRadius: 6, fontSize: '0.88rem', minHeight: 120, resize: 'vertical' as const, outline: 'none', boxSizing: 'border-box' as const, color: V1.ink } as const,
   footer:   { padding: '1.25rem 1.75rem', borderTop: `1px solid ${V1.slateSoft}`, display: 'flex', gap: '0.75rem', alignItems: 'center' } as const,
-  save:     { padding: '0.62rem 1.5rem', background: V1.blue, color: '#FFFFFF', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
+  save:     { padding: '0.62rem 1.5rem', background: V1.blue, color: 'var(--ap-ink)', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
   cancel:   { padding: '0.62rem 1.2rem', background: V1.surface, color: V1.ink, border: `1px solid ${V1.border}`, borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem' } as const,
   toast:    (ok: boolean): React.CSSProperties => ({
     padding: '0.65rem 1rem', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600,
@@ -113,11 +113,11 @@ export default function PropertyForm() {
           {/* Core details */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Core Details</p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div style={S.full}>
                 <label style={S.label}>Property Serial Number *</label>
                 <input style={S.input} value={form.serial_number} onChange={e => set('serial_number', e.target.value.trim())} required maxLength={50} placeholder="e.g. AP-KBL-0001" />
-                <small style={{ display: 'block', marginTop: 5, color: '#64748b' }}>Unique reference customers can use to find this property.</small>
+                <small style={{ display: 'block', marginTop: 5, color: 'var(--ap-muted)' }}>Unique reference customers can use to find this property.</small>
               </div>
               <div style={S.full}>
                 <label style={S.label}>Title *</label>
@@ -159,7 +159,7 @@ export default function PropertyForm() {
           {/* Specs */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Specifications</p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div>
                 <label style={S.label}>Bedrooms</label>
                 <input style={S.input} type="number" min={0} value={form.beds ?? ''} onChange={e => set('beds', e.target.value ? Number(e.target.value) : null)} placeholder="—" />
@@ -182,7 +182,7 @@ export default function PropertyForm() {
           {/* Gallery Images */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Photo Gallery (up to 8 images)</p>
-            <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--ap-muted)', marginBottom: '1rem' }}>
               These appear in the public gallery slider. Main image above is used as fallback if empty.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -223,10 +223,10 @@ export default function PropertyForm() {
           {/* Blueprints: 2D Floor Plan & 3D Plan */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Property Blueprints (Floor Plan & 3D Plan)</p>
-            <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--ap-muted)', marginBottom: '1rem' }}>
               Optional technical drawings (JPEG or PNG only). Shown in a dedicated Blueprint viewer on the property page and kept separate from the photo gallery.
             </p>
-            <div style={S.grid}>
+            <div className="admin-formGrid" style={S.grid}>
               <div>
                 <label style={S.label}>2D Floor Plan (JPEG / PNG)</label>
                 <ImageUpload
@@ -260,7 +260,7 @@ export default function PropertyForm() {
           {/* Video URL */}
           <div style={{ ...S.section, ...S.divider }}>
             <p style={S.secTitle}>Video Tour URL</p>
-            <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.75rem' }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--ap-muted)', marginBottom: '0.75rem' }}>
               YouTube, Vimeo, or direct MP4 link. Shown as embedded player on property page.
             </p>
             <input

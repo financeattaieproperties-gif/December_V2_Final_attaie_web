@@ -45,7 +45,7 @@ export function OverviewAnalyticsStrip({ activeRole, leads, followups, language 
   const fa = language === "fa";
   if (activeRole === "sales") {
     const result = observedFollowupCompliance(followups);
-    return <section className="panel" style={{ marginBottom: 16 }}>
+    return <section className="panel observed-analytics" style={{ marginBottom: 16 }}>
       <h2>{fa ? "رعایت مهلت پیگیری" : "Follow-up compliance"}</h2>
       <p>{fa ? "پیگیری‌های در انتظار شامل درصد نیست." : "Pending follow-ups are excluded from the percentage."}</p>
       <strong style={{fontVariantNumeric:"tabular-nums",fontSize:28}}>{result.percent === null ? "—" : `${result.percent}%`}</strong>
@@ -55,10 +55,10 @@ export function OverviewAnalyticsStrip({ activeRole, leads, followups, language 
   if (!["manager", "ceo", "callcenter"].includes(activeRole)) return null;
   const distribution = observedLeadDistribution(leads);
   const labels: Record<string,string> = fa ? {draft:"پیش‌نویس",active:"فعال",closed:"معامله بسته‌شده",lost:"از دست‌رفته"} : {draft:"Draft",active:"Active",closed:"Deal closed",lost:"Lost"};
-  return <section className="panel" style={{marginBottom:16}}>
-    <h2>{fa ? "وضعیت سرنخ‌های بارگذاری‌شده" : "Loaded lead snapshot"}</h2>
-    <p>{fa ? "فقط رکوردهای بارگذاری‌شده؛ مجموع تمام شعب، درآمد یا موجودی ملک نیست." : "Loaded records only; not a complete branch total, revenue or property inventory."}</p>
+  return <section className="panel observed-analytics" style={{marginBottom:16}}>
+    <h2>{fa ? "فعالیت سرنخ‌ها" : "Lead activity"}</h2>
+    <p>{fa ? "خلاصهٔ رکوردهای همین نما." : "Summary of the records in this view."}</p>
     <div style={{display:"flex",flexWrap:"wrap",gap:24}}>{distribution.map(({status,count}: {status:string;count:number}) => <div key={status}><span>{labels[status]}</span><strong style={{display:"block",fontSize:24,fontVariantNumeric:"tabular-nums"}}>{count}</strong></div>)}</div>
-    <p>{fa ? "داده تاریخی تأییدشده در دسترس نیست." : "Verified historical series is unavailable."}</p>
+    <p>{fa ? "مقایسهٔ تاریخی در دسترس نیست." : "No historical comparison available."}</p>
   </section>;
 }

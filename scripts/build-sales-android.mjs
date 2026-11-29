@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { staffReactResolve } from './staff-react-resolve.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const androidRoot = path.join(root, 'sales-android');
@@ -19,6 +20,7 @@ await build({
   publicDir: false,
   root: path.join(root, 'apps/staff'),
   plugins: [react()],
+  resolve: staffReactResolve,
   base: './',
   define: {
     __STAFF_ROLE__: JSON.stringify('sales'),

@@ -265,15 +265,15 @@ export function DateRangePicker({
       const isCellHovered = hoveredDayKey === dayKey && !isDisabled;
 
       let bg = "transparent";
-      let fg = "#1E293B";
+      let fg = "var(--ap-ink)";
       let radius: string | number = 6;
       let weight = 500;
       let boxShadow = "none";
 
       if (isDisabled) {
-        fg = "#CBD5E1";
+        fg = "var(--ap-border)";
       } else if (isSelectedEdge) {
-        bg = "#0072BC";
+        bg = "var(--ap-primary)";
         fg = "#FFFFFF";
         weight = 700;
         if (isStart && isEnd) {
@@ -286,19 +286,19 @@ export function DateRangePicker({
           radius = 6;
         }
       } else if (isRangeHighlight) {
-        bg = "#E6F2FA";
-        fg = "#0072BC";
+        bg = "var(--ap-primary-soft)";
+        fg = "var(--ap-primary)";
         weight = 600;
         radius = 0;
       } else if (isCellHovered) {
-        bg = "#F1F5F9";
-        fg = "#0072BC";
+        bg = "var(--ap-canvas)";
+        fg = "var(--ap-primary)";
       }
 
       if (isToday && !isSelectedEdge) {
-        boxShadow = "inset 0 0 0 1.5px #14A850";
+        boxShadow = "inset 0 0 0 1.5px var(--ap-positive)";
         if (!isRangeHighlight) {
-          fg = "#14A850";
+          fg = "var(--ap-positive)";
           weight = 700;
         }
       }
@@ -357,7 +357,7 @@ export function DateRangePicker({
                 width: 4,
                 height: 4,
                 borderRadius: "50%",
-                background: isSelectedEdge ? "#FFFFFF" : "#14A850",
+                background: isSelectedEdge ? "#FFFFFF" : "var(--ap-positive)",
               }}
             />
           )}
@@ -372,7 +372,7 @@ export function DateRangePicker({
             textAlign: "center",
             fontWeight: 700,
             fontSize: 13,
-            color: "#1E293B",
+            color: "var(--ap-ink)",
             marginBottom: 10,
             letterSpacing: "-0.1px",
           }}
@@ -389,7 +389,7 @@ export function DateRangePicker({
             textAlign: "center",
             fontSize: 11,
             fontWeight: 600,
-            color: "#818285",
+            color: "var(--ap-muted)",
             marginBottom: 6,
             justifyContent: "center",
           }}
@@ -465,10 +465,10 @@ export function DateRangePicker({
           borderRadius: 8,
           border:
             isOpen || hasSelection
-              ? "1px solid #0072BC"
-              : "1px solid #E2E8F0",
-          background: hasSelection ? "#E6F2FA" : "#FFFFFF",
-          color: hasSelection ? "#0072BC" : "#1E293B",
+              ? "1px solid var(--ap-primary)"
+              : "1px solid var(--ap-border)",
+          background: hasSelection ? "var(--ap-primary-soft)" : "#FFFFFF",
+          color: hasSelection ? "var(--ap-primary)" : "var(--ap-ink)",
           display: "inline-flex",
           alignItems: "center",
           gap: 8,
@@ -477,7 +477,7 @@ export function DateRangePicker({
           fontVariantNumeric: "tabular-nums",
           cursor: "pointer",
           whiteSpace: "nowrap",
-          boxShadow: isOpen ? "0 0 0 3px rgba(0, 114, 188, 0.14)" : "none",
+          boxShadow: isOpen ? "0 0 0 3px rgba(41, 143, 206, 0.14)" : "none",
           transition:
             "border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease",
         }}
@@ -485,17 +485,17 @@ export function DateRangePicker({
         <CalendarIcon
           size={15}
           style={{
-            color: isOpen || hasSelection ? "#0072BC" : "#818285",
+            color: isOpen || hasSelection ? "var(--ap-primary)" : "var(--ap-muted)",
             flexShrink: 0,
           }}
         />
         <span
           style={{
             color: hasSelection
-              ? "#0072BC"
+              ? "var(--ap-primary)"
               : isOpen
-              ? "#1E293B"
-              : "#475569",
+              ? "var(--ap-ink)"
+              : "var(--ap-muted)",
           }}
         >
           {displayText}
@@ -520,8 +520,8 @@ export function DateRangePicker({
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              background: "rgba(0, 114, 188, 0.12)",
-              color: "#0072BC",
+              background: "rgba(41, 143, 206, 0.12)",
+              color: "var(--staff-link)",
               cursor: "pointer",
             }}
           >
@@ -547,13 +547,13 @@ export function DateRangePicker({
               ...popoverPlacementStyle,
               zIndex: 100,
               background: "#FFFFFF",
-              border: "1px solid #E2E8F0",
+              border: "1px solid var(--ap-border)",
               borderRadius: 12,
-              boxShadow: "0 12px 32px rgba(15, 23, 42, 0.12)",
+              boxShadow: "0 12px 32px rgba(23, 26, 31, 0.12)",
               padding: 16,
               minWidth: 560,
               maxWidth: "calc(100vw - 28px)",
-              color: "#1E293B",
+              color: "var(--ap-ink)",
             }}
           >
             {/* Presets Top Pill Row */}
@@ -566,7 +566,7 @@ export function DateRangePicker({
                   gap: 6,
                   paddingBottom: 12,
                   marginBottom: 12,
-                  borderBottom: "1px solid #E2E8F0",
+                  borderBottom: "1px solid var(--ap-border)",
                 }}
               >
                 <span
@@ -575,7 +575,7 @@ export function DateRangePicker({
                     fontWeight: 700,
                     letterSpacing: "0.7px",
                     textTransform: "uppercase",
-                    color: "#818285",
+                    color: "var(--ap-muted)",
                     marginInlineEnd: 4,
                   }}
                 >
@@ -598,18 +598,18 @@ export function DateRangePicker({
                         padding: "0 10px",
                         borderRadius: 6,
                         border: active
-                          ? "1px solid #0072BC"
-                          : "1px solid #E2E8F0",
+                          ? "1px solid var(--ap-primary)"
+                          : "1px solid var(--ap-border)",
                         background: active
-                          ? "#E6F2FA"
+                          ? "var(--ap-primary-soft)"
                           : hovered
-                          ? "#F8FAFC"
+                          ? "var(--ap-canvas)"
                           : "#FFFFFF",
                         color: active
-                          ? "#0072BC"
+                          ? "var(--ap-primary)"
                           : hovered
-                          ? "#0072BC"
-                          : "#475569",
+                          ? "var(--ap-primary)"
+                          : "var(--ap-muted)",
                         fontSize: 11,
                         fontWeight: active ? 700 : 600,
                         cursor: "pointer",
@@ -652,9 +652,9 @@ export function DateRangePicker({
                   minHeight: 30,
                   padding: 0,
                   borderRadius: 7,
-                  border: "1px solid #E2E8F0",
+                  border: "1px solid var(--ap-border)",
                   background: "#FFFFFF",
-                  color: "#475569",
+                  color: "var(--ap-muted)",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -668,7 +668,7 @@ export function DateRangePicker({
                 style={{
                   fontSize: 11,
                   fontWeight: 600,
-                  color: "#818285",
+                  color: "var(--ap-muted)",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -694,9 +694,9 @@ export function DateRangePicker({
                   minHeight: 30,
                   padding: 0,
                   borderRadius: 7,
-                  border: "1px solid #E2E8F0",
+                  border: "1px solid var(--ap-border)",
                   background: "#FFFFFF",
-                  color: "#475569",
+                  color: "var(--ap-muted)",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -730,7 +730,7 @@ export function DateRangePicker({
                 gap: 12,
                 paddingTop: 12,
                 marginTop: 12,
-                borderTop: "1px solid #E2E8F0",
+                borderTop: "1px solid var(--ap-border)",
                 flexWrap: "wrap",
               }}
             >
@@ -738,7 +738,7 @@ export function DateRangePicker({
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
-                  color: hasSelection ? "#1E293B" : "#818285",
+                  color: hasSelection ? "var(--ap-ink)" : "var(--ap-muted)",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -768,9 +768,9 @@ export function DateRangePicker({
                       minHeight: 32,
                       padding: "0 12px",
                       borderRadius: 7,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--ap-border)",
                       background: "#FFFFFF",
-                      color: "#475569",
+                      color: "var(--ap-muted)",
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: "pointer",
@@ -788,9 +788,9 @@ export function DateRangePicker({
                     minHeight: 32,
                     padding: "0 14px",
                     borderRadius: 7,
-                    border: "1px solid #0072BC",
-                    background: "#0072BC",
-                    color: "#FFFFFF",
+                    border: "1px solid var(--ap-primary)",
+                    background: "var(--ap-primary)",
+                    color: "var(--ap-ink)",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,

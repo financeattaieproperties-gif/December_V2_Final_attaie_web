@@ -23,8 +23,8 @@ const S = {
     background: '#FFFFFF',
     borderRadius: 10,
     padding: '1.35rem 1.5rem',
-    color: '#1E293B',
-    border: '1px solid #E2E8F0',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     marginBottom: '1.5rem',
   } as const,
   topBar: {
@@ -45,7 +45,7 @@ const S = {
   overline: {
     fontSize: '0.7rem',
     fontWeight: 700,
-    color: '#818285',
+    color: 'var(--ap-muted)',
     textTransform: 'uppercase' as const,
     letterSpacing: 1.1,
     margin: 0,
@@ -58,19 +58,19 @@ const S = {
     fontWeight: 700,
     padding: '0.18rem 0.6rem',
     borderRadius: 6,
-    background: ok ? '#E8F7EE' : '#FEF2F2',
-    color: ok ? '#14A850' : '#B91C1C',
+    background: ok ? 'var(--ap-positive-soft)' : '#FEF2F2',
+    color: ok ? 'var(--ap-positive)' : '#B91C1C',
     border: ok ? '1px solid #BBF7D0' : '1px solid #FECACA',
   }),
   heading: {
     fontSize: '1.05rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     margin: 0,
   } as const,
   subText: {
     fontSize: '0.8rem',
-    color: '#818285',
+    color: 'var(--ap-muted)',
     marginTop: '0.2rem',
     marginBottom: 0,
   } as const,
@@ -83,8 +83,8 @@ const S = {
   btnGhost: {
     padding: '0.45rem 0.85rem',
     background: '#FFFFFF',
-    color: '#1E293B',
-    border: '1px solid #E2E8F0',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     fontSize: '0.78rem',
     fontWeight: 600,
@@ -96,8 +96,8 @@ const S = {
   } as const,
   btnGold: {
     padding: '0.48rem 0.95rem',
-    background: '#0072BC',
-    color: '#FFFFFF',
+    background: 'var(--ap-primary)',
+    color: 'var(--ap-ink)',
     border: 'none',
     borderRadius: 8,
     fontSize: '0.78rem',
@@ -114,8 +114,8 @@ const S = {
     marginBottom: '1.1rem',
   } as const,
   kpiCard: {
-    background: '#F8FAFC',
-    border: '1px solid #E2E8F0',
+    background: 'var(--ap-canvas)',
+    border: '1px solid var(--ap-border)',
     borderRadius: 8,
     padding: '0.95rem 1.1rem',
     fontVariantNumeric: 'tabular-nums',
@@ -123,7 +123,7 @@ const S = {
   kpiLabel: {
     fontSize: '0.7rem',
     fontWeight: 700,
-    color: '#818285',
+    color: 'var(--ap-muted)',
     textTransform: 'uppercase' as const,
     letterSpacing: 0.7,
     marginBottom: '0.35rem',
@@ -131,7 +131,7 @@ const S = {
   kpiMainValue: {
     fontSize: '1.65rem',
     fontWeight: 800,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     lineHeight: 1.15,
     display: 'flex',
     alignItems: 'baseline',
@@ -141,22 +141,22 @@ const S = {
   kpiTimestampValue: {
     fontSize: '1.05rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     lineHeight: 1.3,
   } as const,
   kpiMeta: {
     fontSize: '0.74rem',
-    color: '#818285',
+    color: 'var(--ap-muted)',
     marginTop: '0.3rem',
   } as const,
   progressWrap: {
-    background: '#F1F5F9',
+    background: 'var(--ap-canvas)',
     borderRadius: 999,
     height: 8,
     overflow: 'hidden',
     display: 'flex',
     marginBottom: '0.75rem',
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
   } as const,
   breakdownRow: {
     display: 'grid',
@@ -166,10 +166,10 @@ const S = {
   breakdownChip: (active: boolean): React.CSSProperties => ({
     padding: '0.55rem 0.75rem',
     borderRadius: 8,
-    background: active ? '#E6F2FA' : '#FFFFFF',
+    background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
     border: active
-      ? '1px solid #0072BC'
-      : '1px solid #E2E8F0',
+      ? '1px solid var(--ap-primary)'
+      : '1px solid var(--ap-border)',
     cursor: 'pointer',
     display: 'flex',
     justifyContent: 'space-between',
@@ -179,7 +179,7 @@ const S = {
   chipLabel: {
     fontSize: '0.74rem',
     fontWeight: 600,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     display: 'flex',
     alignItems: 'center',
     gap: '0.4rem',
@@ -187,7 +187,7 @@ const S = {
   chipCount: {
     fontSize: '0.88rem',
     fontWeight: 800,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     fontVariantNumeric: 'tabular-nums',
   } as const,
   errorBox: {
@@ -293,31 +293,31 @@ export default function SitemapStatusWidget({
       key: 'properties',
       label: 'Properties',
       count: statusData?.counts?.properties ?? 0,
-      color: '#0072BC',
+      color: 'var(--admin-link)',
     },
     {
       key: 'projects',
       label: 'Projects',
       count: statusData?.counts?.projects ?? 0,
-      color: '#14A850',
+      color: 'var(--admin-positive-text)',
     },
     {
       key: 'careers',
       label: 'Careers',
       count: statusData?.counts?.careers ?? 0,
-      color: '#005E9B',
+      color: 'var(--admin-link)',
     },
     {
       key: 'agents',
       label: 'Agents',
       count: statusData?.counts?.agents ?? 0,
-      color: '#818285',
+      color: 'var(--ap-muted)',
     },
     {
       key: 'static',
       label: 'Core Pages',
       count: statusData?.counts?.static ?? 0,
-      color: '#CBD5E1',
+      color: 'var(--admin-control-border)',
     },
   ];
 
@@ -389,15 +389,15 @@ export default function SitemapStatusWidget({
             cursor: onSelectCategory ? 'pointer' : 'default',
             border:
               selectedCategory === 'all'
-                ? '1px solid #0072BC'
-                : '1px solid #E2E8F0',
+                ? '1px solid var(--ap-primary)'
+                : '1px solid var(--ap-border)',
           }}
           onClick={() => onSelectCategory?.('all')}
         >
           <div style={S.kpiLabel}>Total Indexed URLs</div>
           <div style={S.kpiMainValue}>
             <span>{loading && !statusData ? '—' : totalUrls.toLocaleString()}</span>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748B' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ap-muted)' }}>
               URLs in sitemap.xml
             </span>
           </div>
@@ -419,10 +419,10 @@ export default function SitemapStatusWidget({
           <div style={S.kpiMeta}>
             {statusData?.generated_at ? (
               <>
-                <span style={{ color: '#14A850', fontWeight: 600 }}>
+                <span style={{ color: 'var(--admin-positive-text)', fontWeight: 600 }}>
                   {formatRelativeTime(statusData.generated_at)}
                 </span>{' '}
-                • <code style={{ fontSize: '0.7rem', color: '#818285' }}>{statusData.generated_at}</code>
+                • <code style={{ fontSize: '0.7rem', color: 'var(--ap-muted)' }}>{statusData.generated_at}</code>
               </>
             ) : (
               'Awaiting initial crawl'
@@ -437,7 +437,7 @@ export default function SitemapStatusWidget({
             style={{
               fontSize: '0.84rem',
               fontWeight: 600,
-              color: '#1E293B',
+              color: 'var(--ap-ink)',
               wordBreak: 'break-all',
               lineHeight: 1.35,
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',

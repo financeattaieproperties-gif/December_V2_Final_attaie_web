@@ -172,9 +172,9 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
   };
 
   const dropZone: React.CSSProperties = {
-    border: `2px dashed ${dragging ? '#0072BC' : value ? '#14A850' : '#E2E8F0'}`,
+    border: `2px dashed ${dragging ? 'var(--ap-primary)' : value ? 'var(--ap-positive)' : 'var(--ap-border)'}`,
     borderRadius: 10,
-    background: dragging ? '#E6F2FA' : value ? '#E8F7EE' : '#F8FAFC',
+    background: dragging ? 'var(--ap-primary-soft)' : value ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
     transition: 'all .2s',
     overflow: 'hidden',
   };
@@ -194,7 +194,7 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
           <img
             src={value}
             alt="preview"
-            style={{ width: '100%', maxHeight: 240, objectFit: isBlueprint ? 'contain' : 'cover', background: isBlueprint ? '#f8fafc' : undefined, display: 'block' }}
+            style={{ width: '100%', maxHeight: 240, objectFit: isBlueprint ? 'contain' : 'cover', background: isBlueprint ? 'var(--ap-canvas)' : undefined, display: 'block' }}
           />
           <button
             type="button"
@@ -229,17 +229,17 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
         />
 
         {uploading ? (
-          <p style={{ color: '#818285', fontSize: '0.9rem', margin: 0 }}>Optimizing & uploading… {progress}%</p>
+          <p style={{ color: 'var(--ap-muted)', fontSize: '0.9rem', margin: 0 }}>Optimizing & uploading… {progress}%</p>
         ) : (
           <>
-            <p style={{ color: '#818285', fontSize: '0.85rem', marginBottom: '0.6rem' }}>
+            <p style={{ color: 'var(--ap-muted)', fontSize: '0.85rem', marginBottom: '0.6rem' }}>
               {value ? 'Drag a new image to replace, or' : 'Drag & drop an image here, or'}
             </p>
             <button
               type="button"
               onClick={isElectron ? openNativeDialog : () => inputRef.current?.click()}
               style={{
-                padding: '0.5rem 1.4rem', background: '#0072BC', color: '#FFFFFF',
+                padding: '0.5rem 1.4rem', background: 'var(--ap-primary)', color: 'var(--ap-ink)',
                 border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600,
               }}
             >
@@ -247,7 +247,7 @@ export default function ImageUpload({ value, onChange, purpose }: Props) {
                 ? (value ? 'Replace Image' : 'Browse Files')
                 : (value ? 'Choose Different Image' : 'Browse Files')}
             </button>
-            <p style={{ color: '#818285', fontSize: '0.75rem', marginTop: '0.5rem' }}>
+            <p style={{ color: 'var(--ap-muted)', fontSize: '0.75rem', marginTop: '0.5rem' }}>
               {isBlueprint ? 'JPEG · PNG · WebP · auto-optimized (up to 15 MB)' : 'JPEG · PNG · WebP · GIF · auto-optimized (up to 15 MB)'}
             </p>
           </>

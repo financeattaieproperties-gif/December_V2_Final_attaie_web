@@ -94,7 +94,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
 
   return (
     <div
-      className="fixed inset-0 z-[110] bg-brand-navy/75 backdrop-blur-xs p-4 flex items-center justify-center"
+      className="fixed inset-0 z-[110] bg-brand-navy/75 p-4 flex items-center justify-center"
       role="presentation"
       onMouseDown={onClose}
     >
@@ -104,7 +104,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
         aria-modal="true"
         aria-labelledby="visit-title"
         onMouseDown={(event) => event.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl bg-white p-6 sm:p-8 shadow-brand-xl"
+        className="ap-ui-panel w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
@@ -134,7 +134,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 px-5 py-3 rounded-xl bg-brand-navy text-white font-semibold hover:bg-brand-navy-light transition-colors"
+              className="ap-ui-secondary mt-6"
             >
               {t('visitDialog.closeBtn')}
             </button>
@@ -149,7 +149,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
                 minLength={2}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3"
+                className="ap-ui-input mt-1.5 w-full"
               />
             </label>
             <label className="block text-sm font-semibold text-brand-navy">
@@ -160,7 +160,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="07XX XXX XXXX"
-                className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3"
+                className="ap-ui-input mt-1.5 w-full"
               />
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -180,7 +180,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
                       setError('');
                     }
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3"
+                  className="ap-ui-input mt-1.5 w-full"
                 />
               </label>
               <label className="block text-sm font-semibold text-brand-navy">
@@ -188,7 +188,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
                 <select
                   value={time}
                   onChange={(event) => setTime(event.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3"
+                  className="ap-ui-input mt-1.5 w-full"
                 >
                   {slots.map((slot) => (
                     <option key={slot}>{slot}</option>
@@ -206,7 +206,7 @@ export function VisitRequestDialog({ target, onClose }: { target: VisitTarget; o
             <button
               type="submit"
               disabled={status === 'sending' || friday}
-              className="w-full rounded-xl bg-brand-gold px-5 py-3 font-bold text-white hover:bg-brand-gold-dark transition-colors disabled:opacity-50"
+              className="ap-ui-primary w-full disabled:opacity-50"
             >
               <Phone size={17} className="inline mx-2" />
               {status === 'sending' ? t('visitDialog.sending') : t('visitDialog.submitBtn')}

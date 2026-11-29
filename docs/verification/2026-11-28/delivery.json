@@ -1,0 +1,58 @@
+{
+  "target": "https://website.attaieproperties.com",
+  "branch": "feature/customer-android-production-prep-20261128",
+  "checks": {
+    "final-android-delivery": {
+      "passed": true,
+      "finishedAt": "2026-11-29T08:26:54.080Z"
+    },
+    "final-sales-android": {
+      "passed": true,
+      "finishedAt": "2026-11-29T08:19:01.682Z"
+    },
+    "final-package": {
+      "passed": true,
+      "finishedAt": "2026-11-29T08:18:15.819Z"
+    },
+    "final-public-screens": {
+      "passed": true,
+      "finishedAt": "2026-11-29T08:16:25.852Z"
+    },
+    "final-regression-rerun": {
+      "passed": true,
+      "finishedAt": "2026-11-29T08:20:32.341Z"
+    }
+  },
+  "screenshots": {
+    "admin": 50,
+    "android": 48,
+    "customer-web": 25,
+    "staff": 127,
+    "website": 28
+  },
+  "artifacts": [
+    {
+      "path": "releases/manual-staging-dashboard-completion-20261129T081340Z/UPLOAD-WEBSITE-CONTENTS.zip",
+      "bytes": 18583105,
+      "sha256": "d041f6af396339da09d6834acfadf85c43242dbc897003d842c315cfa4b4c84d"
+    },
+    {
+      "path": "releases/manual-staging-dashboard-completion-20261129T081340Z/UPLOAD-PRIVATE-OUTSIDE-WEBROOT.zip",
+      "bytes": 61980,
+      "sha256": "defec21c560fd51ea4eaf6dba778fb2354bdf4449e4a1e5feb2d6850f88729c9"
+    },
+    {
+      "path": "releases/manual-staging-dashboard-completion-20261129T081340Z/ATTAIE-CUSTOMER-DEBUG.apk",
+      "bytes": 18429037,
+      "sha256": "7328ede78cd6ed95078ac7714b141ef3dc6c5197e94f45d948151b9eb7dd7125"
+    },
+    {
+      "path": "releases/manual-staging-dashboard-completion-20261129T081340Z/ATTAIE-SALES-DEBUG.apk",
+      "bytes": 8886487,
+      "sha256": "d1cb847e905b816d6b96e4a764ecee70a54a1821e8303972a76480b2b7f63c82"
+    }
+  ],
+  "hostedDeploymentVerified": false,
+  "physicalDeviceVerified": false,
+  "releaseSigningVerified": false
+}

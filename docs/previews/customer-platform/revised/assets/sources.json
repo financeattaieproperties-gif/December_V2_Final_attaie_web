@@ -1,0 +1,82 @@
+[
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "courtyard.jpg",
+      "bytes": 409252,
+      "source": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=85"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "residence.jpg",
+      "bytes": 545064,
+      "source": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "interior.jpg",
+      "bytes": 121845,
+      "source": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "commercial.jpg",
+      "bytes": 473463,
+      "source": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "inter.ttf",
+      "bytes": 876576,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "manrope.ttf",
+      "bytes": 164700,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "vazirmatn.ttf",
+      "bytes": 241328,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/vazirmatn/Vazirmatn%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "inter-OFL.txt",
+      "bytes": 4377,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "manrope-OFL.txt",
+      "bytes": 4387,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "name": "vazirmatn-OFL.txt",
+      "bytes": 4391,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/vazirmatn/OFL.txt"
+    }
+  }
+]

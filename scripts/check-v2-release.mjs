@@ -9,13 +9,13 @@ const evidence=path.join(candidate,'local-smoke');fs.mkdirSync(evidence,{recursi
 const browser=await chromium.launch({headless:true,channel:'msedge'});
 const results=[];
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
-for(const width of [375,768,1024,1440])for(const route of ['/','/admin/','/callcenter/','/sales/','/sales-leader/','/management/','/finance/','/marketing/','/engineering/','/ceo/']){
+for(const width of [375,768,1024,1440])for(const route of ['/','/customer/','/admin/','/callcenter/','/sales/','/sales-leader/','/management/','/finance/','/marketing/','/engineering/','/ceo/']){
  const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
  const page=await context.newPage(); const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await context.route('**/*',async intercepted=>{
   const url=new URL(intercepted.request().url());
   if(url.origin!=='http://127.0.0.1:47891')return intercepted.abort();
-  if(url.pathname.includes('/api/')||url.pathname.includes('/staff-api/'))return intercepted.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{message:'Local smoke: backend unavailable.'}})});
+  if(url.pathname.includes('/api/')||url.pathname.includes('/staff-api/')||url.pathname.includes('/customer-api/'))return intercepted.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{message:'Local smoke: backend unavailable.'}})});
   let file=path.resolve(dist,'.'+decodeURIComponent(url.pathname));
   if(!file.startsWith(dist+path.sep)&&file!==dist)return intercepted.abort();
   if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');

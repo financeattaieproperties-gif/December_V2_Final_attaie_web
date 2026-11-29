@@ -286,8 +286,8 @@ export function CrmRecordsWorkspace({
                 height: 6,
                 borderRadius: 6,
                 overflow: "hidden",
-                background: "#F1F5F9",
-                border: "1px solid #E2E8F0",
+                background: "var(--ap-canvas)",
+                border: "1px solid var(--ap-border)",
                 marginBottom: 12,
               }}
               aria-label="Pipeline status distribution bar"
@@ -296,7 +296,7 @@ export function CrmRecordsWorkspace({
                 <div
                   style={{
                     width: `${Math.max(4, leadsPipelineSummary.percentages.activePct)}%`,
-                    background: "#0072BC",
+                    background: "var(--ap-primary)",
                   }}
                   title={`Active: ${leadsPipelineSummary.active} (${leadsPipelineSummary.percentages.activePct}%)`}
                 />

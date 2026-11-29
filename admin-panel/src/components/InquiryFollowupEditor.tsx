@@ -13,7 +13,7 @@ export function inquiryTime(value?: string | null): string {
   return value ? value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z') : '';
 }
 
-const inputStyle = { width:'100%', minHeight:44, padding:'0.65rem', border:'1px solid #E2E8F0', borderRadius:6, background:'#FFFFFF', color:'#1E293B', font:'inherit', boxSizing:'border-box' as const };
+const inputStyle = { width:'100%', minHeight:44, padding:'0.65rem', border:'1px solid var(--ap-border)', borderRadius:6, background:'#FFFFFF', color:'var(--ap-ink)', font:'inherit', boxSizing:'border-box' as const };
 
 export default function InquiryFollowupEditor({
   inquiry,
@@ -61,8 +61,8 @@ export default function InquiryFollowupEditor({
     } catch (error) { setError(error instanceof Error ? error.message : t('saveError')); }
     finally { setSaving(false); }
   }
-  return <form onSubmit={submit} dir={localStorage.getItem('lang') === 'fa' ? 'rtl' : 'ltr'} style={{background:'#FFFFFF',border:'1px solid #E2E8F0',borderRadius:8,padding:'1rem',marginBlock:'1rem',display:'grid',gap:'0.85rem'}} aria-label={t('title')}>
-    <h2 style={{margin:0,fontSize:'1.1rem',color:'#1E293B'}}>{t('title')}: {inquiry.name}</h2>
+  return <form onSubmit={submit} dir={localStorage.getItem('lang') === 'fa' ? 'rtl' : 'ltr'} style={{background:'#FFFFFF',border:'1px solid var(--ap-border)',borderRadius:8,padding:'1rem',marginBlock:'1rem',display:'grid',gap:'0.85rem'}} aria-label={t('title')}>
+    <h2 style={{margin:0,fontSize:'1.1rem',color:'var(--ap-ink)'}}>{t('title')}: {inquiry.name}</h2>
     {inquiry.receipt_reference && <p dir="ltr" style={{overflowWrap:'anywhere',margin:0}}>{inquiry.receipt_reference}</p>}
     <label>{t('status')}<select value={status} onChange={event=>setStatus(event.target.value as typeof status)} style={inputStyle}>
       {(['new','in_progress','resolved'] as const).map(value=><option key={value} value={value}>{t(value)}</option>)}
@@ -80,14 +80,14 @@ export default function InquiryFollowupEditor({
       </label>
     )}
     {date && onRequestCalendarSync && (
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: '#475569', cursor: 'pointer' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: 'var(--ap-muted)', cursor: 'pointer' }}>
         <input type="checkbox" checked={syncCalendar} onChange={e => setSyncCalendar(e.target.checked)} />
         <span>Sync follow-up to assigned agent&rsquo;s Google Calendar</span>
       </label>
     )}
     {error && <p role="alert" style={{color:'#B91C1C',margin:0}}>{error} {t('conflictHint')}</p>}
     <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-      <button type="submit" disabled={saving} style={{...inputStyle,width:'auto',background:'#0072BC',borderColor:'#0072BC',color:'#FFFFFF',cursor:'pointer'}}>{t(saving?'saving':'save')}</button>
+      <button type="submit" disabled={saving} style={{...inputStyle,width:'auto',background:'var(--ap-primary)',borderColor:'var(--ap-primary)',color:'var(--ap-ink)',cursor:'pointer'}}>{t(saving?'saving':'save')}</button>
       <button type="button" onClick={onClose} disabled={saving} style={{...inputStyle,width:'auto',cursor:'pointer'}}>{t('close')}</button>
     </div>
   </form>;

@@ -120,7 +120,7 @@ function createErrorCollectors(page) {
     },
     assertClean(label) {
       assert.deepEqual(pageErrors, [], `[${label}] Unexpected pageerror: ${pageErrors.join(' | ')}`);
-      assert.deepEqual(consoleErrors, [], `[${label}] Unexpected console.error: ${consoleErrors.join(' | ')}`);
+      assert.deepEqual(consoleErrors, [], `[${label}] Unexpected console.error: ${consoleErrors.join(' | ')}; HTTP: ${httpErrors.join(' | ')}`);
       assert.deepEqual(httpErrors, [], `[${label}] Unexpected HTTP >=400: ${httpErrors.join(' | ')}`);
     },
   };
@@ -137,13 +137,23 @@ async function assertNoHorizontalOverflow(page, label) {
   );
 }
 
+async function fixtureContext(browser, options) {
+  const context = await browser.newContext(options);
+  await context.route('**/visual-config/read.php', route => route.fulfill({ json: {} }));
+  await context.route('**/api/vault.php**', route => route.fulfill({ json: { folders: [], files: [], breadcrumbs: [] } }));
+  return context;
+}
+
 async function run() {
+  const evidence = path.resolve(process.env.SCREENSHOT_DIRECTORY || 'test-results/staff/screens');
+  await fs.mkdir(evidence, { recursive: true });
   const browser = await chromium.launch({
     headless: true,
     executablePath: CHROMIUM_EXECUTABLE,
   });
 
   const report = {
+    scope: 'Local fictional preview role navigation and layout; hosted authentication and backend are separate checks.',
     baseUrl: BASE_URL,
     adminRoutesTested: [],
     loginPanelsTested: [],
@@ -154,8 +164,8 @@ async function run() {
     // -----------------------------------------------------------------------
     // 1. Admin CRM Panel (/admin/) — Login & All 11 Routes
     // -----------------------------------------------------------------------
-    {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    if (process.env.TEST_SKIP_ADMIN !== '1') {
+      const context = await fixtureContext(browser, { viewport: { width: 1440, height: 960 } });
       const page = await context.newPage();
       page.setDefaultTimeout(10000);
       const errors = createErrorCollectors(page);
@@ -208,7 +218,7 @@ async function run() {
     // 2. All 8 Staff Login Screens (without ?preview=1)
     // -----------------------------------------------------------------------
     {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const context = await fixtureContext(browser, { viewport: { width: 1280, height: 900 } });
       const page = await context.newPage();
       page.setDefaultTimeout(10000);
       const errors = createErrorCollectors(page);
@@ -227,14 +237,11 @@ async function run() {
 
         await page.goto(`${BASE_URL}${panel.path}`, { waitUntil: 'networkidle' });
         await page.locator(`[data-panel-id="${panel.panelId}"]`).waitFor();
-        await page.getByRole('heading', { name: panel.expectedHeading, exact: true }).waitFor();
-        const roleBoxText = await page.locator('.login-card').innerText();
-        assert.ok(
-          roleBoxText.includes(panel.expectedRoleText),
-          `[${panel.path}] Expected login role badge "${panel.expectedRoleText}", got: ${roleBoxText}`,
-        );
+        await page.getByRole('heading', { name: 'Welcome Back', exact: true }).waitFor();
+        await page.locator('.login-workspace-name', { hasText: panel.expectedHeading }).waitFor();
         await assertNoHorizontalOverflow(page, `login:${panel.path}`);
         errors.assertClean(`login:${panel.path}`);
+        await page.screenshot({ path: path.join(evidence, `${panel.panelId}-login.png`) });
         report.loginPanelsTested.push(panel.panelId);
         await page.unroute('**/staff-api/v1/session');
       }
@@ -247,7 +254,7 @@ async function run() {
     // 3. All 12 Active Roles Across Their Dedicated Panels (?preview=1)
     // -----------------------------------------------------------------------
     for (const target of ROLE_WORKSPACES) {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+      const context = await fixtureContext(browser, { viewport: { width: 1440, height: 960 } });
       const page = await context.newPage();
       page.setDefaultTimeout(10000);
       const errors = createErrorCollectors(page);
@@ -298,6 +305,7 @@ async function run() {
         await page.getByTestId(`nav-tab-${tabId}`).click();
         await page.getByRole('heading', { level: 1, name: TAB_LABELS[tabId], exact: true }).waitFor();
         await assertNoHorizontalOverflow(page, `${target.role}:${tabId}:1440`);
+        await page.screenshot({ path: path.join(evidence, `${target.role}-${tabId}-desktop.png`) });
       }
 
       // Visit Profile view
@@ -320,12 +328,13 @@ async function run() {
         await page.locator('.modal button[aria-label="Close"]').click();
       } else if (target.role === 'manager') {
         await page.getByTestId('nav-tab-projects').click();
-        await page.getByTestId('open-project-wizard-btn').click();
-        await page.getByTestId('wizard-step-1').waitFor();
-      } else if (target.role === 'ceo') {
-        await page.getByTestId('nav-tab-projects').click();
         await page.getByTestId('inventory-projects-section').waitFor();
         assert.equal(await page.getByTestId('open-project-wizard-btn').count(), 0);
+      } else if (target.role === 'ceo') {
+        await page.getByTestId('nav-tab-projects').click();
+        await page.getByTestId('open-project-wizard-btn').click();
+        await page.getByTestId('wizard-step-1').waitFor();
+        await page.getByTestId('open-project-wizard-btn').click();
       } else if (target.role === 'finance_manager') {
         await page.getByTestId('nav-tab-finance').click();
         await page.locator('h1', { hasText: 'Finance Ledger' }).waitFor();
@@ -346,6 +355,7 @@ async function run() {
         await page.getByTestId('staff-language-toggle').click();
         assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
         await assertNoHorizontalOverflow(page, `${target.role}:rtl:1440`);
+        await page.screenshot({ path: path.join(evidence, `${target.role}-rtl.png`) });
         await page.getByTestId('staff-language-toggle').click();
         assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
       }
@@ -358,6 +368,7 @@ async function run() {
         await page.getByTestId(`nav-tab-${layout.defaultPage}`).click();
       }
       await assertNoHorizontalOverflow(page, `${target.role}:${layout.defaultPage}:375`);
+      await page.screenshot({ path: path.join(evidence, `${target.role}-mobile.png`) });
 
       errors.assertClean(`${target.panelPath} role=${target.role}`);
       report.roleWorkspacesTested.push({
@@ -379,7 +390,7 @@ async function run() {
       JSON.stringify({ passed: true, timestamp: new Date().toISOString(), ...report }, null, 2),
       'utf8',
     );
-    console.log('\nALL PANELS & ALL ROLES VERIFIED SUCCESSFULLY.');
+    console.log('\nLocal fixture panel/role navigation and layout checks passed.');
   } finally {
     await browser.close();
   }

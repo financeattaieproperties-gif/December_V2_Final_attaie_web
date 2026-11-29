@@ -74,7 +74,7 @@ document.documentElement.dataset.staffRole =
       : "dashboard";
 
 export const base = panelSpec.basePath;
-registerSalesServiceWorker(panelSpec.panelId);
+registerSalesServiceWorker(panelSpec.panelId, import.meta.env.DEV);
 
 export const client: Client = isPreview
   ? await import("./preview").then((m) =>

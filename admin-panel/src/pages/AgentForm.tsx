@@ -11,7 +11,7 @@ const S = {
   title: V1_STYLES.title,
   card: V1_STYLES.card,
   section: { padding: '1.5rem' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '1rem' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 220px), 1fr))', gap: '1rem' },
   full: { gridColumn: '1 / -1' },
   label: { display: 'block', fontSize: '0.8rem', fontWeight: 600, color: V1.ink, marginBottom: '0.3rem' },
   input: { width: '100%', padding: '0.58rem 0.8rem', border: `1px solid ${V1.borderSoft}`, borderRadius: 6, fontSize: '0.88rem', boxSizing: 'border-box' as const, color: V1.ink, background: V1.surface },

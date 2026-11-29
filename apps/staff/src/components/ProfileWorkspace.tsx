@@ -56,7 +56,7 @@ export function ProfileWorkspace({
             style={{
               objectFit: "cover",
               borderRadius: "9999px",
-              border: "2px solid #E2E8F0",
+              border: "2px solid var(--ap-border)",
             }}
           />
         ) : (

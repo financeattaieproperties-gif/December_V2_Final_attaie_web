@@ -76,7 +76,7 @@ export const ClickToCallButton = ({ variant = 'button', className = '' }: Props)
         whileHover={{ scale: 1.04, y: -2 }}
         whileTap={{ scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-brand-navy text-white font-semibold text-sm hover:bg-brand-navy/90 transition-colors ${className}`}
+        className={`ap-ui-secondary inline-flex items-center gap-2.5 font-semibold text-sm hover:bg-brand-cream ${className}`}
         aria-label={t('callUs.button')}
       >
         <Phone size={18} strokeWidth={2.2} />
@@ -112,7 +112,7 @@ export const ClickToCallButton = ({ variant = 'button', className = '' }: Props)
               aria-label={t('callUs.title')}
               className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
             >
-              <div className="pointer-events-auto w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-3xl border border-white/60 p-8 shadow-2xl">
+              <div className="ap-ui-panel pointer-events-auto w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto p-6">
                 <div className="flex items-start justify-between mb-6">
                   <div className="w-12 h-12 rounded-2xl bg-brand-gold/15 border border-brand-gold/25 flex items-center justify-center shadow-xs">
                     <PhoneCall size={24} strokeWidth={2.2} className="text-brand-gold" />
@@ -193,7 +193,7 @@ export const ClickToCallButton = ({ variant = 'button', className = '' }: Props)
                         disabled={status === 'sending'}
                         whileHover={{ scale: status !== 'sending' ? 1.02 : 1 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full py-3.5 rounded-xl bg-brand-navy text-white font-bold text-sm disabled:opacity-60 flex items-center justify-center gap-2 transition-opacity"
+                        className="ap-ui-primary w-full text-sm disabled:opacity-60 flex items-center justify-center gap-2 transition-opacity"
                       >
                         <Phone size={17} strokeWidth={2.2} />
                         {status === 'sending' ? t('callUs.connecting') : t('callUs.dial')}

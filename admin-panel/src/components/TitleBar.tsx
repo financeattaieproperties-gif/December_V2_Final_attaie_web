@@ -7,7 +7,7 @@ const S = {
     alignItems: 'center',
     justifyContent: 'space-between',
     background: '#ffffff',
-    borderBottom: '1px solid #E2E8F0',
+    borderBottom: '1px solid var(--ap-border)',
     WebkitAppRegion: 'drag',
     flexShrink: 0,
     userSelect: 'none',
@@ -19,14 +19,14 @@ const S = {
     gap: '0.5rem',
     fontSize: '0.78rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     letterSpacing: 0.3,
   } as const,
   dot: {
     width: 8,
     height: 8,
     borderRadius: 3,
-    background: '#0072BC',
+    background: 'var(--ap-primary)',
     display: 'inline-block',
   } as const,
   controls: {
@@ -39,9 +39,9 @@ const S = {
     height: '100%',
     border: 'none',
     background: hover
-      ? type === 'close' ? '#B91C1C' : '#F1F5F9'
+      ? type === 'close' ? '#B91C1C' : 'var(--ap-canvas)'
       : 'transparent',
-    color: hover && type === 'close' ? '#fff' : '#818285',
+    color: hover && type === 'close' ? '#fff' : 'var(--ap-muted)',
     cursor: 'pointer',
     fontSize: type === 'close' ? '0.75rem' : '0.9rem',
     display: 'flex',
@@ -70,7 +70,7 @@ export default function TitleBar() {
     <div style={S.bar}>
       <div style={S.left}>
         <span style={S.dot} />
-        ATTAIE <span style={{ color: '#818285', marginLeft: 2 }}>ADMIN</span>
+        ATTAIE <span style={{ color: 'var(--ap-muted)', marginLeft: 2 }}>ADMIN</span>
       </div>
 
       <div style={S.controls}>

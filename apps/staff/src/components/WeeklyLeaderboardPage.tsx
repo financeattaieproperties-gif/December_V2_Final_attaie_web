@@ -167,7 +167,7 @@ export function WeeklyLeaderboardPage({
         data-testid="leaderboard-scoring-rules-banner"
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--ap-border)",
           padding: "16px 20px",
           display: "flex",
           flexWrap: "wrap",
@@ -182,8 +182,8 @@ export function WeeklyLeaderboardPage({
               width: 40,
               height: 40,
               borderRadius: 10,
-              background: "#E6F2FA",
-              color: "#0072BC",
+              background: "var(--ap-primary-soft)",
+              color: "var(--staff-link)",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
@@ -199,14 +199,14 @@ export function WeeklyLeaderboardPage({
                 fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "0.06em",
-                color: "#818285",
+                color: "var(--ap-muted)",
               }}
             >
               {isFa
                 ? "امتیازدهی هفتگی عملکرد کارمندان"
                 : "WEEKLY AGENT PERFORMANCE SCORING FORMULA"}
             </div>
-            <strong style={{ fontSize: 15, color: "#1E293B" }}>
+            <strong style={{ fontSize: 15, color: "var(--ap-ink)" }}>
               {isFa
                 ? "رتبه‌بندی شفاف بر اساس سرنخ‌ها، بازدیدهای مشتریان و معاملات بسته‌شده"
                 : "Transparent CRM-wide ranking based on leads, customer visits, and closed deals"}
@@ -230,16 +230,16 @@ export function WeeklyLeaderboardPage({
               gap: 6,
               padding: "6px 12px",
               borderRadius: 999,
-              background: "#F1F5F9",
-              border: "1px solid #E2E8F0",
-              color: "#1E293B",
+              background: "var(--ap-canvas)",
+              border: "1px solid var(--ap-border)",
+              color: "var(--ap-ink)",
               fontSize: 12.5,
               fontWeight: 600,
             }}
           >
-            <PhoneIncoming size={14} color="#0072BC" />
+            <PhoneIncoming size={14} color="var(--ap-primary)" />
             <span>{isFa ? "۱ سرنخ" : "1 Lead"} =</span>
-            <strong style={{ color: "#0072BC" }}>
+            <strong style={{ color: "var(--staff-link)" }}>
               {LEADERBOARD_POINTS.lead} {isFa ? "امتیاز" : "Point"}
             </strong>
           </span>
@@ -252,16 +252,16 @@ export function WeeklyLeaderboardPage({
               gap: 6,
               padding: "6px 12px",
               borderRadius: 999,
-              background: "#E6F2FA",
+              background: "var(--ap-primary-soft)",
               border: "1px solid #BAE6FD",
-              color: "#1E293B",
+              color: "var(--ap-ink)",
               fontSize: 12.5,
               fontWeight: 600,
             }}
           >
-            <Calendar size={14} color="#0072BC" />
+            <Calendar size={14} color="var(--ap-primary)" />
             <span>{isFa ? "۱ بازدید مشتری" : "1 Customer Visit"} =</span>
-            <strong style={{ color: "#0072BC" }}>
+            <strong style={{ color: "var(--staff-link)" }}>
               {LEADERBOARD_POINTS.visit} {isFa ? "امتیاز" : "Points"}
             </strong>
           </span>
@@ -274,16 +274,16 @@ export function WeeklyLeaderboardPage({
               gap: 6,
               padding: "6px 12px",
               borderRadius: 999,
-              background: "#E8F7EE",
+              background: "var(--ap-positive-soft)",
               border: "1px solid #BBF7D0",
-              color: "#1E293B",
+              color: "var(--ap-ink)",
               fontSize: 12.5,
               fontWeight: 600,
             }}
           >
-            <CheckCheck size={14} color="#14A850" />
+            <CheckCheck size={14} color="var(--ap-positive)" />
             <span>{isFa ? "۱ معامله موفق" : "1 Closed Deal"} =</span>
-            <strong style={{ color: "#14A850" }}>
+            <strong style={{ color: "var(--staff-positive-text)" }}>
               {LEADERBOARD_POINTS.deal} {isFa ? "امتیاز" : "Points"}
             </strong>
           </span>
@@ -301,9 +301,9 @@ export function WeeklyLeaderboardPage({
               ? `${isFa ? "پیشتاز" : "Top"}: ${leaderboard.totals.topAgent.agentName} (${leaderboard.totals.topAgent.totalScore} ${isFa ? "امتیاز" : "pts"})`
               : t("All active agents"),
             icon: Trophy,
-            color: "#0072BC",
-            badgeBg: "#E6F2FA",
-            badgeColor: "#0072BC",
+            color: "var(--staff-link)",
+            badgeBg: "var(--ap-primary-soft)",
+            badgeColor: "var(--ap-primary)",
           },
           {
             id: "total-leads",
@@ -311,9 +311,9 @@ export function WeeklyLeaderboardPage({
             value: leaderboard.totals.totalLeads,
             note: `+${leaderboard.totals.totalLeadPoints} ${isFa ? "امتیاز از سرنخ‌ها" : "points from leads"}`,
             icon: PhoneIncoming,
-            color: "#0072BC",
-            badgeBg: "#F1F5F9",
-            badgeColor: "#475569",
+            color: "var(--staff-link)",
+            badgeBg: "var(--ap-canvas)",
+            badgeColor: "var(--ap-muted)",
           },
           {
             id: "total-visits",
@@ -321,9 +321,9 @@ export function WeeklyLeaderboardPage({
             value: leaderboard.totals.totalVisits,
             note: `+${leaderboard.totals.totalVisitPoints} ${isFa ? "امتیاز از بازدیدها" : "points from visits"}`,
             icon: Calendar,
-            color: "#0072BC",
-            badgeBg: "#E6F2FA",
-            badgeColor: "#0072BC",
+            color: "var(--staff-link)",
+            badgeBg: "var(--ap-primary-soft)",
+            badgeColor: "var(--ap-primary)",
           },
           {
             id: "total-deals",
@@ -331,9 +331,9 @@ export function WeeklyLeaderboardPage({
             value: leaderboard.totals.totalDeals,
             note: `+${leaderboard.totals.totalDealPoints} ${isFa ? "امتیاز از معاملات" : "points from deals"}`,
             icon: CheckCheck,
-            color: "#14A850",
-            badgeBg: "#E8F7EE",
-            badgeColor: "#14A850",
+            color: "var(--staff-positive-text)",
+            badgeBg: "var(--ap-positive-soft)",
+            badgeColor: "var(--ap-positive)",
           },
         ].map((kpi) => {
           const Icon = kpi.icon;
@@ -408,10 +408,10 @@ export function WeeklyLeaderboardPage({
             const rank = idx + 1;
             const isFirst = rank === 1;
             const badgeBg = isFirst
-              ? "#0072BC"
+              ? "var(--ap-primary)"
               : rank === 2
-                ? "#14A850"
-                : "#818285";
+                ? "var(--ap-positive)"
+                : "var(--ap-muted)";
             const roleLabel =
               ROLE_DISPLAY[agent.role]?.[isFa ? "fa" : "en"] || agent.role;
             return (
@@ -421,7 +421,7 @@ export function WeeklyLeaderboardPage({
                 data-testid={`leaderboard-podium-rank-${rank}`}
                 style={{
                   background: "#FFFFFF",
-                  border: isFirst ? "1.5px solid #0072BC" : "1px solid #E2E8F0",
+                  border: isFirst ? "1.5px solid var(--ap-primary)" : "1px solid var(--ap-border)",
                   padding: "16px 18px",
                   display: "flex",
                   flexDirection: "column",
@@ -442,14 +442,14 @@ export function WeeklyLeaderboardPage({
                         width: 38,
                         height: 38,
                         borderRadius: "50%",
-                        background: isFirst ? "#E6F2FA" : "#F1F5F9",
-                        color: isFirst ? "#0072BC" : "#1E293B",
+                        background: isFirst ? "var(--ap-primary-soft)" : "var(--ap-canvas)",
+                        color: isFirst ? "var(--ap-primary)" : "var(--ap-ink)",
                         fontWeight: 700,
                         fontSize: 13,
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        border: "1px solid #E2E8F0",
+                        border: "1px solid var(--ap-border)",
                       }}
                     >
                       {getInitials(agent.agentName)}
@@ -459,12 +459,12 @@ export function WeeklyLeaderboardPage({
                         style={{
                           display: "block",
                           fontSize: 14.5,
-                          color: "#1E293B",
+                          color: "var(--ap-ink)",
                         }}
                       >
                         {agent.agentName}
                       </strong>
-                      <small style={{ color: "#818285", fontSize: 12 }}>
+                      <small style={{ color: "var(--ap-muted)", fontSize: 12 }}>
                         {roleLabel}
                       </small>
                     </div>
@@ -477,7 +477,7 @@ export function WeeklyLeaderboardPage({
                       padding: "4px 10px",
                       borderRadius: 999,
                       background: badgeBg,
-                      color: "#FFFFFF",
+                      color: rank < 3 ? "var(--ap-ink)" : "var(--ap-surface)",
                       fontSize: 12,
                       fontWeight: 700,
                     }}
@@ -492,21 +492,21 @@ export function WeeklyLeaderboardPage({
                     alignItems: "baseline",
                     justifyContent: "space-between",
                     paddingTop: 6,
-                    borderTop: "1px solid #F1F5F9",
+                    borderTop: "1px solid var(--ap-canvas)",
                   }}
                 >
-                  <span style={{ fontSize: 12, color: "#818285", fontWeight: 600 }}>
+                  <span style={{ fontSize: 12, color: "var(--ap-muted)", fontWeight: 600 }}>
                     {isFa ? "امتیاز کل هفتگی" : "Weekly Score"}
                   </span>
                   <strong
                     style={{
                       fontSize: 22,
                       fontWeight: 800,
-                      color: isFirst ? "#0072BC" : "#14A850",
+                      color: isFirst ? "var(--ap-primary)" : "var(--ap-positive)",
                     }}
                   >
                     {agent.totalScore}{" "}
-                    <span style={{ fontSize: 12, fontWeight: 600, color: "#818285" }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ap-muted)" }}>
                       {isFa ? "امتیاز" : "pts"}
                     </span>
                   </strong>
@@ -522,58 +522,58 @@ export function WeeklyLeaderboardPage({
                 >
                   <div
                     style={{
-                      background: "#F8FAFC",
-                      border: "1px solid #E2E8F0",
+                      background: "var(--ap-canvas)",
+                      border: "1px solid var(--ap-border)",
                       borderRadius: 6,
                       padding: "6px 8px",
                       textAlign: "center",
                     }}
                   >
-                    <div style={{ color: "#818285" }}>
+                    <div style={{ color: "var(--ap-muted)" }}>
                       {isFa ? "سرنخ" : "Leads"}
                     </div>
-                    <strong style={{ color: "#1E293B", fontSize: 13 }}>
+                    <strong style={{ color: "var(--ap-ink)", fontSize: 13 }}>
                       {agent.leadsCount}
                     </strong>
-                    <div style={{ color: "#0072BC", fontSize: 10.5, fontWeight: 600 }}>
+                    <div style={{ color: "var(--staff-link)", fontSize: 10.5, fontWeight: 600 }}>
                       +{agent.leadPoints}p
                     </div>
                   </div>
                   <div
                     style={{
-                      background: "#F8FAFC",
-                      border: "1px solid #E2E8F0",
+                      background: "var(--ap-canvas)",
+                      border: "1px solid var(--ap-border)",
                       borderRadius: 6,
                       padding: "6px 8px",
                       textAlign: "center",
                     }}
                   >
-                    <div style={{ color: "#818285" }}>
+                    <div style={{ color: "var(--ap-muted)" }}>
                       {isFa ? "بازدید" : "Visits"}
                     </div>
-                    <strong style={{ color: "#1E293B", fontSize: 13 }}>
+                    <strong style={{ color: "var(--ap-ink)", fontSize: 13 }}>
                       {agent.visitsCount}
                     </strong>
-                    <div style={{ color: "#0072BC", fontSize: 10.5, fontWeight: 600 }}>
+                    <div style={{ color: "var(--staff-link)", fontSize: 10.5, fontWeight: 600 }}>
                       +{agent.visitPoints}p
                     </div>
                   </div>
                   <div
                     style={{
-                      background: "#E8F7EE",
+                      background: "var(--ap-positive-soft)",
                       border: "1px solid #BBF7D0",
                       borderRadius: 6,
                       padding: "6px 8px",
                       textAlign: "center",
                     }}
                   >
-                    <div style={{ color: "#14A850" }}>
+                    <div style={{ color: "var(--staff-positive-text)" }}>
                       {isFa ? "معامله" : "Deals"}
                     </div>
-                    <strong style={{ color: "#14A850", fontSize: 13 }}>
+                    <strong style={{ color: "var(--staff-positive-text)", fontSize: 13 }}>
                       {agent.dealsCount}
                     </strong>
-                    <div style={{ color: "#14A850", fontSize: 10.5, fontWeight: 700 }}>
+                    <div style={{ color: "var(--staff-positive-text)", fontSize: 10.5, fontWeight: 700 }}>
                       +{agent.dealPoints}p
                     </div>
                   </div>
@@ -591,23 +591,23 @@ export function WeeklyLeaderboardPage({
           data-testid="leaderboard-score-chart"
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E2E8F0",
+            border: "1px solid var(--ap-border)",
           }}
         >
           <div className="conversion-header">
             <div className="conversion-title-group">
-              <div className="eyebrow" style={{ color: "#818285" }}>
+              <div className="eyebrow" style={{ color: "var(--ap-muted)" }}>
                 <TrendingUp size={12} aria-hidden="true" />
                 <span>
                   {isFa ? "نمودار امتیازات هفتگی" : "WEEKLY SCORE BREAKDOWN"}
                 </span>
               </div>
-              <h2 className="conversion-title" style={{ color: "#1E293B" }}>
+              <h2 className="conversion-title" style={{ color: "var(--ap-ink)" }}>
                 {isFa
                   ? "مقایسه امتیاز کارمندان در این بازه زمانی"
                   : "Agent Weekly Points Comparison"}
               </h2>
-              <p className="conversion-subtitle" style={{ color: "#818285" }}>
+              <p className="conversion-subtitle" style={{ color: "var(--ap-muted)" }}>
                 {formatDateRangeLabel()}
               </p>
             </div>
@@ -631,17 +631,17 @@ export function WeeklyLeaderboardPage({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#E2E8F0"
+                  stroke="var(--ap-border)"
                 />
                 <XAxis
                   dataKey="shortName"
-                  tick={{ fill: "#475569", fontSize: 12, fontWeight: 600 }}
-                  axisLine={{ stroke: "#E2E8F0" }}
+                  tick={{ fill: "var(--ap-muted)", fontSize: 12, fontWeight: 600 }}
+                  axisLine={{ stroke: "var(--ap-border)" }}
                   tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fill: "#818285", fontSize: 11.5 }}
+                  tick={{ fill: "var(--ap-muted)", fontSize: 11.5 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -652,9 +652,9 @@ export function WeeklyLeaderboardPage({
                   ]}
                   contentStyle={{
                     backgroundColor: "#FFFFFF",
-                    border: "1px solid #E2E8F0",
+                    border: "1px solid var(--ap-border)",
                     borderRadius: 8,
-                    color: "#1E293B",
+                    color: "var(--ap-ink)",
                   }}
                 />
                 <Bar
@@ -667,10 +667,10 @@ export function WeeklyLeaderboardPage({
                       key={`cell-${entry.agentId}`}
                       fill={
                         idx === 0
-                          ? "#0072BC"
+                          ? "var(--ap-primary)"
                           : entry.totalScore > 0
-                            ? "#14A850"
-                            : "#818285"
+                            ? "var(--ap-positive)"
+                            : "var(--ap-muted)"
                       }
                     />
                   ))}
@@ -807,18 +807,18 @@ export function WeeklyLeaderboardPage({
                             fontSize: 12,
                             background:
                               displayRank === 1
-                                ? "#0072BC"
+                                ? "var(--ap-primary)"
                                 : displayRank === 2
-                                  ? "#14A850"
+                                  ? "var(--ap-positive)"
                                   : displayRank === 3
-                                    ? "#E6F2FA"
-                                    : "#F1F5F9",
+                                    ? "var(--ap-primary-soft)"
+                                    : "var(--ap-canvas)",
                             color:
                               displayRank === 1 || displayRank === 2
                                 ? "#FFFFFF"
                                 : displayRank === 3
-                                  ? "#0072BC"
-                                  : "#475569",
+                                  ? "var(--ap-primary)"
+                                  : "var(--ap-muted)",
                           }}
                         >
                           #{displayRank}
@@ -847,21 +847,21 @@ export function WeeklyLeaderboardPage({
                       </td>
                       <td>
                         <strong>{agent.leadsCount}</strong>
-                        <small style={{ color: "#0072BC", fontWeight: 600 }}>
+                        <small style={{ color: "var(--staff-link)", fontWeight: 600 }}>
                           +{agent.leadPoints} {isFa ? "امتیاز" : "pts"}
                         </small>
                       </td>
                       <td>
                         <strong>{agent.visitsCount}</strong>
-                        <small style={{ color: "#0072BC", fontWeight: 600 }}>
+                        <small style={{ color: "var(--staff-link)", fontWeight: 600 }}>
                           +{agent.visitPoints} {isFa ? "امتیاز" : "pts"}
                         </small>
                       </td>
                       <td>
-                        <strong style={{ color: "#14A850" }}>
+                        <strong style={{ color: "var(--staff-positive-text)" }}>
                           {agent.dealsCount}
                         </strong>
-                        <small style={{ color: "#14A850", fontWeight: 700 }}>
+                        <small style={{ color: "var(--staff-positive-text)", fontWeight: 700 }}>
                           +{agent.dealPoints} {isFa ? "امتیاز" : "pts"}
                         </small>
                       </td>
@@ -869,7 +869,7 @@ export function WeeklyLeaderboardPage({
                         <span
                           style={{
                             fontSize: 12,
-                            color: "#475569",
+                            color: "var(--ap-muted)",
                             fontVariantNumeric: "tabular-nums",
                           }}
                         >
@@ -887,9 +887,9 @@ export function WeeklyLeaderboardPage({
                             padding: "4px 11px",
                             borderRadius: 999,
                             background:
-                              agent.totalScore > 0 ? "#E8F7EE" : "#F1F5F9",
+                              agent.totalScore > 0 ? "var(--ap-positive-soft)" : "var(--ap-canvas)",
                             color:
-                              agent.totalScore > 0 ? "#14A850" : "#818285",
+                              agent.totalScore > 0 ? "var(--ap-positive)" : "var(--ap-muted)",
                             fontWeight: 800,
                             fontSize: 13.5,
                           }}

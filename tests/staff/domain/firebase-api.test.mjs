@@ -15,6 +15,11 @@ async function loadApi() {
 test('staff API exchanges password with Firebase and sends only ID token to PHP', async () => {
   globalThis.__staffTestEnv = { VITE_STAFF_FIREBASE_API_KEY: 'fixture-public-key' };
   const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  const browserWindow = new EventTarget();
+  const sessionEndings = [];
+  browserWindow.addEventListener('attaie-vault-session-ending', () => sessionEndings.push('ended'));
+  globalThis.window = browserWindow;
   const calls = [];
   globalThis.fetch = async (url, options = {}) => {
     calls.push({ url, options });
@@ -24,6 +29,7 @@ test('staff API exchanges password with Firebase and sends only ID token to PHP'
   try {
     const api = await loadApi();
     await api.login('agent@example.test', 'fixture-password');
+    assert.equal(sessionEndings.length, 1, 'Starting another login cancels private Vault work');
     const provider = calls.find(call => String(call.url).includes('identitytoolkit.googleapis.com'));
     assert.ok(provider, 'Credentials must be checked by Firebase');
     assert.equal(JSON.parse(provider.options.body).password, 'fixture-password');
@@ -32,8 +38,12 @@ test('staff API exchanges password with Firebase and sends only ID token to PHP'
     assert.equal(phpLogin.options.headers['X-CSRF-Token'], 'fixture-csrf');
     await api.resetPassword('agent@example.test');
     assert.ok(calls.some(call => String(call.url).includes('accounts:sendOobCode')));
+    await api.logout();
+    assert.equal(sessionEndings.length, 2, 'Signing out cancels private Vault work before the response');
   } finally {
     globalThis.fetch = originalFetch;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
     delete globalThis.__staffTestEnv;
   }
 });

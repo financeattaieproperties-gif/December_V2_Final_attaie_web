@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { resolve } from "node:path";
+import { staffReactResolve } from "../../scripts/staff-react-resolve.mjs";
 
 const localRoleRouting = {
   name: "staff-local-role-routing",
@@ -101,26 +102,8 @@ export default defineConfig(({ command }) => {
               })),
             }),
           ],
-          runtimeCaching: [
-            {
-              urlPattern: ({ url, request }) =>
-                request.method === "GET" &&
-                (url.pathname.includes("/staff-api/v1/dashboard") ||
-                  url.pathname.includes("/staff-api/v1/leads/")),
-              handler: "NetworkFirst",
-              options: {
-                cacheName: "attaie-sales-api-cache",
-                networkTimeoutSeconds: 4,
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 7,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-          ],
+          // Authenticated CRM data uses per-user snapshots, never a shared browser HTTP cache.
+          runtimeCaching: [],
         },
         devOptions: {
           enabled: true,
@@ -134,6 +117,7 @@ export default defineConfig(({ command }) => {
     root: import.meta.dirname,
     publicDir: isSalesPwa ? resolve(import.meta.dirname, "pwa-assets") : false,
     plugins,
+    resolve: staffReactResolve,
     base: command === "build" ? (isMobileApp ? "./" : `/${role}/`) : "/",
     define: {
       __STAFF_PREVIEW_ALLOWED__: JSON.stringify(allowPreview),

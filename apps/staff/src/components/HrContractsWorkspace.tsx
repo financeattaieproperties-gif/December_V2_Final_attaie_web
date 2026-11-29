@@ -247,15 +247,15 @@ export function HrContractsWorkspace({
       className="panel"
       data-testid="hr-contracts-workspace"
       dir={lang === 'fa' ? 'rtl' : 'ltr'}
-      style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10 }}
+      style={{ background: 'var(--ap-canvas)', border: '1px solid var(--ap-border)', borderRadius: 10 }}
     >
       {canIssue && onSavePreparation && <HrProjectPreparation projects={projects} onSave={onSavePreparation} onUpload={onUpload} onError={onError} onNotice={onNotice} lang={lang} />}
-      <div className="panel-heading" style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: 14, marginBottom: 16 }}>
+      <div className="panel-heading" style={{ borderBottom: '1px solid var(--ap-border)', paddingBottom: 14, marginBottom: 16 }}>
         <div>
-          <p className="eyebrow" style={{ color: '#818285', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+          <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
             HR Department • Bilingual Pre-Sale Apartment Contracts
           </p>
-          <h2 style={{ color: '#1E293B', marginTop: 2 }}>{t('Deal agreements and installments','قرارداد معاملات و اقساط')}</h2>
+          <h2 style={{ color: 'var(--ap-ink)', marginTop: 2 }}>{t('Deal agreements and installments','قرارداد معاملات و اقساط')}</h2>
         </div>
         {canIssue && (
           <div className="heading-actions">
@@ -263,7 +263,7 @@ export function HrContractsWorkspace({
               type="button"
               className="button"
               data-testid="open-hr-contract-wizard-btn"
-              style={{ background: '#0072BC', color: '#FFFFFF', border: '1px solid #0072BC', borderRadius: 8 }}
+              style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
               onClick={() => {
                 setStep(1);
                 setDraftContract(null);
@@ -292,19 +292,19 @@ export function HrContractsWorkspace({
           <div
             style={{
               background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--ap-border)',
               borderRadius: 10,
               padding: 14,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid #E2E8F0' }}>
-              <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#818285' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid var(--ap-border)' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ap-muted)' }}>
                 {t('Pending Contract Queue', 'صف قراردادهای در انتظار')}
               </span>
               <span
                 style={{
-                  background: '#F1F5F9',
-                  color: '#818285',
+                  background: 'var(--ap-canvas)',
+                  color: 'var(--ap-muted)',
                   fontSize: 11,
                   fontWeight: 600,
                   padding: '2px 8px',
@@ -328,19 +328,19 @@ export function HrContractsWorkspace({
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: 8,
-                      background: isSelected ? '#E6F2FA' : '#FFFFFF',
-                      border: isSelected ? '1px solid #0072BC' : '1px solid #E2E8F0',
+                      background: isSelected ? 'var(--ap-primary-soft)' : '#FFFFFF',
+                      border: isSelected ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
                       cursor: 'pointer',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <strong style={{ color: '#1E293B', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
+                      <strong style={{ color: 'var(--ap-ink)', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
                         {d.deal?.dealSerial || d.serial}
                       </strong>
                       <span
                         style={{
-                          background: '#F1F5F9',
-                          color: '#818285',
+                          background: 'var(--ap-canvas)',
+                          color: 'var(--ap-muted)',
                           fontSize: 11,
                           fontWeight: 600,
                           padding: '2px 7px',
@@ -350,10 +350,10 @@ export function HrContractsWorkspace({
                         pending_contract
                       </span>
                     </div>
-                    <div style={{ color: '#1E293B', fontSize: 13, fontWeight: 500, marginTop: 3 }}>
+                    <div style={{ color: 'var(--ap-ink)', fontSize: 13, fontWeight: 500, marginTop: 3 }}>
                       {d.customerName}
                     </div>
-                    <div style={{ color: '#818285', fontSize: 12, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                    <div style={{ color: 'var(--ap-muted)', fontSize: 12, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {d.projectName || d.deal?.projectCode || '—'} {d.apartmentNumber || d.deal?.apartmentNumber || ''}
                       {d.deal?.amount ? ` · ${d.deal.amount} ${d.deal.currency || 'USD'}` : ''}
                     </div>
@@ -369,20 +369,20 @@ export function HrContractsWorkspace({
               data-testid="hr-verification-drawer"
               style={{
                 background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
+                border: '1px solid var(--ap-border)',
                 borderRadius: 10,
                 padding: 16,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingBottom: 12, borderBottom: '1px solid #E2E8F0', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingBottom: 12, borderBottom: '1px solid var(--ap-border)', flexWrap: 'wrap' }}>
                 <div>
-                  <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#818285' }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ap-muted)' }}>
                     {t('Verification Drawer', 'بررسی مدارک قرارداد')}
                   </span>
-                  <h3 style={{ margin: '2px 0 0', color: '#1E293B', fontSize: 15 }}>
+                  <h3 style={{ margin: '2px 0 0', color: 'var(--ap-ink)', fontSize: 15 }}>
                     {selectedHandoff.customerName} — {selectedHandoff.deal?.dealSerial || selectedHandoff.serial}
                   </h3>
-                  <small style={{ color: '#818285', fontSize: 12 }}>
+                  <small style={{ color: 'var(--ap-muted)', fontSize: 12 }}>
                     {selectedHandoff.phone} · {t('Sales Advisor', 'مشاور فروش')}: {selectedHandoff.deal?.salesAgent || '—'}
                   </small>
                 </div>
@@ -391,7 +391,7 @@ export function HrContractsWorkspace({
                     type="button"
                     className="button"
                     data-testid="drawer-issue-contract-btn"
-                    style={{ background: '#0072BC', color: '#FFFFFF', border: '1px solid #0072BC', borderRadius: 8, fontWeight: 600 }}
+                    style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8, fontWeight: 600 }}
                     onClick={() => handleSelectDealHandoff(selectedHandoff)}
                   >
                     {t('Issue Contract', 'صدور قرارداد')}
@@ -409,7 +409,7 @@ export function HrContractsWorkspace({
                       alignItems: 'center',
                       gap: 10,
                       padding: '8px 10px',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid var(--ap-border)',
                       borderRadius: 8,
                       background: '#FFFFFF',
                     }}
@@ -419,12 +419,12 @@ export function HrContractsWorkspace({
                         <img
                           src={item.previewUrl}
                           alt={item.label}
-                          style={{ width: 32, height: 32, borderRadius: 6, objectFit: 'cover', border: '1px solid #E2E8F0' }}
+                          style={{ width: 32, height: 32, borderRadius: 6, objectFit: 'cover', border: '1px solid var(--ap-border)' }}
                         />
                       )}
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: '#1E293B' }}>{item.label}</div>
-                        <div style={{ fontSize: 12, color: '#818285', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ap-ink)' }}>{item.label}</div>
+                        <div style={{ fontSize: 12, color: 'var(--ap-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {item.detail}
                         </div>
                       </div>
@@ -436,8 +436,8 @@ export function HrContractsWorkspace({
                         fontWeight: 600,
                         padding: '2px 8px',
                         borderRadius: 999,
-                        background: item.verified ? '#E8F7EE' : '#F1F5F9',
-                        color: item.verified ? '#14A850' : '#818285',
+                        background: item.verified ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
+                        color: item.verified ? 'var(--ap-positive)' : 'var(--ap-muted)',
                       }}
                     >
                       {item.verified ? t('Verified', 'تأیید شده') : t('Pending', 'در انتظار')}
@@ -453,7 +453,7 @@ export function HrContractsWorkspace({
       {showWizard && canIssue && (
         <div
           className="panel"
-          style={{ marginBottom: 18, background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 10 }}
+          style={{ marginBottom: 18, background: '#FFFFFF', border: '1px solid var(--ap-border)', borderRadius: 10 }}
           data-testid="hr-contract-wizard"
         >
           <div className="wizard-steps">
@@ -710,7 +710,7 @@ export function HrContractsWorkspace({
                   type="button"
                   className="button"
                   data-testid="issue-hr-contract-btn"
-                  style={{ background: '#0072BC', color: '#FFFFFF', border: '1px solid #0072BC', borderRadius: 8 }}
+                  style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8 }}
                   onClick={() => void handleIssue()}
                   disabled={busy || totalPct !== 100 || !selectedApartment}
                 >
@@ -728,21 +728,21 @@ export function HrContractsWorkspace({
         className="table-scroll"
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           overflowX: 'auto',
         }}
       >
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #E2E8F0', background: '#F8FAFC' }}>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract Serial</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Project & Apartment</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Buyer(s)</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Price</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Installments</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Action</th>
+            <tr style={{ borderBottom: '1px solid var(--ap-border)', background: 'var(--ap-canvas)' }}>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract Serial</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Project & Apartment</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Buyer(s)</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Price</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Installments</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -750,32 +750,32 @@ export function HrContractsWorkspace({
               const isIssuedOrAmended = c.status === 'issued' || c.status === 'amended';
               const isCancelled = c.status === 'cancelled';
               return (
-              <tr key={c.id} style={{ borderBottom: '1px solid #E2E8F0' }}>
+              <tr key={c.id} style={{ borderBottom: '1px solid var(--ap-border)' }}>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <strong style={{ color: '#1E293B' }}>{c.contractSerial}</strong>
-                  <small style={{ color: '#818285' }}>{c.gregorianDate} ({c.jalaliDate})</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{c.contractSerial}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{c.gregorianDate} ({c.jalaliDate})</small>
                 </td>
                 <td>
-                  <strong style={{ color: '#1E293B' }}>{c.projectName} — {c.apartmentNumber}</strong>
-                  <small style={{ color: '#818285' }}>Floor {c.floor} • {c.areaSqm} m² • {c.direction}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{c.projectName} — {c.apartmentNumber}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>Floor {c.floor} • {c.areaSqm} m² • {c.direction}</small>
                 </td>
                 <td>
-                  <strong style={{ color: '#1E293B' }}>{c.buyers.map((b) => b.name).join(', ')}</strong>
-                  <small style={{ color: '#818285' }}>Tazkira: {c.buyers.map((b) => b.tazkiraNumber).join(', ')}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{c.buyers.map((b) => b.name).join(', ')}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>Tazkira: {c.buyers.map((b) => b.tazkiraNumber).join(', ')}</small>
                 </td>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <strong style={{ color: '#1E293B' }}>${c.totalPrice.toLocaleString()} {c.currency}</strong>
-                  <small style={{ color: '#818285' }}>${c.pricePerSqm}/m²</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>${c.totalPrice.toLocaleString()} {c.currency}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>${c.pricePerSqm}/m²</small>
                 </td>
-                <td style={{ fontVariantNumeric: 'tabular-nums', color: '#1E293B' }}>
+                <td style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--ap-ink)' }}>
                   {c.installments.filter((i) => i.status === 'paid').length}/{c.installments.length} Paid
                 </td>
                 <td>
                   <span
                     className={`badge ${c.status}`}
                     style={{
-                      background: isIssuedOrAmended ? '#E8F7EE' : isCancelled ? '#FEF2F2' : '#F1F5F9',
-                      color: isIssuedOrAmended ? '#14A850' : isCancelled ? '#B91C1C' : '#818285',
+                      background: isIssuedOrAmended ? 'var(--ap-positive-soft)' : isCancelled ? '#FEF2F2' : 'var(--ap-canvas)',
+                      color: isIssuedOrAmended ? 'var(--ap-positive)' : isCancelled ? '#B91C1C' : 'var(--ap-muted)',
                       border: isCancelled ? '1px solid #FECACA' : '1px solid transparent',
                       borderRadius: 999,
                       padding: '2px 8px',
@@ -874,8 +874,8 @@ export function HrContractsWorkspace({
                         width: 36,
                         height: 36,
                         borderRadius: '50%',
-                        background: '#F1F5F9',
-                        color: '#1E293B',
+                        background: 'var(--ap-canvas)',
+                        color: 'var(--ap-ink)',
                         fontWeight: 700,
                         fontSize: 13,
                         display: 'inline-flex',
@@ -893,7 +893,7 @@ export function HrContractsWorkspace({
                     <strong style={{ display: 'block', fontSize: 10 }}>
                       {selectedContract.buyers[0]?.name || 'Buyer 3×4'}
                     </strong>
-                    <div style={{ fontSize: 9, marginTop: 2, color: '#64748B' }}>
+                    <div style={{ fontSize: 9, marginTop: 2, color: 'var(--ap-muted)' }}>
                       3×4 Verified Portrait
                     </div>
                   </div>
@@ -1022,7 +1022,7 @@ export function HrContractsWorkspace({
               ))}
             </ol>
 
-            <div style={{ marginTop: 12, padding: 12, background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 6, fontSize: 13 }}>
+            <div style={{ marginTop: 12, padding: 12, background: 'var(--ap-canvas)', border: '1px solid var(--ap-border)', borderRadius: 6, fontSize: 13 }}>
               <strong>Special Notes (ملاحظات اختصاصی):</strong> {selectedContract.notes}
               <div style={{ marginTop: 4 }}>
                 <small>

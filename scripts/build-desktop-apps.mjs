@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { staffReactResolve } from './staff-react-resolve.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const targetOrigin = 'https://website.attaieproperties.com';
@@ -20,6 +21,7 @@ for (const [role, app] of [['callcenter', 'callcenter-desktop'], ['sales', 'sale
     envDir: false,
     publicDir: role === 'sales' ? path.join(root, 'apps/staff/pwa-assets') : false,
     root: path.join(root, 'apps/staff'),
+    resolve: staffReactResolve,
     plugins: [react(), ...(role === 'sales' ? [VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,

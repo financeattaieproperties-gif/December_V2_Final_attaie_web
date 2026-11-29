@@ -46,7 +46,6 @@ const S = {
   page: {
     display: 'flex',
     flexDirection: 'column' as const,
-    height: 'calc(100vh - 3.5rem)',
     maxWidth: 1240,
     position: 'relative' as const,
   } as const,
@@ -62,7 +61,7 @@ const S = {
   title: {
     fontSize: '1.35rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     margin: 0,
     display: 'flex',
     alignItems: 'center',
@@ -83,9 +82,9 @@ const S = {
   } as const,
   alertBanner: {
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     padding: '0.8rem 1.1rem',
     display: 'flex',
     alignItems: 'center',
@@ -98,7 +97,7 @@ const S = {
     alignItems: 'center',
     gap: '0.35rem',
     background: V1.blue,
-    color: '#FFFFFF',
+    color: 'var(--ap-ink)',
     fontSize: '0.68rem',
     fontWeight: 700,
     padding: '0.18rem 0.55rem',
@@ -108,7 +107,7 @@ const S = {
   } as const,
   kpiGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
     gap: '0.85rem',
     marginBottom: '0.95rem',
     flexShrink: 0,
@@ -116,7 +115,7 @@ const S = {
   kpiCard: (_accentColor: string): React.CSSProperties => ({
     background: '#FFFFFF',
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     padding: '0.78rem 1rem',
     display: 'flex',
     flexDirection: 'column',
@@ -133,13 +132,13 @@ const S = {
   kpiValue: {
     fontSize: '1.35rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
     lineHeight: 1.2,
     fontVariantNumeric: 'tabular-nums',
   } as const,
   shell: {
     display: 'grid',
-    gridTemplateColumns: '355px 1fr',
+    gridTemplateColumns: 'minmax(205px, 0.85fr) minmax(0, 1.6fr)',
     gap: '1.15rem',
     flex: 1,
     minHeight: 0,
@@ -147,7 +146,7 @@ const S = {
   sidebarCard: {
     background: '#FFFFFF',
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     display: 'flex',
     flexDirection: 'column' as const,
     overflow: 'hidden',
@@ -155,21 +154,21 @@ const S = {
   } as const,
   filterBar: {
     padding: '0.85rem',
-    borderBottom: '1px solid #E2E8F0',
-    background: '#F8FAFC',
+    borderBottom: '1px solid var(--ap-border)',
+    background: 'var(--ap-canvas)',
     flexShrink: 0,
   } as const,
   searchInput: {
     width: '100%',
     padding: '0.5rem 0.75rem',
-    border: '1px solid #CBD5E1',
+    border: '1px solid var(--admin-control-border)',
     borderRadius: 6,
     fontSize: '0.82rem',
     outline: 'none',
     boxSizing: 'border-box' as const,
     marginBottom: '0.6rem',
     background: '#FFFFFF',
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
   } as const,
   tabsRow: {
     display: 'flex',
@@ -179,9 +178,9 @@ const S = {
   tabBtn: (active: boolean): React.CSSProperties => ({
     padding: '0.3rem 0.6rem',
     borderRadius: 6,
-    border: active ? '1px solid #0072BC' : '1px solid #E2E8F0',
-    background: active ? '#0072BC' : '#FFFFFF',
-    color: active ? '#FFFFFF' : '#818285',
+    border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
+    background: active ? 'var(--ap-primary)' : '#FFFFFF',
+    color: active ? V1.ink : V1.slate,
     fontSize: '0.72rem',
     fontWeight: 600,
     cursor: 'pointer',
@@ -192,13 +191,13 @@ const S = {
   } as const,
   convItem: (selected: boolean, unread: boolean, highlighted: boolean): React.CSSProperties => ({
     padding: '0.85rem 0.95rem',
-    borderBottom: '1px solid #F1F5F9',
+    borderBottom: '1px solid var(--ap-canvas)',
     background: highlighted
-      ? '#ECFDF5'
+      ? 'var(--ap-positive-soft)'
       : selected
-        ? '#F1F5F9'
+        ? 'var(--ap-canvas)'
         : unread
-          ? '#F8FAFC'
+          ? 'var(--ap-canvas)'
           : '#FFFFFF',
     cursor: 'pointer',
     transition: 'background 0.2s ease',
@@ -207,8 +206,8 @@ const S = {
     width: 34,
     height: 34,
     borderRadius: 999,
-    background: selected ? '#0072BC' : '#818285',
-    color: '#FFFFFF',
+    background: selected ? V1.blueSoft : V1.canvas,
+    color: V1.link,
     fontSize: '0.76rem',
     fontWeight: 700,
     display: 'flex',
@@ -219,7 +218,7 @@ const S = {
   convName: {
     fontSize: '0.86rem',
     fontWeight: 700,
-    color: '#1E293B',
+    color: 'var(--ap-ink)',
   } as const,
   unreadBadge: {
     background: '#DC2626',
@@ -236,7 +235,7 @@ const S = {
     padding: '0.12rem 0.45rem',
     borderRadius: 6,
     textTransform: 'uppercase',
-    background: resolved ? '#ECFDF5' : '#FEF3C7',
+    background: resolved ? 'var(--ap-positive-soft)' : '#FEF3C7',
     color: resolved ? '#065F46' : '#92400E',
   }),
   sourceTag: {
@@ -244,13 +243,13 @@ const S = {
     fontWeight: 600,
     padding: '0.1rem 0.4rem',
     borderRadius: 6,
-    background: '#F1F5F9',
-    color: '#475569',
+    background: 'var(--ap-canvas)',
+    color: 'var(--ap-muted)',
   } as const,
   threadCard: {
     background: '#FFFFFF',
     borderRadius: 8,
-    border: '1px solid #E2E8F0',
+    border: '1px solid var(--ap-border)',
     display: 'flex',
     flexDirection: 'column' as const,
     overflow: 'hidden',
@@ -258,8 +257,8 @@ const S = {
   } as const,
   threadHeader: {
     padding: '0.95rem 1.25rem',
-    borderBottom: '1px solid #E2E8F0',
-    background: '#F8FAFC',
+    borderBottom: '1px solid var(--ap-border)',
+    background: 'var(--ap-canvas)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
@@ -271,14 +270,14 @@ const S = {
     flex: 1,
     overflowY: 'auto' as const,
     padding: '1.15rem 1.25rem',
-    background: '#F8FAFC',
+    background: 'var(--ap-canvas)',
     display: 'flex',
     flexDirection: 'column' as const,
     gap: '0.85rem',
   } as const,
   composerBox: {
     padding: '0.85rem 1.15rem',
-    borderTop: '1px solid #E5E7EB',
+    borderTop: '1px solid var(--ap-border)',
     background: '#FFFFFF',
     flexShrink: 0,
   } as const,
@@ -292,16 +291,16 @@ const S = {
     padding: '0.25rem 0.55rem',
     fontSize: '0.71rem',
     fontWeight: 600,
-    background: '#F3F4F6',
-    color: '#374151',
-    border: '1px solid #E5E7EB',
+    background: 'var(--ap-canvas)',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--ap-border)',
     borderRadius: 6,
     cursor: 'pointer',
   } as const,
   btnGold: {
     padding: '0.6rem 1.25rem',
     background: V1.blue,
-    color: '#FFFFFF',
+    color: 'var(--ap-ink)',
     border: 'none',
     borderRadius: 8,
     fontWeight: 600,
@@ -311,8 +310,8 @@ const S = {
   btnSecondary: {
     padding: '0.4rem 0.78rem',
     background: '#FFFFFF',
-    color: '#374151',
-    border: '1px solid #D1D5DB',
+    color: 'var(--ap-ink)',
+    border: '1px solid var(--admin-control-border)',
     borderRadius: 7,
     fontWeight: 600,
     fontSize: '0.75rem',
@@ -706,7 +705,7 @@ export default function ChatInbox() {
       {/* Top Dashboard Header */}
       <div style={S.headerRow}>
         <div>
-      {chatError && <p role="alert" style={{padding:'0.85rem',border:'1px solid #E2E8F0',borderRadius:6,color:'#B91C1C',background:'#FFFFFF'}}>{chatError}</p>}
+      {chatError && <p role="alert" style={{padding:'0.85rem',border:'1px solid var(--ap-border)',borderRadius:6,color:'#B91C1C',background:'#FFFFFF'}}>{chatError}</p>}
           <h1 style={S.title}>
             <span>Customer Chat Dashboard</span>
             <span
@@ -716,7 +715,7 @@ export default function ChatInbox() {
                 gap: '0.35rem',
                 fontSize: '0.7rem',
                 fontWeight: 600,
-                background: '#ECFDF5',
+                background: 'var(--ap-positive-soft)',
                 color: '#065F46',
                 border: '1px solid #A7F3D0',
                 padding: '0.18rem 0.55rem',
@@ -733,7 +732,7 @@ export default function ChatInbox() {
           </h1>
           <p style={S.sub}>
             Real-time notification listener for incoming customer messages.
-            {lastSynced && <span style={{ marginLeft: '0.5rem', color: '#64748B', fontVariantNumeric: 'tabular-nums' }}>• Synced {lastSynced}</span>}
+            {lastSynced && <span style={{ marginLeft: '0.5rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>• Synced {lastSynced}</span>}
           </p>
         </div>
 
@@ -768,14 +767,14 @@ export default function ChatInbox() {
                   <span style={S.alertPill}>
                     New Customer Message
                   </span>
-                  <strong style={{ fontSize: '0.9rem', color: '#1E293B' }}>
+                  <strong style={{ fontSize: '0.9rem', color: 'var(--ap-ink)' }}>
                     {alert.customerName}
                   </strong>
-                  <span style={{ fontSize: '0.76rem', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
                     {alert.customerPhone}
                   </span>
                   {alert.pageContext && (
-                    <span style={{ fontSize: '0.73rem', color: '#64748B' }}>
+                    <span style={{ fontSize: '0.73rem', color: 'var(--ap-muted)' }}>
                       {alert.pageContext}
                     </span>
                   )}
@@ -784,7 +783,7 @@ export default function ChatInbox() {
                   dir={isRtlText(alert.messageText) ? 'rtl' : 'ltr'}
                   style={{
                     fontSize: '0.82rem',
-                    color: '#334155',
+                    color: 'var(--ap-ink)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -810,9 +809,9 @@ export default function ChatInbox() {
                 <button
                   type="button"
                   style={{
-                    background: '#F8FAFC',
-                    color: '#475569',
-                    border: '1px solid #E2E8F0',
+                    background: 'var(--ap-canvas)',
+                    color: 'var(--ap-muted)',
+                    border: '1px solid var(--ap-border)',
                     borderRadius: 6,
                     padding: '0.42rem 0.7rem',
                     fontSize: '0.74rem',
@@ -833,21 +832,21 @@ export default function ChatInbox() {
 
       {/* KPI Summary Cards */}
       <div style={S.kpiGrid}>
-        <div style={S.kpiCard('#0072BC')}>
+        <div style={S.kpiCard('var(--ap-primary)')}>
           <span style={S.kpiLabel}>Active Conversations</span>
           <span style={S.kpiValue}>{openCount}</span>
         </div>
         <div style={S.kpiCard('#B91C1C')}>
           <span style={S.kpiLabel}>Unread Customer Messages</span>
-          <span style={{ ...S.kpiValue, color: totalUnread > 0 ? '#B91C1C' : '#1E293B' }}>
+          <span style={{ ...S.kpiValue, color: totalUnread > 0 ? '#B91C1C' : 'var(--ap-ink)' }}>
             {totalUnread}
           </span>
         </div>
-        <div style={S.kpiCard('#0072BC')}>
+        <div style={S.kpiCard('var(--ap-primary)')}>
           <span style={S.kpiLabel}>Total Messages Exchanged</span>
           <span style={S.kpiValue}>{totalMessages}</span>
         </div>
-        <div style={S.kpiCard('#14A850')}>
+        <div style={S.kpiCard('var(--ap-positive)')}>
           <span style={S.kpiLabel}>Resolved Threads</span>
           <span style={S.kpiValue}>{resolvedCount}</span>
         </div>
@@ -855,11 +854,13 @@ export default function ChatInbox() {
 
       {/* Optional New Outbound Customer Thread Form */}
       {/* Main Two-Pane Inbox & Reply Workspace */}
-      <div style={S.shell}>
+      <div className="admin-chatLayout" style={S.shell}>
         {/* Left Sidebar: Active Customer Conversations List */}
-        <div style={S.sidebarCard}>
+        <div className="admin-chatList" style={S.sidebarCard}>
           <div style={S.filterBar}>
             <input
+              type="search"
+              aria-label="Search conversations"
               style={S.searchInput}
               placeholder="Search customer name, phone, property, or message…"
               value={search}
@@ -877,6 +878,7 @@ export default function ChatInbox() {
                 <button
                   key={key}
                   type="button"
+                  aria-pressed={filter === key}
                   style={S.tabBtn(filter === key)}
                   onClick={() => setFilter(key)}
                 >
@@ -888,11 +890,11 @@ export default function ChatInbox() {
 
           <div style={S.convList}>
             {loading ? (
-              <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+              <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--ap-muted)', fontSize: '0.85rem' }}>
                 Loading customer conversations…
               </div>
             ) : filteredConversations.length === 0 ? (
-              <div style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: '#9CA3AF', fontSize: '0.84rem' }}>
+              <div style={{ padding: '2.5rem 1.25rem', textAlign: 'center', color: 'var(--ap-muted)', fontSize: '0.84rem' }}>
                 <p style={{ marginBottom: '0.75rem' }}>No customer conversations match this filter.</p>
 
               </div>
@@ -920,13 +922,13 @@ export default function ChatInbox() {
                           <span style={{ ...S.convName, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {conv.customer_name}
                           </span>
-                          <span style={{ fontSize: '0.68rem', color: '#64748B', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: '0.68rem', color: 'var(--ap-muted)', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
                             {updatedTime}
                           </span>
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', marginBottom: '0.25rem' }}>
-                          <span style={{ fontSize: '0.74rem', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: '0.74rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
                             {conv.customer_phone}
                           </span>
                           <div style={{ display: 'flex', gap: '0.3rem', alignItems: 'center' }}>
@@ -944,7 +946,7 @@ export default function ChatInbox() {
                           <div
                             style={{
                               fontSize: '0.7rem',
-                              color: '#64748B',
+                              color: 'var(--ap-muted)',
                               marginBottom: '0.22rem',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -959,7 +961,7 @@ export default function ChatInbox() {
                           <div
                             style={{
                               fontSize: '0.75rem',
-                              color: '#059669',
+                              color: 'var(--admin-positive-text)',
                               fontWeight: 700,
                               display: 'flex',
                               alignItems: 'center',
@@ -974,7 +976,7 @@ export default function ChatInbox() {
                               dir={isRtlText(lastMsg.text) ? 'rtl' : 'ltr'}
                               style={{
                                 fontSize: '0.75rem',
-                                color: isUnread ? '#111827' : '#6B7280',
+                                color: isUnread ? 'var(--ap-ink)' : 'var(--ap-muted)',
                                 fontWeight: isUnread ? 600 : 400,
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
@@ -1000,7 +1002,7 @@ export default function ChatInbox() {
         </div>
 
         {/* Right Pane: Selected Customer Thread & Direct Reply Composer */}
-        <div style={S.threadCard}>
+        <div className="admin-chatConversation" style={S.threadCard}>
           {!activeConv ? (
             <div
               style={{
@@ -1008,12 +1010,12 @@ export default function ChatInbox() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#9CA3AF',
+                color: 'var(--ap-muted)',
                 fontSize: '0.9rem',
                 padding: '2rem',
               }}
             >
-              Select an active customer conversation on the left to view messages and send a direct reply.
+              Select a conversation to view messages and reply.
             </div>
           ) : (
             <>
@@ -1021,17 +1023,17 @@ export default function ChatInbox() {
               <div style={S.threadHeader}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
-                    <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1E293B', margin: 0 }}>
+                    <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ap-ink)', margin: 0 }}>
                       {activeConv.customer_name}
                     </h2>
                     <span style={S.statusTag(activeConv.status === 'resolved')}>
                       {activeConv.status === 'resolved' ? 'Resolved' : 'Active Conversation'}
                     </span>
-                    <span style={{ fontSize: '0.7rem', color: '#64748B', fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
                       ID: <code>{activeConv.id}</code>
                     </span>
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontSize: '0.78rem', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontSize: '0.78rem', color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>
                     <span>
                       <strong>{activeConv.customer_phone}</strong>
                     </span>
@@ -1093,7 +1095,7 @@ export default function ChatInbox() {
                         key={msg.id}
                         style={{
                           alignSelf: 'center',
-                          background: '#ECFDF5',
+                          background: 'var(--ap-positive-soft)',
                           border: '1px solid #A7F3D0',
                           color: '#065F46',
                           fontSize: '0.73rem',
@@ -1119,7 +1121,7 @@ export default function ChatInbox() {
                         style={{
                           fontSize: '0.7rem',
                           fontWeight: 600,
-                          color: '#64748B',
+                          color: 'var(--ap-muted)',
                           marginBottom: '0.2rem',
                           fontVariantNumeric: 'tabular-nums',
                         }}
@@ -1139,9 +1141,9 @@ export default function ChatInbox() {
                           lineHeight: 1.5,
                           whiteSpace: 'pre-wrap',
                           wordBreak: 'break-word',
-                          background: isAdmin ? '#0072BC' : '#FFFFFF',
-                          color: isAdmin ? '#FFFFFF' : '#1E293B',
-                          border: isAdmin ? 'none' : '1px solid #E2E8F0',
+                          background: isAdmin ? V1.blueSoft : V1.surface,
+                          color: V1.ink,
+                          border: isAdmin ? 'none' : '1px solid var(--ap-border)',
                           textAlign: rtl ? 'right' : 'left',
                         }}
                       >
@@ -1154,9 +1156,9 @@ export default function ChatInbox() {
                           marginTop: '0.22rem',
                           color: isAdmin
                             ? msg.read_status === 'read'
-                              ? '#0072BC'
-                              : '#818285'
-                            : '#14A850',
+                              ? 'var(--ap-primary)'
+                              : 'var(--ap-muted)'
+                            : 'var(--ap-positive)',
                         }}
                       >
                         {isAdmin
@@ -1184,7 +1186,7 @@ export default function ChatInbox() {
                       style={{
                         fontSize: '0.7rem',
                         fontWeight: 600,
-                        color: '#059669',
+                        color: 'var(--admin-positive-text)',
                         marginBottom: '0.2rem',
                       }}
                     >
@@ -1194,7 +1196,7 @@ export default function ChatInbox() {
                       style={{
                         padding: '0.6rem 0.95rem',
                         borderRadius: 8,
-                        background: '#ECFDF5',
+                        background: 'var(--ap-positive-soft)',
                         border: '1px solid #A7F3D0',
                         color: '#065F46',
                         fontSize: '0.8rem',
@@ -1220,7 +1222,7 @@ export default function ChatInbox() {
                       marginBottom: '0.55rem',
                       padding: '0.35rem 0.75rem',
                       borderRadius: 6,
-                      background: '#ECFDF5',
+                      background: 'var(--ap-positive-soft)',
                       border: '1px solid #A7F3D0',
                       color: '#065F46',
                       fontSize: '0.75rem',
@@ -1232,14 +1234,14 @@ export default function ChatInbox() {
                 )}
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.74rem', color: '#475569' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.74rem', color: 'var(--ap-muted)' }}>
                     <span>Reply as:</span>
                     <input
                       value={adminName}
                       onChange={e => setAdminName(e.target.value)}
                       style={{
                         padding: '0.22rem 0.5rem',
-                        border: '1px solid #CBD5E1',
+                        border: '1px solid var(--admin-control-border)',
                         borderRadius: 6,
                         fontSize: '0.74rem',
                         width: 135,
@@ -1266,7 +1268,7 @@ export default function ChatInbox() {
                     style={{
                       flex: 1,
                       padding: '0.6rem 0.85rem',
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid var(--admin-control-border)',
                       borderRadius: 6,
                       fontSize: '0.85rem',
                       fontFamily: 'inherit',

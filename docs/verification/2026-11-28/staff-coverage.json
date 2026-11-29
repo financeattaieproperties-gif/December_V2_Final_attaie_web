@@ -1,0 +1,219 @@
+{
+  "passed": true,
+  "timestamp": "2026-11-29T07:48:03.616Z",
+  "scope": "Local fictional preview role navigation and layout; hosted authentication and backend are separate checks.",
+  "baseUrl": "http://127.0.0.1:5175",
+  "adminRoutesTested": [],
+  "loginPanelsTested": [
+    "ceo",
+    "management",
+    "sales-leader",
+    "sales",
+    "callcenter",
+    "finance",
+    "marketing",
+    "engineering"
+  ],
+  "roleWorkspacesTested": [
+    {
+      "panelPath": "/ceo/",
+      "role": "ceo",
+      "defaultHeading": "Overview",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "customers",
+        "leads",
+        "projects",
+        "contracts",
+        "finance",
+        "marketing",
+        "deliverables",
+        "submissions",
+        "vault",
+        "tasks",
+        "team"
+      ]
+    },
+    {
+      "panelPath": "/management/",
+      "role": "manager",
+      "defaultHeading": "Overview",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "customers",
+        "leads",
+        "projects",
+        "contracts",
+        "finance",
+        "marketing",
+        "deliverables",
+        "vault",
+        "tasks",
+        "team"
+      ]
+    },
+    {
+      "panelPath": "/management/",
+      "role": "ceo",
+      "defaultHeading": "Overview",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "customers",
+        "leads",
+        "projects",
+        "contracts",
+        "finance",
+        "marketing",
+        "deliverables",
+        "submissions",
+        "vault",
+        "tasks",
+        "team"
+      ]
+    },
+    {
+      "panelPath": "/sales-leader/",
+      "role": "sales_leader",
+      "defaultHeading": "Leads",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "followups",
+        "customers",
+        "leads",
+        "projects",
+        "marketing",
+        "vault",
+        "tasks",
+        "team"
+      ]
+    },
+    {
+      "panelPath": "/sales/",
+      "role": "sales",
+      "defaultHeading": "Leads",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "followups",
+        "customers",
+        "leads",
+        "projects",
+        "marketing",
+        "vault",
+        "tasks"
+      ]
+    },
+    {
+      "panelPath": "/callcenter/",
+      "role": "callcenter",
+      "defaultHeading": "Follow-ups",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "followups",
+        "customers",
+        "leads",
+        "projects",
+        "marketing",
+        "vault",
+        "tasks"
+      ]
+    },
+    {
+      "panelPath": "/finance/",
+      "role": "finance_manager",
+      "defaultHeading": "Finance Ledger",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "projects",
+        "contracts",
+        "finance",
+        "vault",
+        "tasks",
+        "team"
+      ]
+    },
+    {
+      "panelPath": "/marketing/",
+      "role": "marketing_manager",
+      "defaultHeading": "Marketing & Media",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "marketing",
+        "vault",
+        "tasks",
+        "team"
+      ]
+    },
+    {
+      "panelPath": "/marketing/",
+      "role": "videographer",
+      "defaultHeading": "Marketing & Media",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "marketing",
+        "vault",
+        "tasks"
+      ]
+    },
+    {
+      "panelPath": "/marketing/",
+      "role": "editor",
+      "defaultHeading": "Marketing & Media",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "marketing",
+        "submissions",
+        "vault",
+        "tasks"
+      ]
+    },
+    {
+      "panelPath": "/engineering/",
+      "role": "architect",
+      "defaultHeading": "Engineering",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "projects",
+        "deliverables",
+        "vault",
+        "tasks"
+      ]
+    },
+    {
+      "panelPath": "/engineering/",
+      "role": "graphic_designer",
+      "defaultHeading": "Engineering",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "projects",
+        "deliverables",
+        "vault",
+        "tasks"
+      ]
+    },
+    {
+      "panelPath": "/engineering/",
+      "role": "visual_designer_3d",
+      "defaultHeading": "Engineering",
+      "tabsVerified": [
+        "overview",
+        "leaderboard",
+        "projects",
+        "deliverables",
+        "vault",
+        "tasks"
+      ]
+    }
+  ]
+}

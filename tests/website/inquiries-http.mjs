@@ -70,7 +70,7 @@ try {
   equal(search.status,200);equal(search.data.length,1);equal(Number(search.data[0].id),fresh.data.id);
   equal(search.data[0].followup_notes,followup.notes);
   equal(search.data[0].version,2);equal(search.data[0].id,fresh.data.id);
-  equal(search.data[0].stage,'New');equal(search.data[0].status,'Pending');
+  equal(search.data[0].stage,'New');equal(search.data[0].status,'In Progress');
   const legacyRead=await admin('GET',null,undefined,'?search=Legacy%20fixture');
   equal(legacyRead.data.length,1);equal(legacyRead.data[0].receipt_reference,null);
   console.log(`${checks} website inquiry HTTP/MySQL assertions passed (${site.database}).`);

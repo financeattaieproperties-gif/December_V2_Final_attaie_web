@@ -45,21 +45,21 @@ const STAGE_LABELS: Record<MarketingProductionEntry['stage'], string> = {
 function getStageBadgeStyle(stage: MarketingProductionEntry['stage']): React.CSSProperties {
   if (stage === 'posted') {
     return {
-      background: '#E8F7EE',
-      color: '#14A850',
+      background: 'var(--ap-positive-soft)',
+      color: 'var(--staff-positive-text)',
       border: '1px solid #BBF7D0',
     };
   }
   if (stage === 'submitted') {
     return {
-      background: '#F1F5F9',
-      color: '#818285',
-      border: '1px solid #E2E8F0',
+      background: 'var(--ap-canvas)',
+      color: 'var(--ap-muted)',
+      border: '1px solid var(--ap-border)',
     };
   }
   return {
-    background: '#E6F2FA',
-    color: '#0072BC',
+    background: 'var(--ap-primary-soft)',
+    color: 'var(--staff-link)',
     border: '1px solid #BAE6FD',
   };
 }
@@ -67,8 +67,8 @@ function getStageBadgeStyle(stage: MarketingProductionEntry['stage']): React.CSS
 function getPublishBadgeStyle(status: SubmissionPost['publishStatus']): React.CSSProperties {
   if (status === 'Published' || status === 'Approved') {
     return {
-      background: '#E8F7EE',
-      color: '#14A850',
+      background: 'var(--ap-positive-soft)',
+      color: 'var(--staff-positive-text)',
       border: '1px solid #BBF7D0',
     };
   }
@@ -80,8 +80,8 @@ function getPublishBadgeStyle(status: SubmissionPost['publishStatus']): React.CS
     };
   }
   return {
-    background: '#E6F2FA',
-    color: '#0072BC',
+    background: 'var(--ap-primary-soft)',
+    color: 'var(--staff-link)',
     border: '1px solid #BAE6FD',
   };
 }
@@ -181,9 +181,9 @@ export function MarketingWorkspace({
     return {
       total,
       segments: [
-        { name: 'Instagram', count: counts.Instagram, color: '#0072BC' },
-        { name: 'YouTube', count: counts.YouTube, color: '#14A850' },
-        { name: 'Facebook', count: counts.Facebook, color: '#818285' },
+        { name: 'Instagram', count: counts.Instagram, color: 'var(--staff-link)' },
+        { name: 'YouTube', count: counts.YouTube, color: 'var(--staff-positive-text)' },
+        { name: 'Facebook', count: counts.Facebook, color: 'var(--ap-muted)' },
       ],
     };
   }, [entries, submissions]);
@@ -241,36 +241,36 @@ export function MarketingWorkspace({
       label: t('Submitted'),
       value: submittedCount,
       delta: `${entries.length} ${t('total')}`,
-      deltaBg: '#F1F5F9',
-      deltaColor: '#818285',
-      sparkColor: '#818285',
+      deltaBg: 'var(--ap-canvas)',
+      deltaColor: 'var(--ap-muted)',
+      sparkColor: 'var(--ap-muted)',
       points: [1, 2, 1, 3, Math.max(submittedCount, 1)],
     },
     {
       label: t('Filming Scheduled'),
       value: filmingScheduledCount,
       delta: `${entries.filter((e) => e.stage === 'filming_completed').length} ${t('filmed')}`,
-      deltaBg: '#E6F2FA',
-      deltaColor: '#0072BC',
-      sparkColor: '#0072BC',
+      deltaBg: 'var(--ap-primary-soft)',
+      deltaColor: 'var(--ap-primary)',
+      sparkColor: 'var(--ap-primary)',
       points: [1, 2, 3, 2, Math.max(filmingScheduledCount, 1)],
     },
     {
       label: t('Editing Scheduled'),
       value: editingScheduledCount,
       delta: `${entries.filter((e) => e.stage === 'ready_for_post').length} ${t('ready')}`,
-      deltaBg: '#E6F2FA',
-      deltaColor: '#0072BC',
-      sparkColor: '#0072BC',
+      deltaBg: 'var(--ap-primary-soft)',
+      deltaColor: 'var(--ap-primary)',
+      sparkColor: 'var(--ap-primary)',
       points: [0, 1, 2, 2, Math.max(editingScheduledCount, 1)],
     },
     {
       label: t('Posted & Synced'),
       value: postedCount,
       delta: `${submissions.length} ${t('in DB')}`,
-      deltaBg: '#E8F7EE',
-      deltaColor: '#14A850',
-      sparkColor: '#14A850',
+      deltaBg: 'var(--ap-positive-soft)',
+      deltaColor: 'var(--ap-positive)',
+      sparkColor: 'var(--ap-positive)',
       points: [1, 2, 3, 4, Math.max(postedCount, 1)],
     },
   ];
@@ -280,11 +280,11 @@ export function MarketingWorkspace({
       className="panel"
       data-testid="marketing-workspace"
       style={{
-        background: '#F8FAFC',
-        border: '1px solid #E2E8F0',
+        background: 'var(--ap-canvas)',
+        border: '1px solid var(--ap-border)',
         borderRadius: 12,
         padding: 20,
-        color: '#1E293B',
+        color: 'var(--ap-ink)',
         fontVariantNumeric: 'tabular-nums',
       }}
     >
@@ -298,25 +298,25 @@ export function MarketingWorkspace({
           gap: 16,
           flexWrap: 'wrap',
           paddingBottom: 16,
-          borderBottom: '1px solid #E2E8F0',
+          borderBottom: '1px solid var(--ap-border)',
         }}
       >
         <div>
           <p
             className="eyebrow"
-            style={{ color: '#818285', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+            style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}
           >
             {t('Marketing & Media Production Department')}
           </p>
-          <h2 style={{ color: '#1E293B', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
+          <h2 style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
             {t('Filming, Editing & Social Post Production Pipeline')}
           </h2>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span
             style={{
-              background: '#E6F2FA',
-              color: '#0072BC',
+              background: 'var(--ap-primary-soft)',
+              color: 'var(--staff-link)',
               border: '1px solid #BAE6FD',
               borderRadius: 999,
               padding: '5px 12px',
@@ -329,8 +329,8 @@ export function MarketingWorkspace({
           </span>
           <span
             style={{
-              background: '#E8F7EE',
-              color: '#14A850',
+              background: 'var(--ap-positive-soft)',
+              color: 'var(--staff-positive-text)',
               border: '1px solid #BBF7D0',
               borderRadius: 999,
               padding: '5px 12px',
@@ -358,7 +358,7 @@ export function MarketingWorkspace({
             key={kpi.label}
             style={{
               background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--ap-border)',
               borderRadius: 10,
               padding: 16,
               display: 'flex',
@@ -367,7 +367,7 @@ export function MarketingWorkspace({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>
+              <span style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>
                 {kpi.label}
               </span>
               <span
@@ -385,7 +385,7 @@ export function MarketingWorkspace({
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-              <strong style={{ fontSize: 28, lineHeight: 1, color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>
+              <strong style={{ fontSize: 28, lineHeight: 1, color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>
                 {kpi.value}
               </strong>
               <MiniSparkline points={kpi.points} stroke={kpi.sparkColor} />
@@ -409,7 +409,7 @@ export function MarketingWorkspace({
           data-testid="marketing-submit-property-form"
           style={{
             background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
+            border: '1px solid var(--ap-border)',
             borderRadius: 10,
             padding: 16,
             display: 'flex',
@@ -418,32 +418,32 @@ export function MarketingWorkspace({
           }}
         >
           <div>
-            <h3 style={{ marginTop: 0, marginBottom: 12, fontSize: 15, fontWeight: 600, color: '#1E293B' }}>
+            <h3 style={{ marginTop: 0, marginBottom: 12, fontSize: 15, fontWeight: 600, color: 'var(--ap-ink)' }}>
               {t('Submit Property for Filming & Media Production')}
             </h3>
             <div className="form-grid">
               <div className="field">
-                <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Customer / Owner Name')}</label>
+                <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Customer / Owner Name')}</label>
                 <input
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Haji Mirwais"
-                  style={{ border: '1px solid #E2E8F0', borderRadius: 8, background: '#FFFFFF', color: '#1E293B' }}
+                  style={{ border: '1px solid var(--ap-border)', borderRadius: 8, background: '#FFFFFF', color: 'var(--ap-ink)' }}
                 />
               </div>
               <div className="field">
-                <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Property Address')}</label>
+                <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Property Address')}</label>
                 <input
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Street 10, Wazir Akbar Khan, Kabul"
-                  style={{ border: '1px solid #E2E8F0', borderRadius: 8, background: '#FFFFFF', color: '#1E293B' }}
+                  style={{ border: '1px solid var(--ap-border)', borderRadius: 8, background: '#FFFFFF', color: 'var(--ap-ink)' }}
                 />
               </div>
               <div className="field">
-                <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Property Type')}</label>
+                <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Property Type')}</label>
                 <select
                   value={propertyType}
                   onChange={(e) =>
@@ -451,7 +451,7 @@ export function MarketingWorkspace({
                       e.target.value as 'Villa' | 'Block' | 'Building' | 'Apartment'
                     )
                   }
-                  style={{ border: '1px solid #E2E8F0', borderRadius: 8, background: '#FFFFFF', color: '#1E293B' }}
+                  style={{ border: '1px solid var(--ap-border)', borderRadius: 8, background: '#FFFFFF', color: 'var(--ap-ink)' }}
                 >
                   <option value="Villa">{t('Villa')}</option>
                   <option value="Block">{t('Block')}</option>
@@ -467,9 +467,9 @@ export function MarketingWorkspace({
               className="button"
               data-testid="submit-marketing-property-btn"
               style={{
-                background: '#0072BC',
-                color: '#FFFFFF',
-                border: '1px solid #0072BC',
+                background: 'var(--ap-primary)',
+                color: 'var(--ap-ink)',
+                border: '1px solid var(--ap-primary)',
                 borderRadius: 8,
                 padding: '9px 16px',
                 fontWeight: 600,
@@ -485,7 +485,7 @@ export function MarketingWorkspace({
           data-testid="marketing-channel-donut"
           style={{
             background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
+            border: '1px solid var(--ap-border)',
             borderRadius: 10,
             padding: 16,
             display: 'flex',
@@ -495,17 +495,17 @@ export function MarketingWorkspace({
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <p style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <p style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {t('Channel Distribution')}
               </p>
-              <h3 style={{ fontSize: 15, fontWeight: 600, color: '#1E293B', marginTop: 2 }}>
+              <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--ap-ink)', marginTop: 2 }}>
                 {t('Published Social Mix')}
               </h3>
             </div>
             <span
               style={{
-                background: '#F1F5F9',
-                color: '#818285',
+                background: 'var(--ap-canvas)',
+                color: 'var(--ap-muted)',
                 borderRadius: 999,
                 padding: '3px 9px',
                 fontSize: 11,
@@ -524,7 +524,7 @@ export function MarketingWorkspace({
                 cy="60"
                 r={radius}
                 fill="none"
-                stroke="#F1F5F9"
+                stroke="var(--ap-canvas)"
                 strokeWidth="14"
               />
               {channelStats.total > 0 &&
@@ -553,7 +553,7 @@ export function MarketingWorkspace({
                 x="60"
                 y="56"
                 textAnchor="middle"
-                fill="#1E293B"
+                fill="var(--ap-ink)"
                 fontSize="20"
                 fontWeight="700"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -564,7 +564,7 @@ export function MarketingWorkspace({
                 x="60"
                 y="72"
                 textAnchor="middle"
-                fill="#818285"
+                fill="var(--ap-muted)"
                 fontSize="10"
                 fontWeight="600"
               >
@@ -584,10 +584,10 @@ export function MarketingWorkspace({
                       alignItems: 'center',
                       fontSize: 12,
                       paddingBottom: 6,
-                      borderBottom: '1px solid #F1F5F9',
+                      borderBottom: '1px solid var(--ap-canvas)',
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#1E293B', fontWeight: 500 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--ap-ink)', fontWeight: 500 }}>
                       <span
                         style={{
                           width: 9,
@@ -599,7 +599,7 @@ export function MarketingWorkspace({
                       />
                       {seg.name}
                     </span>
-                    <span style={{ color: '#818285', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ color: 'var(--ap-muted)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       {seg.count} ({pct}%)
                     </span>
                   </div>
@@ -614,7 +614,7 @@ export function MarketingWorkspace({
       <div
         style={{
           background: '#FFFFFF',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--ap-border)',
           borderRadius: 10,
           marginTop: 16,
           overflow: 'hidden',
@@ -623,7 +623,7 @@ export function MarketingWorkspace({
         <div
           style={{
             padding: '12px 16px',
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid var(--ap-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -649,9 +649,9 @@ export function MarketingWorkspace({
                   type="button"
                   onClick={() => setStageFilter(key)}
                   style={{
-                    background: active ? '#E6F2FA' : '#FFFFFF',
-                    color: active ? '#0072BC' : '#818285',
-                    border: active ? '1px solid #0072BC' : '1px solid #E2E8F0',
+                    background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
+                    color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
+                    border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
                     borderRadius: 999,
                     padding: '4px 11px',
                     fontSize: 12,
@@ -670,13 +670,13 @@ export function MarketingWorkspace({
             placeholder={t('Search owner, address, or serial...')}
             aria-label="Search marketing pipeline"
             style={{
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--ap-border)',
               borderRadius: 8,
               padding: '6px 10px',
               fontSize: 12,
               minWidth: 220,
-              color: '#1E293B',
-              background: '#F8FAFC',
+              color: 'var(--ap-ink)',
+              background: 'var(--ap-canvas)',
             }}
           />
         </div>
@@ -684,20 +684,20 @@ export function MarketingWorkspace({
         <div className="table-scroll">
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Property & Owner')}</th>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Type')}</th>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Filming Schedule')}</th>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Editing & Content Type')}</th>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Post Serial & Platform')}</th>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Stage')}</th>
-                <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Role Action')}</th>
+              <tr style={{ background: 'var(--ap-canvas)', borderBottom: '1px solid var(--ap-border)' }}>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Property & Owner')}</th>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Type')}</th>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Filming Schedule')}</th>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Editing & Content Type')}</th>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Post Serial & Platform')}</th>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Stage')}</th>
+                <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Role Action')}</th>
               </tr>
             </thead>
             <tbody>
               {filteredEntries.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '20px 14px', color: '#818285', fontSize: 13, textAlign: 'center' }}>
+                  <td colSpan={7} style={{ padding: '20px 14px', color: 'var(--ap-muted)', fontSize: 13, textAlign: 'center' }}>
                     {t('No marketing production entries match the current filter.')}
                   </td>
                 </tr>
@@ -706,41 +706,41 @@ export function MarketingWorkspace({
                   <tr
                     key={entry.id}
                     data-testid={`marketing-row-${entry.id}`}
-                    style={{ borderBottom: '1px solid #E2E8F0' }}
+                    style={{ borderBottom: '1px solid var(--ap-border)' }}
                   >
                     <td style={{ padding: '12px 14px' }}>
-                      <strong style={{ color: '#1E293B', display: 'block' }}>{entry.customerName}</strong>
-                      <small style={{ color: '#818285' }}>{entry.address}</small>
+                      <strong style={{ color: 'var(--ap-ink)', display: 'block' }}>{entry.customerName}</strong>
+                      <small style={{ color: 'var(--ap-muted)' }}>{entry.address}</small>
                     </td>
-                    <td style={{ padding: '12px 14px', color: '#1E293B' }}>{entry.propertyType}</td>
+                    <td style={{ padding: '12px 14px', color: 'var(--ap-ink)' }}>{entry.propertyType}</td>
                     <td style={{ padding: '12px 14px' }}>
                       {entry.filmingDate ? (
                         <>
-                          <strong style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{entry.filmingDate}</strong>
-                          <small style={{ color: '#818285' }}>{t('Videographer')}: {entry.videographerName || 'Jawad Noori'}</small>
+                          <strong style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{entry.filmingDate}</strong>
+                          <small style={{ color: 'var(--ap-muted)' }}>{t('Videographer')}: {entry.videographerName || 'Jawad Noori'}</small>
                         </>
                       ) : (
-                        <small style={{ color: '#818285' }}>{t('Unscheduled')}</small>
+                        <small style={{ color: 'var(--ap-muted)' }}>{t('Unscheduled')}</small>
                       )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {entry.editingDeadlineAt ? (
                         <>
-                          <strong style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{t('Due')}: {entry.editingDeadlineAt}</strong>
-                          <small style={{ color: '#818285' }}>{entry.contentType || t('Editing in progress')}</small>
+                          <strong style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{t('Due')}: {entry.editingDeadlineAt}</strong>
+                          <small style={{ color: 'var(--ap-muted)' }}>{entry.contentType || t('Editing in progress')}</small>
                         </>
                       ) : (
-                        <small style={{ color: '#818285' }}>{t('Awaiting filming')}</small>
+                        <small style={{ color: 'var(--ap-muted)' }}>{t('Awaiting filming')}</small>
                       )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
                       {entry.serialNumber ? (
                         <>
-                          <strong style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{entry.serialNumber}</strong>
-                          <small style={{ color: '#818285' }}>{entry.platform} ({entry.photos.length} {t('photos')})</small>
+                          <strong style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{entry.serialNumber}</strong>
+                          <small style={{ color: 'var(--ap-muted)' }}>{entry.platform} ({entry.photos.length} {t('photos')})</small>
                         </>
                       ) : (
-                        <small style={{ color: '#818285' }}>{t('Not posted yet')}</small>
+                        <small style={{ color: 'var(--ap-muted)' }}>{t('Not posted yet')}</small>
                       )}
                     </td>
                     <td style={{ padding: '12px 14px' }}>
@@ -781,11 +781,11 @@ export function MarketingWorkspace({
                                 }))
                               }
                               style={{
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid var(--ap-border)',
                                 borderRadius: 6,
                                 padding: '4px 8px',
                                 fontSize: 12,
-                                color: '#1E293B',
+                                color: 'var(--ap-ink)',
                                 background: '#FFFFFF',
                               }}
                             />
@@ -799,11 +799,11 @@ export function MarketingWorkspace({
                                 }))
                               }
                               style={{
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid var(--ap-border)',
                                 borderRadius: 6,
                                 padding: '4px 8px',
                                 fontSize: 12,
-                                color: '#1E293B',
+                                color: 'var(--ap-ink)',
                                 background: '#FFFFFF',
                               }}
                             >
@@ -820,7 +820,7 @@ export function MarketingWorkspace({
                             <button
                               type="button"
                               className="button secondary"
-                              style={{ border: '1px solid #0072BC', background: '#E6F2FA', color: '#0072BC', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
+                              style={{ border: '1px solid var(--ap-primary)', background: 'var(--ap-primary-soft)', color: 'var(--staff-link)', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
                               onClick={async () => {
                                 try {
                                   const filmingDate =
@@ -855,13 +855,13 @@ export function MarketingWorkspace({
                         );
                       })()}
                       {entry.stage === 'submitted' && !canScheduleFilming && (
-                        <small style={{ color: '#818285' }}>{t('Awaiting Manager filming schedule')}</small>
+                        <small style={{ color: 'var(--ap-muted)' }}>{t('Awaiting Manager filming schedule')}</small>
                       )}
                       {entry.stage === 'filming_scheduled' && canCompleteFilming && (
                         <button
                           type="button"
                           className="button secondary"
-                          style={{ border: '1px solid #E2E8F0', background: '#FFFFFF', color: '#1E293B', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
+                          style={{ border: '1px solid var(--ap-border)', background: '#FFFFFF', color: 'var(--ap-ink)', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
                           onClick={async () => {
                             try {
                               await onAdvanceEntry(entry.id, 'complete_filming', {version: entry.version});
@@ -878,7 +878,7 @@ export function MarketingWorkspace({
                         <button
                           type="button"
                           className="button secondary"
-                          style={{ border: '1px solid #E2E8F0', background: '#FFFFFF', color: '#1E293B', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
+                          style={{ border: '1px solid var(--ap-border)', background: '#FFFFFF', color: 'var(--ap-ink)', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
                           onClick={async () => {
                             try {
                               await onAdvanceEntry(entry.id, 'schedule_editing', {
@@ -898,7 +898,7 @@ export function MarketingWorkspace({
                         <button
                           type="button"
                           className="button secondary"
-                          style={{ border: '1px solid #E2E8F0', background: '#FFFFFF', color: '#1E293B', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
+                          style={{ border: '1px solid var(--ap-border)', background: '#FFFFFF', color: 'var(--ap-ink)', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 600 }}
                           onClick={async () => {
                             try {
                               await onAdvanceEntry(entry.id, 'ready_for_post', {
@@ -919,7 +919,7 @@ export function MarketingWorkspace({
                           type="button"
                           className="button"
                           data-testid={`open-mark-posted-btn-${entry.id}`}
-                          style={{ background: '#0072BC', color: '#FFFFFF', border: '1px solid #0072BC', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
+                          style={{ background: 'var(--ap-primary)', color: 'var(--ap-ink)', border: '1px solid var(--ap-primary)', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
                           onClick={() => { setPostingEntryId(entry.id); setPostSerial(''); setPostNote(''); setPostPhotos([]); }}
                         >
                           {t('Complete & Mark Posted')}
@@ -940,7 +940,7 @@ export function MarketingWorkspace({
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(15, 23, 42, 0.25)',
+            background: 'rgba(23, 26, 31, 0.25)',
             display: 'flex',
             justifyContent: 'flex-end',
             zIndex: 50,
@@ -952,7 +952,7 @@ export function MarketingWorkspace({
               width: 'min(520px, 100vw)',
               height: '100%',
               background: '#FFFFFF',
-              borderLeft: '1px solid #E2E8F0',
+              borderLeft: '1px solid var(--ap-border)',
               padding: 20,
               overflowY: 'auto',
               display: 'flex',
@@ -962,12 +962,12 @@ export function MarketingWorkspace({
             }}
           >
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 12, borderBottom: '1px solid #E2E8F0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 12, borderBottom: '1px solid var(--ap-border)' }}>
                 <div>
-                  <p style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <p style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     {t('Social Sync Drawer')} • {t('Entry')} #{postingEntryId}
                   </p>
-                  <h3 style={{ marginTop: 4, fontSize: 17, fontWeight: 600, color: '#1E293B' }}>
+                  <h3 style={{ marginTop: 4, fontSize: 17, fontWeight: 600, color: 'var(--ap-ink)' }}>
                     {t('Complete & Mark Posted')}
                   </h3>
                 </div>
@@ -975,9 +975,9 @@ export function MarketingWorkspace({
                   type="button"
                   onClick={() => setPostingEntryId(null)}
                   style={{
-                    background: '#F1F5F9',
-                    color: '#818285',
-                    border: '1px solid #E2E8F0',
+                    background: 'var(--ap-canvas)',
+                    color: 'var(--ap-muted)',
+                    border: '1px solid var(--ap-border)',
                     borderRadius: 8,
                     padding: '4px 10px',
                     fontSize: 12,
@@ -990,17 +990,17 @@ export function MarketingWorkspace({
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
                 <div className="field">
-                  <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Post Serial Number (Format: AP - 1765)')}</label>
+                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Post Serial Number (Format: AP - 1765)')}</label>
                   <input
                     value={postSerial}
                     onChange={(e) => setPostSerial(e.target.value)}
                     placeholder="AP - 1766"
-                    style={{ border: '1px solid #E2E8F0', borderRadius: 8, padding: '8px 10px', color: '#1E293B' }}
+                    style={{ border: '1px solid var(--ap-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ap-ink)' }}
                   />
                 </div>
 
                 <div className="field">
-                  <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Social Platform')}</label>
+                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Social Platform')}</label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                     {(['Facebook', 'YouTube', 'Instagram'] as const).map((plat) => {
                       const active = postPlatform === plat;
@@ -1010,9 +1010,9 @@ export function MarketingWorkspace({
                           type="button"
                           onClick={() => setPostPlatform(plat)}
                           style={{
-                            background: active ? '#E6F2FA' : '#FFFFFF',
-                            color: active ? '#0072BC' : '#818285',
-                            border: active ? '1px solid #0072BC' : '1px solid #E2E8F0',
+                            background: active ? 'var(--ap-primary-soft)' : '#FFFFFF',
+                            color: active ? 'var(--ap-primary)' : 'var(--ap-muted)',
+                            border: active ? '1px solid var(--ap-primary)' : '1px solid var(--ap-border)',
                             borderRadius: 8,
                             padding: '8px 10px',
                             fontSize: 12,
@@ -1027,19 +1027,19 @@ export function MarketingWorkspace({
                 </div>
 
                 <div className="field">
-                  <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Property Information Note (Pasted for Admin Website Publishing)')}</label>
+                  <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Property Information Note (Pasted for Admin Website Publishing)')}</label>
                   <textarea
                     rows={3}
                     value={postNote}
                     onChange={(e) => setPostNote(e.target.value)}
-                    style={{ border: '1px solid #E2E8F0', borderRadius: 8, padding: '8px 10px', color: '#1E293B' }}
+                    style={{ border: '1px solid var(--ap-border)', borderRadius: 8, padding: '8px 10px', color: 'var(--ap-ink)' }}
                   />
                 </div>
 
                 <div className="field">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label style={{ color: '#818285', fontSize: 12, fontWeight: 600 }}>{t('Five Property Photos (Exactly 5 Required)')}</label>
-                    <small style={{ color: postPhotos.length === 5 ? '#14A850' : '#818285', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                    <label style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600 }}>{t('Five Property Photos (Exactly 5 Required)')}</label>
+                    <small style={{ color: postPhotos.length === 5 ? 'var(--ap-positive)' : 'var(--ap-muted)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       {postPhotos.length} / 5 {t('photos uploaded')}
                     </small>
                   </div>
@@ -1073,14 +1073,14 @@ export function MarketingWorkspace({
                           style={{
                             aspectRatio: '1 / 1',
                             borderRadius: 8,
-                            border: url ? '1px solid #14A850' : '1px dashed #E2E8F0',
-                            background: url ? '#E8F7EE' : '#F8FAFC',
+                            border: url ? '1px solid var(--ap-positive)' : '1px dashed var(--ap-border)',
+                            background: url ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
                             overflow: 'hidden',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontSize: 11,
-                            color: '#818285',
+                            color: 'var(--ap-muted)',
                             fontWeight: 600,
                             fontVariantNumeric: 'tabular-nums',
                           }}
@@ -1106,7 +1106,7 @@ export function MarketingWorkspace({
               className="modal-actions"
               style={{
                 paddingTop: 14,
-                borderTop: '1px solid #E2E8F0',
+                borderTop: '1px solid var(--ap-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: 8,
@@ -1118,8 +1118,8 @@ export function MarketingWorkspace({
                 onClick={() => setPostingEntryId(null)}
                 style={{
                   background: '#FFFFFF',
-                  color: '#818285',
-                  border: '1px solid #E2E8F0',
+                  color: 'var(--ap-muted)',
+                  border: '1px solid var(--ap-border)',
                   borderRadius: 8,
                   padding: '9px 14px',
                   fontWeight: 600,
@@ -1134,9 +1134,9 @@ export function MarketingWorkspace({
                 data-testid="confirm-mark-posted-btn"
                 onClick={() => handleCompletePosted(postingEntryId)}
                 style={{
-                  background: '#0072BC',
-                  color: '#FFFFFF',
-                  border: '1px solid #0072BC',
+                  background: 'var(--ap-primary)',
+                  color: 'var(--ap-ink)',
+                  border: '1px solid var(--ap-primary)',
                   borderRadius: 8,
                   padding: '9px 16px',
                   fontWeight: 600,
@@ -1170,7 +1170,7 @@ export function SubmissionsStatusView({
       data-testid="submissions-status-view"
       style={{
         background: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        border: '1px solid var(--ap-border)',
         borderRadius: 10,
         overflow: 'hidden',
       }}
@@ -1179,7 +1179,7 @@ export function SubmissionsStatusView({
         className="panel-heading"
         style={{
           padding: '14px 16px',
-          borderBottom: '1px solid #E2E8F0',
+          borderBottom: '1px solid var(--ap-border)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -1187,17 +1187,17 @@ export function SubmissionsStatusView({
         }}
       >
         <div>
-          <p className="eyebrow" style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             {t('Isolated Third Database (Submission DB — Read-Only for Internal Staff)')}
           </p>
-          <h2 style={{ color: '#1E293B', fontSize: 16, fontWeight: 600, marginTop: 2 }}>
+          <h2 style={{ color: 'var(--ap-ink)', fontSize: 16, fontWeight: 600, marginTop: 2 }}>
             {t('Website Publishing Submissions Status')}
           </h2>
         </div>
         <span
           style={{
-            background: '#E6F2FA',
-            color: '#0072BC',
+            background: 'var(--ap-primary-soft)',
+            color: 'var(--staff-link)',
             border: '1px solid #BAE6FD',
             borderRadius: 999,
             padding: '4px 10px',
@@ -1212,13 +1212,13 @@ export function SubmissionsStatusView({
       <div className="table-scroll">
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Post Serial')}</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Customer & Address')}</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Type & Platform')}</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Property Info Note')}</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Photos')}</th>
-              <th style={{ color: '#818285', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Publish Status')}</th>
+            <tr style={{ background: 'var(--ap-canvas)', borderBottom: '1px solid var(--ap-border)' }}>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Post Serial')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Customer & Address')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Type & Platform')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Property Info Note')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Photos')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Publish Status')}</th>
             </tr>
           </thead>
           <tbody>
@@ -1226,24 +1226,24 @@ export function SubmissionsStatusView({
               <tr
                 key={sub.id}
                 data-testid={`submission-row-${sub.serialNumber}`}
-                style={{ borderBottom: '1px solid #E2E8F0' }}
+                style={{ borderBottom: '1px solid var(--ap-border)' }}
               >
                 <td style={{ padding: '12px 14px' }}>
-                  <strong style={{ color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{sub.serialNumber}</strong>
-                  <small style={{ color: '#818285' }}>{t('By')} {sub.submittedBy}</small>
+                  <strong style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{sub.serialNumber}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{t('By')} {sub.submittedBy}</small>
                 </td>
                 <td style={{ padding: '12px 14px' }}>
-                  <strong style={{ color: '#1E293B' }}>{sub.customerName}</strong>
-                  <small style={{ color: '#818285' }}>{sub.address}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{sub.customerName}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{sub.address}</small>
                 </td>
                 <td style={{ padding: '12px 14px' }}>
-                  <strong style={{ color: '#1E293B' }}>{sub.propertyType}</strong>
-                  <small style={{ color: '#818285' }}>{sub.socialPlatform}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{sub.propertyType}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{sub.socialPlatform}</small>
                 </td>
                 <td style={{ padding: '12px 14px' }}>
-                  <small style={{ color: '#818285' }}>{sub.propertyInfoNote}</small>
+                  <small style={{ color: 'var(--ap-muted)' }}>{sub.propertyInfoNote}</small>
                 </td>
-                <td style={{ padding: '12px 14px', color: '#1E293B', fontVariantNumeric: 'tabular-nums' }}>{sub.photos.length} {t('Photos')}</td>
+                <td style={{ padding: '12px 14px', color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{sub.photos.length} {t('Photos')}</td>
                 <td style={{ padding: '12px 14px' }}>
                   <span
                     className={`badge ${sub.publishStatus}`}

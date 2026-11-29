@@ -11,6 +11,15 @@ public/admin/
 public/callcenter/
 public/management/
 public/dashboard/
+public/customer/
+public/ceo/
+public/sales-leader/
+public/sales/
+public/finance/
+public/marketing/
+public/engineering/
+public/customer-api/paths.php
+customer-service/config.local.php
 admin-panel/dist/
 admin-panel/out/
 admin-panel/release/

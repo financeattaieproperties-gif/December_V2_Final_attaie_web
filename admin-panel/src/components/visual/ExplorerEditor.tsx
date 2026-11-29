@@ -93,17 +93,17 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
     }
   };
 
-  if (loading) return <p style={{ fontSize: '0.85rem', color: '#64748b' }}>Loading explorer visual data…</p>;
+  if (loading) return <p style={{ fontSize: '0.85rem', color: 'var(--ap-muted)' }}>Loading explorer visual data…</p>;
   if (!projectData) return null;
 
   return (
-    <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '1.5rem', border: '1px solid #E2E8F0', marginTop: '1.5rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid #F1F5F9', paddingBottom: '0.75rem' }}>
+    <div style={{ background: '#FFFFFF', borderRadius: 8, padding: '1.5rem', border: '1px solid var(--ap-border)', marginTop: '1.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid var(--ap-canvas)', paddingBottom: '0.75rem' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0F172A' }}>
+          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
             Interactive Photo-Based Apartment Explorer Calibration
           </h3>
-          <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748B' }}>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ap-muted)' }}>
             Calibrate exterior floor window lighting and apartment polygon boundaries on the masterplan.
           </p>
         </div>
@@ -116,9 +116,9 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
             style={{
               padding: '0.5rem 1rem',
               borderRadius: 6,
-              border: '1px solid #E2E8F0',
+              border: '1px solid var(--ap-border)',
               background: '#FFFFFF',
-              color: '#334155',
+              color: 'var(--ap-ink)',
               fontWeight: 600,
               fontSize: '0.85rem',
               cursor: saving ? 'not-allowed' : 'pointer',
@@ -134,7 +134,7 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
               padding: '0.5rem 1.2rem',
               borderRadius: 6,
               border: 'none',
-              background: '#0F172A',
+              background: 'var(--ap-ink)',
               color: '#FFFFFF',
               fontWeight: 600,
               fontSize: '0.85rem',
@@ -154,7 +154,7 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
             marginBottom: '1rem',
             fontSize: '0.82rem',
             fontWeight: 600,
-            background: statusMsg.ok ? '#ECFDF5' : '#FEF2F2',
+            background: statusMsg.ok ? 'var(--ap-positive-soft)' : '#FEF2F2',
             color: statusMsg.ok ? '#065F46' : '#DC2626',
           }}
         >
@@ -164,15 +164,15 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
 
       {/* Calibration Sub-view 1: Calibrating a floor's exterior hit region */}
       {activeCalibratingFloor && (
-        <div style={{ marginBottom: '1.5rem', background: '#F8FAFC', padding: '1rem', borderRadius: 8, border: '1px solid #E2E8F0' }}>
+        <div style={{ marginBottom: '1.5rem', background: 'var(--ap-canvas)', padding: '1rem', borderRadius: 8, border: '1px solid var(--ap-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#0F172A' }}>
+            <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
               Calibrating Exterior Polygon: {activeCalibratingFloor.label.en}
             </h4>
             <button
               type="button"
               onClick={() => setActiveCalibratingFloor(null)}
-              style={{ padding: '0.3rem 0.7rem', background: '#e2e8f0', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.8rem' }}
+              style={{ padding: '0.3rem 0.7rem', background: 'var(--ap-border)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.8rem' }}
             >
               Done Calibrating
             </button>
@@ -196,15 +196,15 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
 
       {/* Calibration Sub-view 2: Calibrating an apartment's masterplan polygon */}
       {activeCalibratingApartment && (
-        <div style={{ marginBottom: '1.5rem', background: '#F8FAFC', padding: '1rem', borderRadius: 8, border: '1px solid #E2E8F0' }}>
+        <div style={{ marginBottom: '1.5rem', background: 'var(--ap-canvas)', padding: '1rem', borderRadius: 8, border: '1px solid var(--ap-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#0F172A' }}>
+            <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--ap-ink)' }}>
               Calibrating Apartment Polygon: {activeCalibratingApartment.unitNumber}
             </h4>
             <button
               type="button"
               onClick={() => setActiveCalibratingApartment(null)}
-              style={{ padding: '0.3rem 0.7rem', background: '#E2E8F0', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.8rem' }}
+              style={{ padding: '0.3rem 0.7rem', background: 'var(--ap-border)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: '0.8rem' }}
             >
               Done Calibrating
             </button>
@@ -244,24 +244,24 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
           <thead>
-            <tr style={{ background: '#F8FAFC', textAlign: 'left', color: '#64748B' }}>
-              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #E2E8F0' }}>Floor Level</th>
-              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #E2E8F0' }}>Kind</th>
-              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #E2E8F0' }}>Exterior Hit Region</th>
-              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #E2E8F0' }}>Units</th>
-              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid #E2E8F0' }}>Actions</th>
+            <tr style={{ background: 'var(--ap-canvas)', textAlign: 'left', color: 'var(--ap-muted)' }}>
+              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Floor Level</th>
+              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Kind</th>
+              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Exterior Hit Region</th>
+              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Units</th>
+              <th style={{ padding: '0.6rem 0.75rem', borderBottom: '1px solid var(--ap-border)' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {projectData.floors.map((floor) => (
-              <tr key={floor.id} style={{ borderBottom: '1px solid #F1F5F9', fontVariantNumeric: 'tabular-nums' }}>
-                <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: '#0F172A' }}>
+              <tr key={floor.id} style={{ borderBottom: '1px solid var(--ap-canvas)', fontVariantNumeric: 'tabular-nums' }}>
+                <td style={{ padding: '0.6rem 0.75rem', fontWeight: 600, color: 'var(--ap-ink)' }}>
                   {floor.label.en}
                 </td>
                 <td style={{ padding: '0.6rem 0.75rem', textTransform: 'capitalize' }}>
                   {floor.kind}
                 </td>
-                <td style={{ padding: '0.6rem 0.75rem', color: '#475569' }}>
+                <td style={{ padding: '0.6rem 0.75rem', color: 'var(--ap-muted)' }}>
                   {floor.hitRegions[0]?.length || 0} vertices mapped
                 </td>
                 <td style={{ padding: '0.6rem 0.75rem' }}>
@@ -275,9 +275,9 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
                           fontSize: '0.72rem',
                           padding: '0.2rem 0.5rem',
                           borderRadius: 6,
-                          background: '#F1F5F9',
-                          border: '1px solid #E2E8F0',
-                          color: '#0F172A',
+                          background: 'var(--ap-canvas)',
+                          border: '1px solid var(--ap-border)',
+                          color: 'var(--ap-ink)',
                           cursor: 'pointer',
                           fontWeight: 600,
                         }}
@@ -294,7 +294,7 @@ export const ExplorerEditor: React.FC<ExplorerEditorProps> = ({
                     onClick={() => setActiveCalibratingFloor(floor)}
                     style={{
                       padding: '0.25rem 0.65rem',
-                      background: '#0f172a',
+                      background: 'var(--ap-ink)',
                       color: '#fff',
                       border: 'none',
                       borderRadius: 6,

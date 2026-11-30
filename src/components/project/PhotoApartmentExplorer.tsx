@@ -41,15 +41,21 @@ export const PhotoApartmentExplorer: React.FC<PhotoApartmentExplorerProps> = ({
   const [projectConfig, setProjectConfig] = useState<ExplorerProject | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [configError, setConfigError] = useState(false);
+  const [configRetry, setConfigRetry] = useState(0);
+
   // Load visual configuration for this project
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
+    setConfigError(false);
+    setProjectConfig(null);
 
     getProjectVisualConfig(Number(projectId))
       .then((cfg) => {
         if (isMounted) setProjectConfig(cfg);
       })
+      .catch(() => { if (isMounted) setConfigError(true); })
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -57,7 +63,7 @@ export const PhotoApartmentExplorer: React.FC<PhotoApartmentExplorerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [projectId]);
+  }, [projectId, configRetry]);
 
   const nav = useExplorerNavigation();
 
@@ -72,8 +78,10 @@ export const PhotoApartmentExplorer: React.FC<PhotoApartmentExplorerProps> = ({
     );
   }
 
+  if (configError) return <div role="alert" className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-center"><p>{t('unitInventory.error')}</p><button type="button" className="ap-ui-primary mt-4" onClick={() => setConfigRetry(value => value + 1)}>{t('inventoryState.retry')}</button></div>;
+
   if (!projectConfig || projectConfig.floors.length === 0) {
-    return null;
+    return <div className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-neutral-600">{t('unitInventory.noPlan')}</div>;
   }
 
   return (
@@ -196,7 +204,7 @@ export const PhotoApartmentExplorer: React.FC<PhotoApartmentExplorerProps> = ({
                       : 'bg-red-100 text-red-700'
                   }`}
                 >
-                  {nav.selectedApartment.status}
+                  {t('unitStatus.' + nav.selectedApartment.status, nav.selectedApartment.status)}
                 </span>
               </div>
 
@@ -204,14 +212,14 @@ export const PhotoApartmentExplorer: React.FC<PhotoApartmentExplorerProps> = ({
                 {nav.selectedApartment.unitNumber}
               </h2>
               <p className="text-xs text-gray-500 mb-4">
-                {nav.selectedApartment.title?.[isRtl ? 'fa' : 'en'] || 'Exclusive Luxury Residence'}
+                {nav.selectedApartment.title?.[isRtl ? 'fa' : 'en'] || t('unitInventory.unitLabel', { number: nav.selectedApartment.unitNumber })}
               </p>
 
               {/* Specs Grid */}
               <div className="grid grid-cols-3 gap-2 p-3 bg-brand-ivory/60 rounded-xl mb-4 text-center">
                 <div>
                   <p className="text-[10px] text-gray-500">{t('properties.area', 'Area')}</p>
-                  <p className="font-bold text-sm text-brand-navy">{nav.selectedApartment.areaSqm} m²</p>
+                  <p className="font-bold text-sm text-brand-navy">{nav.selectedApartment.areaSqm} {t('projectUi.m')}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-gray-500">{t('properties.beds', 'Bedrooms')}</p>

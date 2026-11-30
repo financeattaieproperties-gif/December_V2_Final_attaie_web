@@ -1,6 +1,7 @@
 // Source: Google Maps Platform Code Assist
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   APIProvider,
   Map as GoogleMap,
@@ -95,36 +96,6 @@ interface PolylineLike {
 
 const ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
 
-const DEFAULT_OFFICE_ITEMS: MapPropertyItem[] = [
-  {
-    id: 'office-wak',
-    title: 'Attaie Properties Headquarters — Wazir Akbar Khan',
-    locationQuery: 'Street 13, Wazir Akbar Khan, Kabul, Afghanistan',
-    priceDisplay: 'Main Corporate Office',
-    type: 'Headquarters',
-    status: 'Open Sat–Thu 8AM–6PM',
-    href: '/contact',
-  },
-  {
-    id: 'office-shahr-e-naw',
-    title: 'Attaie Properties — Shahr-e-Naw Client Advisory Desk',
-    locationQuery: 'Shahr-e-Naw Park Road, Kabul, Afghanistan',
-    priceDisplay: 'Sales & Leasing Lounge',
-    type: 'Branch Office',
-    status: 'Open Sat–Thu 8AM–6PM',
-    href: '/contact',
-  },
-  {
-    id: 'office-karte-char',
-    title: 'Attaie Properties — Karte Char West Kabul Desk',
-    locationQuery: 'Karte Char, Kabul, Afghanistan',
-    priceDisplay: 'Residential & Development Desk',
-    type: 'Branch Office',
-    status: 'Open Sat–Thu 9AM–5PM',
-    href: '/contact',
-  },
-];
-
 function resolveGoogleMapsApiKey(): string {
   const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
   const procEnv =
@@ -172,6 +143,7 @@ const ListingAdvancedMarker: React.FC<{
   onClose: () => void;
   onSetDestination: (destinationQuery: string, label: string) => void;
 }> = ({ item, isSelected, onSelect, onClose, onSetDestination }) => {
+  const { t } = useTranslation();
   const [markerRef, marker] = useAdvancedMarkerRef();
   const displayCategory = item.type || item.categoryLabel;
   const displayStatus = item.status || item.statusLabel;
@@ -251,7 +223,7 @@ const ListingAdvancedMarker: React.FC<{
                   to={item.href}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-brand-navy text-white text-[11px] font-semibold hover:bg-brand-gold transition-colors"
                 >
-                  <span>View Details</span>
+                  <span>{t('mapUi.viewDetails')}</span>
                 </Link>
               )}
               <button
@@ -262,7 +234,7 @@ const ListingAdvancedMarker: React.FC<{
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-brand-gold/15 text-brand-gold text-[11px] font-semibold hover:bg-brand-gold hover:text-white transition-colors cursor-pointer"
               >
                 <Navigation size={11} />
-                <span>Directions</span>
+                <span>{t('mapUi.directions')}</span>
               </button>
               {item.googleMapsURI && (
                 <a
@@ -289,6 +261,7 @@ const NearbyAdvancedMarker: React.FC<{
   onSelect: (place: NearbyPlaceItem) => void;
   onClose: () => void;
 }> = ({ place, isSelected, onSelect, onClose }) => {
+  const { t } = useTranslation();
   const [markerRef, marker] = useAdvancedMarkerRef();
 
   return (
@@ -318,7 +291,7 @@ const NearbyAdvancedMarker: React.FC<{
             {place.rating != null && (
               <p className="text-[11px] font-semibold text-amber-600 mb-1.5">
                 ★ {place.rating.toFixed(1)}{' '}
-                {place.userRatingCount ? `(${place.userRatingCount} reviews)` : ''}
+                {place.userRatingCount ? t('mapUi.reviewCount', { count: place.userRatingCount }) : ''}
               </p>
             )}
             {place.googleMapsURI && (
@@ -328,7 +301,7 @@ const NearbyAdvancedMarker: React.FC<{
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-gold hover:underline"
               >
-                <span>View on Google Maps</span>
+                <span>{t('mapUi.openMap')}</span>
                 <ExternalLink size={11} />
               </a>
             )}
@@ -357,6 +330,7 @@ const MapWorkspaceInner: React.FC<{
   showRoutePlanner,
   heightClassName,
 }) => {
+  const { t } = useTranslation();
   const map = useMap();
   const placesLib = useMapsLibrary('places') as unknown as {
     Place: {
@@ -483,15 +457,15 @@ const MapWorkspaceInner: React.FC<{
                 ? first.location.lng()
                 : Number(first.location.lng);
 
+            // Historical behavior, now disabled:
             // Slight deterministic offset if multiple listings share the exact same street center
-            const offsetIdx = resolved.length;
-            const jitterLat = offsetIdx > 0 ? ((offsetIdx % 3) - 1) * 0.0006 : 0;
-            const jitterLng = offsetIdx > 0 ? (((offsetIdx + 1) % 3) - 1) * 0.0006 : 0;
+            // Keep returned coordinates unchanged; overlap is not evidence of another location.
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
 
             const pinItem: ResolvedPinItem = {
               ...item,
               id: stringId,
-              position: { lat: lat + jitterLat, lng: lng + jitterLng },
+              position: { lat, lng },
               formattedAddress: first.formattedAddress || item.locationQuery,
               googleMapsURI: first.googleMapsURI || undefined,
               placeId: first.id,
@@ -733,7 +707,7 @@ const MapWorkspaceInner: React.FC<{
 
       const primaryRoute = response?.routes?.[0];
       if (!primaryRoute) {
-        setRouteError('Could not find a route between these locations.');
+        setRouteError('mapUi.routeNotFound');
         setRouteLoading(false);
         return;
       }
@@ -762,7 +736,7 @@ const MapWorkspaceInner: React.FC<{
       });
     } catch (err) {
       checkAndDispatchQuotaError(err);
-      setRouteError('Unable to calculate route. Please refine the origin or destination address.');
+      setRouteError('mapUi.routeError');
     } finally {
       setRouteLoading(false);
     }
@@ -783,7 +757,9 @@ const MapWorkspaceInner: React.FC<{
   }, []);
 
   return (
-    <div className="bg-white rounded-2xl border border-brand-navy/10 overflow-hidden shadow-brand-md">
+    <div data-testid="map-workspace" className="bg-white rounded-2xl border border-brand-navy/10 overflow-hidden shadow-brand-md">
+      <p className="px-4 py-3 text-sm text-neutral-600 bg-brand-ivory">{t('mapUi.addressNote')}</p>
+      {!resolvingLocations && resolvedPins.length < items.length && <p role="status" className="px-4 py-3 text-sm text-neutral-600">{t('mapUi.unlocated')}</p>}
       {/* Top Interactive Controls Bar */}
       <div className="p-4 bg-brand-navy text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -792,20 +768,20 @@ const MapWorkspaceInner: React.FC<{
           </div>
           <div>
             <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
-              <span>Interactive Google Map & Neighborhood Explorer</span>
+              <span>{t('mapUi.interactiveTitle')}</span>
               {resolvedPins.length > 0 && (
                 <span className="px-2 py-0.5 rounded-full bg-brand-gold text-white text-[11px] font-bold">
-                  {resolvedPins.length} {resolvedPins.length === 1 ? 'Property Marker' : 'Property Markers'}
+                  {t('mapUi.locationCount', { count: resolvedPins.length })}
                 </span>
               )}
               {resolvingLocations && (
                 <span className="text-[11px] font-normal text-white/60">
-                  • Locating pins…
+                  {t('mapUi.locating')}
                 </span>
               )}
             </h3>
             <p className="text-xs text-white/65">
-              Search Kabul neighborhoods, inspect property pins, explore nearby amenities, or calculate commute times
+              {t('mapUi.interactiveBody')}
             </p>
           </div>
         </div>
@@ -820,8 +796,8 @@ const MapWorkspaceInner: React.FC<{
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search place or street in Kabul…"
-            aria-label="Search place on Google Maps"
+            placeholder={t('mapUi.searchPlaceholder')}
+            aria-label={t('mapUi.searchLabel')}
             className="w-full ps-9 pe-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-brand-gold"
           />
           {searchInput && (
@@ -833,7 +809,7 @@ const MapWorkspaceInner: React.FC<{
                 setSearchedPlacePin(null);
               }}
               className="absolute end-2.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white cursor-pointer"
-              aria-label="Clear search"
+              aria-label={t('mapUi.clearSearch')}
             >
               <X size={14} />
             </button>
@@ -865,7 +841,7 @@ const MapWorkspaceInner: React.FC<{
         <div className="px-4 py-2.5 bg-brand-ivory border-b border-neutral-200 flex items-center gap-2 overflow-x-auto">
           <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 shrink-0 flex items-center gap-1">
             <Sparkles size={12} className="text-brand-gold" />
-            Nearby Places:
+            {t('mapUi.nearby')}
           </span>
           {NEARBY_CATEGORIES.map((cat) => {
             const active = activeNearbyCat === cat.id;
@@ -873,19 +849,19 @@ const MapWorkspaceInner: React.FC<{
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => void handleNearbyCategoryClick(cat.id, cat.query, cat.label)}
+                onClick={() => void handleNearbyCategoryClick(cat.id, cat.query, t('mapUi.categories.' + cat.id))}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   active
                     ? 'bg-brand-gold text-white shadow-xs'
                     : 'bg-white text-brand-navy border border-neutral-200 hover:border-brand-gold'
                 }`}
               >
-                {cat.label}
+                {t('mapUi.categories.' + cat.id)}
               </button>
             );
           })}
           {loadingNearby && (
-            <span className="text-xs text-neutral-500 ms-2 shrink-0">Searching Places API…</span>
+            <span className="text-xs text-neutral-500 ms-2 shrink-0">{t('mapUi.searchingNearby')}</span>
           )}
         </div>
       )}
@@ -896,7 +872,7 @@ const MapWorkspaceInner: React.FC<{
         {(!map || !mapTilesLoaded || resolvingLocations) && (
           <div
             className="absolute inset-0 z-20 bg-brand-ivory flex flex-col justify-between p-6 pointer-events-none animate-pulse overflow-hidden"
-            aria-label="Loading interactive map"
+            aria-label={t('mapUi.loading')}
             role="status"
           >
             {/* Top controls skeleton */}
@@ -934,8 +910,8 @@ const MapWorkspaceInner: React.FC<{
                   <MapPin size={22} className="text-brand-gold" />
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-bold text-brand-navy">Initializing Kabul Map</p>
-                  <p className="text-[11px] text-neutral-500">Loading properties and spatial coordinates…</p>
+                  <p className="text-xs font-bold text-brand-navy">{t('mapUi.loading')}</p>
+                  <p className="text-[11px] text-neutral-500">{t('mapUi.loadingLocations')}</p>
                 </div>
               </div>
 
@@ -1051,14 +1027,14 @@ const MapWorkspaceInner: React.FC<{
         >
           <div className="flex items-center gap-2 text-xs font-bold text-brand-navy shrink-0">
             <Navigation size={15} className="text-brand-gold" />
-            <span>Route & Commute Calculator:</span>
+            <span>{t('mapUi.routeTitle')}</span>
           </div>
 
           <input
             type="text"
             value={originQuery}
             onChange={(e) => setOriginQuery(e.target.value)}
-            placeholder="Origin (e.g. Kabul International Airport, Shahr-e-Naw…)"
+            placeholder={t('mapUi.originPlaceholder')}
             className="flex-1 px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs text-brand-navy focus:outline-none focus:border-brand-gold"
           />
 
@@ -1066,8 +1042,8 @@ const MapWorkspaceInner: React.FC<{
             type="text"
             value={destinationQuery}
             onChange={(e) => setDestinationQuery(e.target.value)}
-            placeholder="Destination property or branch…"
-            title={destinationLabel || 'Destination'}
+            placeholder={t('mapUi.destinationPlaceholder')}
+            title={destinationLabel || t('mapUi.destination')}
             className="flex-1 px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs text-brand-navy focus:outline-none focus:border-brand-gold"
           />
 
@@ -1080,10 +1056,10 @@ const MapWorkspaceInner: React.FC<{
                   ? 'bg-brand-navy text-white'
                   : 'bg-white text-neutral-600 border border-neutral-300'
               }`}
-              title="Driving route"
+              title={t('mapUi.drivingRoute')}
             >
               <Car size={13} />
-              <span>Drive</span>
+              <span>{t('mapUi.drive')}</span>
             </button>
             <button
               type="button"
@@ -1093,17 +1069,17 @@ const MapWorkspaceInner: React.FC<{
                   ? 'bg-brand-navy text-white'
                   : 'bg-white text-neutral-600 border border-neutral-300'
               }`}
-              title="Walking route"
+              title={t('mapUi.walkingRoute')}
             >
               <Footprints size={13} />
-              <span>Walk</span>
+              <span>{t('mapUi.walk')}</span>
             </button>
             <button
               type="submit"
               disabled={routeLoading || !originQuery.trim() || !destinationQuery.trim()}
               className="px-4 py-2 rounded-xl bg-brand-gold hover:bg-brand-gold-dark disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer"
             >
-              {routeLoading ? 'Routing…' : 'Get Route'}
+              {t(routeLoading ? 'mapUi.routing' : 'mapUi.getRoute')}
             </button>
             {routeSummary && (
               <button
@@ -1111,19 +1087,19 @@ const MapWorkspaceInner: React.FC<{
                 onClick={clearRoute}
                 className="px-2.5 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-neutral-700 text-xs font-semibold cursor-pointer"
               >
-                Clear
+                {t('mapUi.clearRoute')}
               </button>
             )}
           </div>
 
           {routeSummary && (
             <div className="px-3 py-1.5 rounded-xl bg-brand-gold/15 border border-brand-gold/30 text-brand-navy text-xs font-bold shrink-0">
-              {routeSummary.distanceKm} km • ~{routeSummary.durationMins} mins
+              <bdi dir="ltr">{t('mapUi.routeSummary', { distance: routeSummary.distanceKm, minutes: routeSummary.durationMins })}</bdi>
             </div>
           )}
 
           {routeError && (
-            <div className="text-xs text-red-600 font-medium">{routeError}</div>
+            <div className="text-xs text-red-600 font-medium">{t(routeError)}</div>
           )}
         </form>
       )}
@@ -1154,88 +1130,39 @@ export const AttaieGoogleMap: React.FC<AttaieGoogleMapProps> = ({
   heightClassName,
   heightClass,
 }) => {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language.startsWith('fa') ? 'fa' : 'en';
   const apiKey = resolveGoogleMapsApiKey();
-  const effectiveItems =
-    items && items.length > 0
-      ? items
-      : mode === 'office'
-      ? DEFAULT_OFFICE_ITEMS
-      : [];
+  const effectiveItems = useMemo(() => (items ?? []).filter(item => typeof item.locationQuery === 'string' && item.locationQuery.trim()), [items]);
 
   const effectiveNearby = showNeighborhoodTools ?? showNearbyExplorer ?? true;
   const effectiveDirections = showDirections ?? showRoutePlanner ?? true;
   const effectiveHeight = heightClass ?? heightClassName ?? 'h-[460px]';
 
+  if (mode === 'office' && effectiveItems.length === 0) {
+    return <section data-testid="map-empty-state" dir={language === 'fa' ? 'rtl' : 'ltr'} className={`w-full ${effectiveHeight} rounded-2xl border border-brand-navy/10 bg-brand-ivory p-6 flex flex-col items-center justify-center text-center`}>
+      <MapPin size={28} className="text-brand-gold mb-4" aria-hidden="true" />
+      <h3 className="text-xl font-semibold text-brand-navy">{t('mapUi.noOffices')}</h3>
+      <p className="text-sm text-neutral-600 mt-3 max-w-lg">{t('mapUi.noOfficesBody')}</p>
+    </section>;
+  }
+
   if (!apiKey) {
-    return (
-      <div
-        className={`w-full ${effectiveHeight} rounded-2xl bg-brand-navy text-white p-6 relative overflow-hidden flex flex-col justify-between shadow-brand-lg`}
-      >
-        <div className="absolute inset-0 islamic-pattern opacity-15 pointer-events-none" />
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-gold text-white text-xs font-bold">
-              <MapPin size={13} />
-              <span>Kabul Interactive Map Directory</span>
-            </span>
-            <span className="text-xs text-white/70">Wazir Akbar Khan &amp; Shahr-e-Naw</span>
-          </div>
-          <h3 className="text-xl font-display font-bold text-white mb-2">
-            Attaie Properties Prime Locations in Kabul
-          </h3>
-          <p className="text-xs text-white/75 mb-6 max-w-lg leading-relaxed">
-            Explore our verified listings and flagship multi-unit developments across Kabul’s premier growth corridors.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[260px] overflow-y-auto pe-1">
-            {effectiveItems.map((item, idx) => (
-              <div
-                key={item.id || idx}
-                className="p-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col justify-between hover:bg-white/15 transition-colors"
-              >
-                <div>
-                  <h4 className="text-sm font-bold text-white line-clamp-1 mb-1">{item.title}</h4>
-                  <p className="text-xs text-white/70 flex items-center gap-1 mb-2">
-                    <MapPin size={12} className="text-brand-gold shrink-0" />
-                    <span className="line-clamp-1">{item.locationQuery}</span>
-                  </p>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
-                  <span className="font-extrabold text-brand-gold">
-                    {item.priceDisplay || item.type || 'Verified'}
-                  </span>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.locationQuery)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-white hover:text-brand-gold font-bold transition-colors"
-                  >
-                    <span>Open Map</span>
-                    <ExternalLink size={12} />
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-white/60">
-          <span>Coordinates: 34.5553° N, 69.2075° E (Kabul, Afghanistan)</span>
-          <a
-            href="https://maps.google.com/?q=Wazir+Akbar+Khan+Kabul"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand-gold hover:underline font-semibold"
-          >
-            View Kabul Region on Google Maps →
-          </a>
-        </div>
-      </div>
-    );
+    return <section data-testid="map-fallback-directory" dir={language === 'fa' ? 'rtl' : 'ltr'} className={`w-full ${effectiveHeight} rounded-2xl bg-brand-ivory border border-brand-navy/10 p-6 overflow-y-auto`}>
+      <h3 className="text-xl font-semibold text-brand-navy">{t('mapUi.directoryTitle')}</h3>
+      <p className="text-sm text-neutral-600 mt-2 mb-5">{t('mapUi.fallbackBody')}</p>
+      {effectiveItems.length === 0 ? <p className="text-sm text-neutral-600">{t('mapUi.noLocations')}</p> : <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">{effectiveItems.map(item => <li key={item.id} className="rounded-xl bg-white border border-neutral-200 p-4 min-w-0">
+        <h4 className="text-sm font-semibold text-brand-navy" dir="auto">{item.title}</h4>
+        <p className="text-sm text-neutral-600 mt-2" dir="auto">{item.locationQuery}</p>
+        {(item.priceDisplay || item.type) && <p className="text-sm text-neutral-600 mt-2" dir="auto">{item.priceDisplay || item.type}</p>}
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.locationQuery)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-brand-gold mt-4">{t('mapUi.openMap')}<ExternalLink size={14} aria-hidden="true" /></a>
+      </li>)}</ul>}
+      <p className="text-xs text-neutral-500 mt-5">{t('mapUi.addressNote')}</p>
+    </section>;
   }
 
   return (
-    <APIProvider apiKey={apiKey} language="en" region="AF">
+    <APIProvider apiKey={apiKey} language={language} region="AF">
       <MapWorkspaceInner
         items={effectiveItems}
         defaultRegionQuery={defaultRegionQuery}

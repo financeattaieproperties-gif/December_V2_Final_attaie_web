@@ -1,19 +1,25 @@
 {
-  "generated_at": "2026-11-25T11:54:03.692Z",
+  "catalog_status": {
+    "properties": "unavailable",
+    "projects": "unavailable",
+    "careers": "unavailable",
+    "agents": "unavailable"
+  },
+  "generated_at": "2026-11-30T11:27:58.006Z",
   "canonical_base_url": "https://attaieproperties.com",
   "sitemap_url": "https://attaieproperties.com/sitemap.xml",
   "counts": {
     "static": 7,
-    "properties": 6,
+    "properties": 0,
     "projects": 0,
-    "careers": 3,
-    "agents": 3,
-    "total": 19
+    "careers": 0,
+    "agents": 0,
+    "total": 7
   },
   "urls": [
     {
       "loc": "https://attaieproperties.com/",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "daily",
       "priority": "1.0",
       "category": "static",
@@ -22,7 +28,7 @@
     },
     {
       "loc": "https://attaieproperties.com/properties",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "daily",
       "priority": "0.9",
       "category": "static",
@@ -31,7 +37,7 @@
     },
     {
       "loc": "https://attaieproperties.com/projects",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "weekly",
       "priority": "0.8",
       "category": "static",
@@ -40,7 +46,7 @@
     },
     {
       "loc": "https://attaieproperties.com/careers",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "daily",
       "priority": "0.8",
       "category": "static",
@@ -49,16 +55,16 @@
     },
     {
       "loc": "https://attaieproperties.com/agents",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "weekly",
       "priority": "0.7",
       "category": "static",
-      "title": "Licensed Property Advisors & Agents",
+      "title": "Property Advisors & Agents",
       "image_count": 0
     },
     {
       "loc": "https://attaieproperties.com/about",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "monthly",
       "priority": "0.6",
       "category": "static",
@@ -67,120 +73,12 @@
     },
     {
       "loc": "https://attaieproperties.com/contact",
-      "lastmod": "2026-11-25",
+      "lastmod": "2026-11-30",
       "changefreq": "monthly",
       "priority": "0.7",
       "category": "static",
       "title": "Contact Attaie Properties Kabul",
       "image_count": 0
-    },
-    {
-      "loc": "https://attaieproperties.com/properties/1",
-      "lastmod": "2026-01-15",
-      "changefreq": "daily",
-      "priority": "0.85",
-      "category": "properties",
-      "title": "Exclusive Luxury Villa in Wazir Akbar Khan",
-      "image_count": 2
-    },
-    {
-      "loc": "https://attaieproperties.com/properties/2",
-      "lastmod": "2026-02-01",
-      "changefreq": "daily",
-      "priority": "0.85",
-      "category": "properties",
-      "title": "Contemporary High-Rise Apartment in Shahr-e-Naw",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/properties/3",
-      "lastmod": "2026-02-10",
-      "changefreq": "daily",
-      "priority": "0.85",
-      "category": "properties",
-      "title": "Prime Commercial Plaza Space on Kolola Pushta Main",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/properties/4",
-      "lastmod": "2026-02-15",
-      "changefreq": "daily",
-      "priority": "0.85",
-      "category": "properties",
-      "title": "Classic Family Residence with Private Garden",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/properties/5",
-      "lastmod": "2026-02-20",
-      "changefreq": "daily",
-      "priority": "0.85",
-      "category": "properties",
-      "title": "Luxury Penthouse with Mountain Panoramas",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/properties/6",
-      "lastmod": "2026-03-01",
-      "changefreq": "daily",
-      "priority": "0.85",
-      "category": "properties",
-      "title": "Diplomatic Compound with Enhanced Security",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/careers/1",
-      "lastmod": "2026-10-15",
-      "changefreq": "daily",
-      "priority": "0.75",
-      "category": "careers",
-      "title": "Senior Real Estate Sales Advisor",
-      "image_count": 0
-    },
-    {
-      "loc": "https://attaieproperties.com/careers/2",
-      "lastmod": "2026-10-20",
-      "changefreq": "daily",
-      "priority": "0.75",
-      "category": "careers",
-      "title": "Architectural & 3D Visualization Specialist",
-      "image_count": 0
-    },
-    {
-      "loc": "https://attaieproperties.com/careers/3",
-      "lastmod": "2026-10-26",
-      "changefreq": "weekly",
-      "priority": "0.55",
-      "category": "careers",
-      "title": "Digital Marketing & Content Coordinator",
-      "image_count": 0
-    },
-    {
-      "loc": "https://attaieproperties.com/agents/1",
-      "lastmod": "2026-01-01",
-      "changefreq": "monthly",
-      "priority": "0.65",
-      "category": "agents",
-      "title": "Ahmad Attaie",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/agents/2",
-      "lastmod": "2026-01-05",
-      "changefreq": "monthly",
-      "priority": "0.65",
-      "category": "agents",
-      "title": "Zahra Karimi",
-      "image_count": 1
-    },
-    {
-      "loc": "https://attaieproperties.com/agents/3",
-      "lastmod": "2026-01-10",
-      "changefreq": "monthly",
-      "priority": "0.65",
-      "category": "agents",
-      "title": "Mohammad Ramin",
-      "image_count": 1
     }
   ]
 }

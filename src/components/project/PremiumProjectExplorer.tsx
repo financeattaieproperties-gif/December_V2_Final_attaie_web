@@ -1,3 +1,4 @@
+import { PublishedPlanImage } from './PublishedPlanImage';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   motion,
@@ -34,9 +35,6 @@ import {
   resolveUnitPlans,
   buildFloorGroups,
   getUnitRooms,
-  defaultExteriorImg,
-  defaultTechnicalPlanImg,
-  defaultFurnishedPlanImg,
   type FloorGroup,
   type RoomHotspot,
 } from '@/lib/projectExplorerUtils';
@@ -82,14 +80,20 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === 'fa';
-  const numericProjectId = Number(projectId) || 1;
+  const numericProjectId = Number(projectId);
+  const assetsStorageKey = CUSTOM_ASSETS_STORAGE_KEY + '-' + numericProjectId;
 
   // 1. Live project units state (from props or API)
   const [internalUnits, setInternalUnits] = useState<ProjectUnit[]>(propUnits || []);
-  const [loadingUnits, setLoadingUnits] = useState<boolean>(!propUnits || propUnits.length === 0);
+  const [loadingUnits, setLoadingUnits] = useState<boolean>(propUnits === undefined);
+
+  const [unitsError, setUnitsError] = useState(false);
+  const [unitsRetry, setUnitsRetry] = useState(0);
 
   useEffect(() => {
-    if (propUnits && propUnits.length > 0) {
+    setUnitsError(false);
+    setInternalUnits(propUnits || []);
+    if (propUnits !== undefined) {
       setInternalUnits(propUnits);
       setLoadingUnits(false);
       return;
@@ -100,12 +104,12 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
     getProjectUnits(numericProjectId)
       .then((res) => {
         if (!isMounted) return;
-        if (res.items && res.items.length > 0) {
-          setInternalUnits(res.items);
-        }
+        setInternalUnits(res.items);
       })
       .catch(() => {
         // Fallbacks will be handled gracefully by buildFloorGroups
+        // A failed request must stay distinct from a successful empty response.
+        if (isMounted) { setInternalUnits([]); setUnitsError(true); }
       })
       .finally(() => {
         if (isMounted) setLoadingUnits(false);
@@ -114,7 +118,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [propUnits, numericProjectId]);
+  }, [propUnits, numericProjectId, unitsRetry]);
 
   // 2. Dynamic Floor Groups derived from the project's actual data
   const floorGroups = useMemo<FloorGroup[]>(() => {
@@ -151,7 +155,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
       floorGroups[0] || {
         floor: 1,
         label: 'Level 01',
-        elevationMeters: 3.5,
+        elevationMeters: null,
         bandTopPct: 50,
         bandHeightPct: 6,
         units: [],
@@ -159,7 +163,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
         availableUnits: 3,
         reservedUnits: 1,
         soldUnits: 0,
-        startingPriceUsd: 135000,
+        startingPriceUsd: 0,
         status: 'available',
       }
     );
@@ -175,43 +179,10 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
 
   // Available units on currently locked floor
   const floorUnits = useMemo<ProjectUnit[]>(() => {
-    if (lockedFloor.units && lockedFloor.units.length > 0) {
-      return lockedFloor.units;
-    }
     // Synthesize fallback units for this floor level if database has no units for it yet
-    return [
-      {
-        id: lockedFloor.floor * 100 + 1,
-        project_id: numericProjectId,
-        unit_number: `Floor ${lockedFloor.floor} — Unit A`,
-        title: '3+1 Bedroom Luxury Residence',
-        floor: lockedFloor.floor,
-        beds: 3,
-        baths: 3,
-        area: 173,
-        price: lockedFloor.startingPriceUsd,
-        currency: 'USD',
-        status: 'available',
-        image_url: null,
-        description: `Sunlit residence on Floor ${lockedFloor.floor} with private guest salon (Mehmankhana), double glazing, and city views.`,
-      },
-      {
-        id: lockedFloor.floor * 100 + 2,
-        project_id: numericProjectId,
-        unit_number: `Floor ${lockedFloor.floor} — Unit B`,
-        title: '4+1 Bedroom Family Corner Suite',
-        floor: lockedFloor.floor,
-        beds: 4,
-        baths: 3,
-        area: 215,
-        price: lockedFloor.startingPriceUsd + 28000,
-        currency: 'USD',
-        status: 'available',
-        image_url: null,
-        description: `Corner multi-generational suite on Floor ${lockedFloor.floor} with dual balconies and panoramic mountain vistas.`,
-      },
-    ];
-  }, [lockedFloor, numericProjectId]);
+    // Production uses only published units; no synthesized records are returned.
+    return lockedFloor.units || [];
+  }, [lockedFloor]);
 
   // Selected Unit
   const selectedUnit = useMemo<ProjectUnit>(() => {
@@ -235,24 +206,24 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
   // 4. Custom assets with fallback
   const [customAssets, setCustomAssets] = useState<ExplorerCustomAssets>(() => {
     try {
-      const saved = localStorage.getItem(CUSTOM_ASSETS_STORAGE_KEY);
+      const saved = localStorage.getItem(assetsStorageKey);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<ExplorerCustomAssets>;
         return {
-          exteriorUrl: parsed.exteriorUrl || initialExteriorUrl || defaultExteriorImg,
+          exteriorUrl: parsed.exteriorUrl || initialExteriorUrl || '',
           technicalPlanUrl:
-            parsed.technicalPlanUrl || initialTechnicalPlanUrl || defaultTechnicalPlanImg,
+            parsed.technicalPlanUrl || initialTechnicalPlanUrl || '',
           furnishedPlanUrl:
-            parsed.furnishedPlanUrl || initialFurnishedPlanUrl || defaultFurnishedPlanImg,
+            parsed.furnishedPlanUrl || initialFurnishedPlanUrl || '',
         };
       }
     } catch {
       // ignore storage errors
     }
     return {
-      exteriorUrl: initialExteriorUrl || defaultExteriorImg,
-      technicalPlanUrl: initialTechnicalPlanUrl || defaultTechnicalPlanImg,
-      furnishedPlanUrl: initialFurnishedPlanUrl || defaultFurnishedPlanImg,
+      exteriorUrl: initialExteriorUrl || '',
+      technicalPlanUrl: initialTechnicalPlanUrl || '',
+      furnishedPlanUrl: initialFurnishedPlanUrl || '',
     };
   });
 
@@ -265,12 +236,8 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
     });
 
     return {
-      technicalPlan: customAssets.technicalPlanUrl !== defaultTechnicalPlanImg
-        ? customAssets.technicalPlanUrl
-        : resolved.technicalPlan,
-      furnishedPlan: customAssets.furnishedPlanUrl !== defaultFurnishedPlanImg
-        ? customAssets.furnishedPlanUrl
-        : resolved.furnishedPlan,
+      technicalPlan: customAssets.technicalPlanUrl || resolved.technicalPlan,
+      furnishedPlan: customAssets.furnishedPlanUrl || resolved.furnishedPlan,
       legendImg: resolved.legendImg,
       masterplanImg: resolved.masterplanImg || masterplanImageUrl,
     };
@@ -357,7 +324,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
       setCustomAssets((prev) => {
         const next = { ...prev, [slot]: result };
         try {
-          localStorage.setItem(CUSTOM_ASSETS_STORAGE_KEY, JSON.stringify(next));
+          localStorage.setItem(assetsStorageKey, JSON.stringify(next));
         } catch {
           // ignore localStorage quota limit
         }
@@ -369,21 +336,25 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
 
   const handleResetAssets = () => {
     const defaults: ExplorerCustomAssets = {
-      exteriorUrl: initialExteriorUrl || defaultExteriorImg,
-      technicalPlanUrl: initialTechnicalPlanUrl || defaultTechnicalPlanImg,
-      furnishedPlanUrl: initialFurnishedPlanUrl || defaultFurnishedPlanImg,
+      exteriorUrl: initialExteriorUrl || '',
+      technicalPlanUrl: initialTechnicalPlanUrl || '',
+      furnishedPlanUrl: initialFurnishedPlanUrl || '',
     };
     setCustomAssets(defaults);
     try {
-      localStorage.removeItem(CUSTOM_ASSETS_STORAGE_KEY);
+      localStorage.removeItem(assetsStorageKey);
     } catch {
       // ignore
     }
   };
 
-  const unitPrice = selectedUnit.price || lockedFloor.startingPriceUsd;
+  if (loadingUnits) return <div role="status" className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-neutral-600">{t('unitInventory.loading')}</div>;
+  if (unitsError) return <div role="alert" className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-center"><p>{t('unitInventory.error')}</p><button type="button" className="ap-ui-primary mt-4" onClick={() => setUnitsRetry(value => value + 1)}>{t('inventoryState.retry')}</button></div>;
+  if (!internalUnits.length || !selectedUnit) return <div className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-neutral-600">{t(internalUnits.length ? 'unitInventory.noFloorData' : 'unitInventory.empty')}</div>;
+
+  const unitPrice = selectedUnit.price;
   const unitTitle = selectedUnit.title || `${selectedUnit.unit_number} Residence`;
-  const areaValue = selectedUnit.area || 173;
+  const areaValue = selectedUnit.area ?? '—';
 
   return (
     <section
@@ -453,10 +424,10 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                   <div>
                     <h3 className="text-sm font-bold text-white">
-                      Custom Building Elevation &amp; Floor Plan Layers
+                      {t('projectUi.customBuildingElevationFloorPlanLayers')}
                     </h3>
                     <p className="text-xs text-white/65">
-                      Upload local images or paste live render URLs to customize this interactive explorer.
+                      {t('projectUi.uploadLocalImagesOrPasteLiveRenderUrlsToCustomizeThisInteractiveExplorer')}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -466,13 +437,13 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                       className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white/85 transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <RotateCcw size={13} />
-                      <span>Reset Defaults</span>
+                      <span>{t('projectUi.resetDefaults')}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setAssetDrawerOpen(false)}
                       className="p-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white/75 cursor-pointer"
-                      aria-label="Close Drawer"
+                      aria-label={t('projectUi.closeDrawer')}
                     >
                       <X size={15} />
                     </button>
@@ -484,20 +455,20 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                     [
                       {
                         key: 'exteriorUrl' as const,
-                        title: '01. Exterior Building Elevation',
-                        subtitle: 'Tower facade with interactive floor bands',
+                        title: t('projectUi.exteriorLayer'),
+                        subtitle: t('projectUi.exteriorLayerHint'),
                         value: customAssets.exteriorUrl,
                       },
                       {
                         key: 'technicalPlanUrl' as const,
-                        title: '02. 2D Technical Architectural Blueprint',
-                        subtitle: 'Structural dimensions & CAD layer',
+                        title: t('projectUi.technicalLayer'),
+                        subtitle: t('projectUi.technicalLayerHint'),
                         value: activePlans.technicalPlan,
                       },
                       {
                         key: 'furnishedPlanUrl' as const,
-                        title: '03. 3D Furnished Interior Layout',
-                        subtitle: 'Spatial rendered plan layer',
+                        title: t('projectUi.furnishedLayer'),
+                        subtitle: t('projectUi.furnishedLayerHint'),
                         value: activePlans.furnishedPlan,
                       },
                     ] as const
@@ -522,7 +493,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                       <div className="flex items-center gap-2">
                         <label className="px-3 py-1.5 rounded-lg bg-brand-gold hover:bg-brand-gold-dark text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5">
                           <Upload size={12} />
-                          <span>Choose Image</span>
+                          <span>{t('projectUi.chooseImage')}</span>
                           <input
                             type="file"
                             accept="image/*"
@@ -537,7 +508,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                             const val = e.target.value;
                             setCustomAssets((prev) => ({ ...prev, [slot.key]: val }));
                           }}
-                          placeholder="Or paste image URL…"
+                          placeholder={t('projectUi.orPasteImageUrl')}
                           className="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-white/35 focus:border-brand-gold focus:outline-none"
                         />
                       </div>
@@ -555,7 +526,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
         <div className="px-5 py-3.5">
           <p className="text-[11px] text-white/55">{t('projects.selectedFloor', 'Selected Floor Plate')}</p>
           <p className="text-base font-bold text-white mt-0.5 tabular-nums">
-            Floor {String(lockedFloor.floor).padStart(2, '0')} · +{lockedFloor.elevationMeters}m
+            {t('projectUi.floor')} {String(lockedFloor.floor).padStart(2, '0')} · +{lockedFloor.elevationMeters ?? '—'}m
           </p>
         </div>
         <div className="px-5 py-3.5">
@@ -567,19 +538,19 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
         <div className="px-5 py-3.5">
           <p className="text-[11px] text-white/55">{t('projects.floorInventory', 'Floor Units')}</p>
           <p className="text-base font-bold text-white mt-0.5 tabular-nums">
-            {lockedFloor.availableUnits} Available · {lockedFloor.totalUnits} Total
+            {lockedFloor.availableUnits} {t('projectUi.available')} {lockedFloor.totalUnits} {t('projectUi.total')}
           </p>
         </div>
         <div className="px-5 py-3.5">
           <p className="text-[11px] text-white/55">{t('projects.roomFocus', 'Active Room Focus')}</p>
           <p className="text-base font-bold text-white mt-0.5 truncate tabular-nums">
-            {activeRoom.nameEn.split(' ')[0]} · {activeRoom.areaSqm} m²
+            {activeRoom ? activeRoom.nameEn + ' · ' + activeRoom.areaSqm + ' m²' : t('unitInventory.noRoomData')}
           </p>
         </div>
         <div className="px-5 py-3.5 col-span-2 md:col-span-1">
           <p className="text-[11px] text-white/55">{t('projects.startingValuation', 'Price / Valuation')}</p>
           <p className="text-base font-bold text-emerald-400 mt-0.5 tabular-nums">
-            ${unitPrice.toLocaleString()} {selectedUnit.currency || 'USD'}
+            {unitPrice === null ? t('unitInventory.priceOnRequest') : unitPrice.toLocaleString()} {unitPrice !== null ? selectedUnit.currency : ''}
           </p>
         </div>
       </div>
@@ -606,7 +577,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
             <div className="relative min-h-[480px] sm:min-h-[560px] bg-brand-navy-deep overflow-hidden select-none flex">
               {/* Background Exterior Image */}
               <div className="relative flex-1 h-full overflow-hidden">
-                <img
+                <PublishedPlanImage missingLabel={t('unitInventory.noPhoto')}
                   src={customAssets.exteriorUrl}
                   alt={`${projectName} Building Elevation`}
                   referrerPolicy="no-referrer"
@@ -638,7 +609,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                             ? 'bg-brand-gold/65 border-2 border-white shadow-lg z-20 scale-[1.01]'
                             : 'bg-brand-navy/30 hover:bg-brand-gold/40 border border-white/20 z-10'
                         }`}
-                        aria-label={`Select Floor ${fg.floor}`}
+                        aria-label={t('projectUi.selectFloorNumber', { number: fg.floor })}
                       >
                         <span className="text-[11px] sm:text-xs font-mono font-bold text-white drop-shadow tabular-nums flex items-center gap-1.5">
                           <span
@@ -646,14 +617,12 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                               isSoldOut ? 'bg-red-400' : 'bg-emerald-400'
                             }`}
                           />
-                          <span>F{String(fg.floor).padStart(2, '0')}</span>
+                          <span>{t('projectUi.f')}{String(fg.floor).padStart(2, '0')}</span>
                         </span>
                         <span className="text-[10px] sm:text-[11px] font-semibold text-white drop-shadow tabular-nums truncate max-w-[170px] text-right">
                           {isSoldOut
                             ? t('property.status.sold', 'Reserved')
-                            : `${fg.availableUnits}/${fg.totalUnits} Open · $${Math.round(
-                                fg.startingPriceUsd / 1000
-                              )}k+`}
+                            : fg.availableUnits + '/' + fg.totalUnits + ' ' + t('unitInventory.available') + ' · ' + (fg.startingPriceUsd ? '$' + Math.round(fg.startingPriceUsd / 1000) + 'k+' : t('unitInventory.priceOnRequest'))}
                         </span>
                       </button>
                     );
@@ -664,19 +633,19 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                 <div className="absolute bottom-3 inset-x-3 rounded-xl bg-brand-navy-deep/95 backdrop-blur-md border border-white/15 p-3.5 flex items-center justify-between gap-3 shadow-xl">
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold text-white">{activeFloor.label}</p>
+                      <p className="text-xs font-bold text-white">{t('projectUi.floorNumber', { number: activeFloor.floor })}</p>
                       <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-gold/20 text-brand-gold-lt">
-                        +{activeFloor.elevationMeters}m
+                        +{activeFloor.elevationMeters ?? '—'}m
                       </span>
                     </div>
                     <p className="text-[11px] text-white/65 mt-0.5 tabular-nums">
-                      {activeFloor.availableUnits} Available · {activeFloor.reservedUnits} Reserved · {activeFloor.soldUnits} Sold
+                      {activeFloor.availableUnits} {t('projectUi.available')} {activeFloor.reservedUnits} {t('projectUi.reserved')} {activeFloor.soldUnits} {t('projectUi.sold')}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-[10px] text-white/50 block">From</span>
+                    <span className="text-[10px] text-white/50 block">{t('projectUi.from')}</span>
                     <span className="text-xs font-mono font-bold text-emerald-400 tabular-nums">
-                      ${activeFloor.startingPriceUsd.toLocaleString()}
+                      {activeFloor.startingPriceUsd ? '$' + activeFloor.startingPriceUsd.toLocaleString() : t('unitInventory.priceOnRequest')}
                     </span>
                   </div>
                 </div>
@@ -685,7 +654,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
               {/* Vertical Floor Stepper / Elevator Column for Quick 1-Click Jumping */}
               <div className="w-11 sm:w-12 bg-brand-navy border-l border-white/10 flex flex-col py-2 px-1 items-center justify-between overflow-y-auto">
                 <div className="text-[9px] uppercase tracking-wider font-bold text-white/50 mb-1 text-center">
-                  Fl
+                  {t('projectUi.fl')}
                 </div>
                 <div className="flex flex-col gap-1 w-full flex-1 justify-center">
                   {floorGroups.map((fg) => {
@@ -695,7 +664,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                         key={fg.floor}
                         type="button"
                         onClick={() => handleSelectFloor(fg)}
-                        title={fg.label}
+                        title={t('projectUi.floorNumber', { number: fg.floor })}
                         className={`w-full py-1 text-center rounded text-[11px] font-mono font-bold transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-brand-gold text-white shadow-sm ring-1 ring-white'
@@ -731,7 +700,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-brand-gold animate-pulse" />
                     <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                      {lockedFloor.label} — {floorUnits.length} {t('projects.unitsAvailableOnFloor', 'Apartment Layouts')}
+                      {t('projectUi.floorNumber', { number: lockedFloor.floor })} — {floorUnits.length} {t('projects.unitsAvailableOnFloor', 'Apartment Layouts')}
                     </h3>
                   </div>
                   <p className="text-xs text-white/60 mt-0.5">
@@ -781,7 +750,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                     >
                       {/* Plan Thumbnail */}
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-white/10 shrink-0 border border-white/15 flex items-center justify-center">
-                        <img
+                        <PublishedPlanImage
                           src={unitPlans.furnishedPlan || activePlans.furnishedPlan}
                           alt={u.unit_number}
                           className="w-full h-full object-contain bg-white p-0.5"
@@ -808,15 +777,15 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                           </span>
                         </div>
                         <p className="text-[11px] text-white/70 truncate mb-1.5">
-                          {u.title || `${u.beds || 3} Bed Residence`}
+                          {u.title || t('unitInventory.unitLabel', { number: u.unit_number })}
                         </p>
                         <div className="flex items-center gap-3 text-[11px] text-white/60">
-                          <span className="font-mono tabular-nums">{u.area || 173} m²</span>
+                          <span className="font-mono tabular-nums">{u.area ?? '—'} {t('projectUi.m')}</span>
                           <span aria-hidden="true">·</span>
-                          <span>{u.beds || 3} Bed</span>
+                          <span>{u.beds ?? '—'} {t('projectUi.bed')}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono text-emerald-400 font-semibold tabular-nums">
-                            ${((u.price || lockedFloor.startingPriceUsd) / 1000).toFixed(0)}k
+                            {u.price === null ? t('unitInventory.priceOnRequest') : u.price.toLocaleString() + ' ' + u.currency}
                           </span>
                         </div>
                       </div>
@@ -846,7 +815,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                     }`}
                   >
                     <SlidersHorizontal size={13} />
-                    <span>50/50 X-Ray Split</span>
+                    <span>{t('projectUi.5050XRaySplit')}</span>
                   </button>
 
                   <button
@@ -858,7 +827,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                         : 'text-white/70 hover:text-white'
                     }`}
                   >
-                    3D Furnished
+                    {t('projectUi.3dFurnished')}
                   </button>
 
                   <button
@@ -870,7 +839,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                         : 'text-white/70 hover:text-white'
                     }`}
                   >
-                    2D Technical
+                    {t('projectUi.2dTechnical')}
                   </button>
 
                   <button
@@ -883,7 +852,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                     }`}
                   >
                     <Columns2 size={13} />
-                    <span>Side-by-Side</span>
+                    <span>{t('projectUi.sideBySide')}</span>
                   </button>
                 </div>
 
@@ -901,7 +870,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums text-brand-gold-lt">
-                        Split: {splitPct}%
+                        {t('projectUi.split')} {splitPct}%
                       </span>
                     </>
                   )}
@@ -923,7 +892,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                   className="relative min-h-[420px] sm:min-h-[480px] bg-neutral-900 overflow-hidden select-none cursor-ew-resize"
                 >
                   {/* Base Layer: 3D Furnished Plan */}
-                  <img
+                  <PublishedPlanImage
                     src={activePlans.furnishedPlan}
                     alt={`${unitTitle} 3D Furnished Plan`}
                     referrerPolicy="no-referrer"
@@ -936,7 +905,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                     style={{ clipPath: clipPathRight }}
                     className="absolute inset-0 pointer-events-none"
                   >
-                    <img
+                    <PublishedPlanImage
                       src={activePlans.technicalPlan}
                       alt={`${unitTitle} 2D Technical Blueprint`}
                       referrerPolicy="no-referrer"
@@ -947,16 +916,16 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
 
                   {/* Floating Badges */}
                   <div className="absolute top-3 left-3 pointer-events-none px-2.5 py-1 rounded-md bg-brand-navy-deep/90 text-[11px] font-bold text-white border border-white/20 shadow-md">
-                    ← 2D Technical Blueprint (Structural CAD)
+                    {t('projectUi.2dTechnicalBlueprintStructuralCad')}
                   </div>
                   <div className="absolute top-3 right-3 pointer-events-none px-2.5 py-1 rounded-md bg-brand-gold text-[11px] font-bold text-white shadow-md">
-                    3D Furnished Spatial Layout →
+                    {t('projectUi.3dFurnishedSpatialLayout')}
                   </div>
 
                   {/* Room Pins */}
                   {showDimensionPins &&
                     unitRooms.map((room) => {
-                      const isRoomSelected = room.id === activeRoom.id;
+                      const isRoomSelected = room.id === activeRoom?.id;
                       return (
                         <button
                           key={room.id}
@@ -975,7 +944,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                         >
                           <span>{room.nameEn.split(' ')[0]}</span>
                           <span className="font-mono text-[10px] opacity-85 tabular-nums">
-                            {room.areaSqm}m²
+                            {room.areaSqm}{t('projectUi.m')}
                           </span>
                         </button>
                       );
@@ -995,26 +964,26 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
 
               {viewMode === 'furnished' && (
                 <div className="relative min-h-[420px] sm:min-h-[480px] bg-neutral-900 overflow-hidden flex items-center justify-center p-2">
-                  <img
+                  <PublishedPlanImage
                     src={activePlans.furnishedPlan}
                     alt={`${unitTitle} 3D Furnished Plan`}
                     className="max-h-[500px] w-auto object-contain mx-auto bg-white rounded-lg"
                   />
                   <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-brand-gold text-[11px] font-bold text-white shadow-md">
-                    3D Furnished Plan View
+                    {t('projectUi.3dFurnishedPlanView')}
                   </div>
                 </div>
               )}
 
               {viewMode === 'technical' && (
                 <div className="relative min-h-[420px] sm:min-h-[480px] bg-neutral-900 overflow-hidden flex items-center justify-center p-2">
-                  <img
+                  <PublishedPlanImage
                     src={activePlans.technicalPlan}
                     alt={`${unitTitle} 2D Technical Blueprint`}
                     className="max-h-[500px] w-auto object-contain mx-auto bg-white rounded-lg"
                   />
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-brand-navy-deep/90 text-[11px] font-bold text-white border border-white/20 shadow-md">
-                    2D Technical Blueprint View (Structural CAD)
+                    {t('projectUi.2dTechnicalBlueprintViewStructuralCad')}
                   </div>
                 </div>
               )}
@@ -1023,9 +992,9 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-3 bg-neutral-900 min-h-[400px]">
                   <div className="relative bg-white rounded-lg p-2 flex flex-col items-center justify-center">
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-navy text-[10px] font-bold text-white">
-                      2D Technical Blueprint
+                      {t('projectUi.2dTechnicalBlueprint')}
                     </span>
-                    <img
+                    <PublishedPlanImage
                       src={activePlans.technicalPlan}
                       alt="Technical Blueprint"
                       className="max-h-72 w-auto object-contain mt-5"
@@ -1033,9 +1002,9 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                   </div>
                   <div className="relative bg-white rounded-lg p-2 flex flex-col items-center justify-center">
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-gold text-[10px] font-bold text-white">
-                      3D Furnished Layout
+                      {t('projectUi.3dFurnishedLayout')}
                     </span>
-                    <img
+                    <PublishedPlanImage
                       src={activePlans.furnishedPlan}
                       alt="Furnished Layout"
                       className="max-h-72 w-auto object-contain mt-5"
@@ -1045,7 +1014,7 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
               )}
 
               {/* Room Architectural Specification Strip */}
-              <div className="p-4 bg-brand-navy-deep/90 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {activeRoom && <div className="p-4 bg-brand-navy-deep/90 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-bold text-white">{activeRoom.nameEn}</span>
@@ -1061,16 +1030,16 @@ export const PremiumProjectExplorer: React.FC<PremiumProjectExplorerProps> = ({
                   </p>
                 </div>
                 <div className="text-xs text-white/70 shrink-0 font-mono tabular-nums">
-                  Orientation: {activeRoom.orientation}
+                  {t('projectUi.orientation')} {activeRoom.orientation}
                 </div>
-              </div>
+              </div>}
 
               {/* Apartment Action Bar: Schedule Visit + WhatsApp Inquiry */}
               <div className="p-4 bg-brand-navy border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold text-white">{unitTitle}</p>
                   <p className="text-[11px] text-white/60">
-                    Floor {selectedUnit.floor || lockedFloor.floor} · {selectedUnit.beds || 3} Beds · {selectedUnit.baths || 2} Baths · {areaValue} m²
+                    {t('projectUi.floor')} {selectedUnit.floor || lockedFloor.floor} · {selectedUnit.beds ?? '—'} {t('projectUi.beds')} {selectedUnit.baths ?? '—'} {t('projectUi.baths')} {areaValue} {t('projectUi.m')}
                   </p>
                 </div>
 

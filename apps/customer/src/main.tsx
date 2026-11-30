@@ -42,7 +42,7 @@ function CustomerApp() {
     <header className="c-topbar"><div className="c-topbar-inner">
       <Link to={workspace ? '/' : '/welcome'} className="c-logo"><img src={logo} alt={t('Attaie Properties')} /></Link>
       {workspace && <Navigation className="c-top-nav" />}
-      <div className="c-top-actions"><Button className="c-language" onClick={() => setLanguage(language === 'fa' ? 'en' : 'fa')} aria-label={`${t('Language')} ${language === 'fa' ? 'English' : 'دری'}`}><span lang={language === 'fa' ? 'en' : 'fa-AF'}>{language === 'fa' ? 'English' : 'دری'}</span></Button>
+      <div className="c-top-actions"><Button className="c-language" onClick={() => setLanguage(language === 'fa' ? 'en' : 'fa')} title={t('The header changes the current display language. Save preferences to choose the language restored after reloading or signing in again.')} aria-label={`${t('Language')} ${language === 'fa' ? 'English' : 'دری'}`}><span lang={language === 'fa' ? 'en' : 'fa-AF'}>{language === 'fa' ? 'English' : 'دری'}</span></Button>
         <a className="c-external c-text-link" href="/">{t('Visit website')}<ArrowUpRight size={15} className="c-directional" aria-hidden="true" /></a>
         {workspace && <Button className="c-mobile-menu" aria-label={t('Open menu')} aria-expanded={menu === pathname} onClick={() => setMenu(menu === pathname ? undefined : pathname)}><Menu size={19} aria-hidden="true" /></Button>}
       </div>

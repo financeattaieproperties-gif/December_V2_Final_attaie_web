@@ -1,3 +1,4 @@
+import { PublishedPlanImage } from './PublishedPlanImage';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   motion,
@@ -33,9 +34,6 @@ import {
   resolveUnitPlans,
   buildFloorGroups,
   getUnitRooms,
-  defaultExteriorImg,
-  defaultTechnicalPlanImg,
-  defaultFurnishedPlanImg,
   type FloorGroup,
   type RoomHotspot,
 } from '@/lib/projectExplorerUtils';
@@ -75,14 +73,19 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
 }) => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === 'fa';
-  const numericProjectId = Number(projectId) || 1;
+  const numericProjectId = Number(projectId);
 
   // 1. Units & Floor Groups
   const [internalUnits, setInternalUnits] = useState<ProjectUnit[]>(propUnits || []);
-  const [loadingUnits, setLoadingUnits] = useState<boolean>(!propUnits || propUnits.length === 0);
+  const [loadingUnits, setLoadingUnits] = useState<boolean>(propUnits === undefined);
+
+  const [unitsError, setUnitsError] = useState(false);
+  const [unitsRetry, setUnitsRetry] = useState(0);
 
   useEffect(() => {
-    if (propUnits && propUnits.length > 0) {
+    setUnitsError(false);
+    setInternalUnits(propUnits || []);
+    if (propUnits !== undefined) {
       setInternalUnits(propUnits);
       setLoadingUnits(false);
       return;
@@ -93,12 +96,12 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
     getProjectUnits(numericProjectId)
       .then((res) => {
         if (!isMounted) return;
-        if (res.items && res.items.length > 0) {
-          setInternalUnits(res.items);
-        }
+        setInternalUnits(res.items);
       })
       .catch(() => {
         // Fallbacks will be handled gracefully by buildFloorGroups
+        // A failed request must stay distinct from a successful empty response.
+        if (isMounted) { setInternalUnits([]); setUnitsError(true); }
       })
       .finally(() => {
         if (isMounted) setLoadingUnits(false);
@@ -107,7 +110,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
     return () => {
       isMounted = false;
     };
-  }, [propUnits, numericProjectId]);
+  }, [propUnits, numericProjectId, unitsRetry]);
 
   const floorGroups = useMemo<FloorGroup[]>(() => {
     return buildFloorGroups(internalUnits, numericProjectId);
@@ -144,7 +147,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
       floorGroups[0] || {
         floor: 1,
         label: 'Level 01',
-        elevationMeters: 3.5,
+        elevationMeters: null,
         bandTopPct: 50,
         bandHeightPct: 6,
         units: [],
@@ -152,7 +155,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
         availableUnits: 3,
         reservedUnits: 1,
         soldUnits: 0,
-        startingPriceUsd: 135000,
+        startingPriceUsd: 0,
         status: 'available',
       }
     );
@@ -168,42 +171,8 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
 
   // Available units on active/hovered floor
   const currentFloorUnits = useMemo<ProjectUnit[]>(() => {
-    if (activeFloor.units && activeFloor.units.length > 0) {
-      return activeFloor.units;
-    }
-    return [
-      {
-        id: activeFloor.floor * 100 + 1,
-        project_id: numericProjectId,
-        unit_number: `Floor ${activeFloor.floor} — Unit A`,
-        title: '3+1 Bedroom Luxury Residence',
-        floor: activeFloor.floor,
-        beds: 3,
-        baths: 3,
-        area: 173,
-        price: activeFloor.startingPriceUsd,
-        currency: 'USD',
-        status: 'available',
-        image_url: null,
-        description: `Sunlit residence on Floor ${activeFloor.floor} with private guest salon (Mehmankhana), double glazing, and city views.`,
-      },
-      {
-        id: activeFloor.floor * 100 + 2,
-        project_id: numericProjectId,
-        unit_number: `Floor ${activeFloor.floor} — Unit B`,
-        title: '4+1 Bedroom Family Corner Suite',
-        floor: activeFloor.floor,
-        beds: 4,
-        baths: 3,
-        area: 215,
-        price: activeFloor.startingPriceUsd + 28000,
-        currency: 'USD',
-        status: 'available',
-        image_url: null,
-        description: `Corner multi-generational suite on Floor ${activeFloor.floor} with dual balconies and panoramic mountain vistas.`,
-      },
-    ];
-  }, [activeFloor, numericProjectId]);
+    return activeFloor.units || [];
+  }, [activeFloor]);
 
   // Selected Unit
   const selectedUnit = useMemo<ProjectUnit>(() => {
@@ -233,8 +202,8 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
     });
 
     return {
-      technicalPlan: resolved.technicalPlan || defaultTechnicalPlanImg,
-      furnishedPlan: resolved.furnishedPlan || defaultFurnishedPlanImg,
+      technicalPlan: resolved.technicalPlan || initialTechnicalPlanUrl || '',
+      furnishedPlan: resolved.furnishedPlan || initialFurnishedPlanUrl || '',
       legendImg: resolved.legendImg,
       masterplanImg: resolved.masterplanImg || masterplanImageUrl,
     };
@@ -324,9 +293,13 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
     if (onSelectUnit) onSelectUnit(unit);
   };
 
-  const unitPrice = selectedUnit.price || activeFloor.startingPriceUsd;
+  if (loadingUnits) return <div role="status" className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-neutral-600">{t('unitInventory.loading')}</div>;
+  if (unitsError) return <div role="alert" className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-center"><p>{t('unitInventory.error')}</p><button type="button" className="ap-ui-primary mt-4" onClick={() => setUnitsRetry(value => value + 1)}>{t('inventoryState.retry')}</button></div>;
+  if (!internalUnits.length || !selectedUnit) return <div className="my-8 rounded-xl border border-neutral-200 bg-white p-8 text-neutral-600">{t(internalUnits.length ? 'unitInventory.noFloorData' : 'unitInventory.empty')}</div>;
+
+  const unitPrice = selectedUnit.price;
   const unitTitle = selectedUnit.title || `${selectedUnit.unit_number} Residence`;
-  const areaValue = selectedUnit.area || 173;
+  const areaValue = selectedUnit.area ?? '—';
   const isHoverSyncActive = hoveredFloorNum !== null && hoveredFloorNum !== selectedFloorNum;
 
   // SVG Geometry Dimensions for Interactive Architectural Vector Tower
@@ -337,7 +310,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
   const towerTop = 85;
   const towerBottom = 600;
   const towerHeight = towerBottom - towerTop;
-  const totalFloors = floorGroups.length || 11;
+  const totalFloors = floorGroups.length;
   const floorSliceHeight = towerHeight / totalFloors;
 
   return (
@@ -368,7 +341,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
               <span>{projectName}</span>
               {isHoverSyncActive && (
                 <span className="text-xs px-2.5 py-1 rounded-full bg-brand-gold/30 text-brand-gold-lt border border-brand-gold/50 animate-pulse font-normal">
-                  Synchronizing Level {hoveredFloorNum}…
+                  {t('projectUi.synchronizingLevel')} {hoveredFloorNum}…
                 </span>
               )}
             </h2>
@@ -393,7 +366,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                 }`}
               >
                 <Grid3X3 size={13} />
-                <span>SVG Vector CAD</span>
+                <span>{t('projectUi.svgVectorCad')}</span>
               </button>
               <button
                 type="button"
@@ -405,7 +378,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                 }`}
               >
                 <ImageIcon size={13} />
-                <span>Render Photo</span>
+                <span>{t('projectUi.renderPhoto')}</span>
               </button>
             </div>
           </div>
@@ -421,32 +394,32 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
             {isHoverSyncActive ? 'Hovered Level' : 'Selected Floor'}
           </p>
           <p className="text-base font-bold text-white mt-0.5 tabular-nums flex items-center gap-2">
-            <span>Floor {String(activeFloor.floor).padStart(2, '0')}</span>
-            <span className="text-xs font-mono text-brand-gold-lt">+{activeFloor.elevationMeters}m</span>
+            <span>{t('projectUi.floor')} {String(activeFloor.floor).padStart(2, '0')}</span>
+            <span className="text-xs font-mono text-brand-gold-lt">+{activeFloor.elevationMeters ?? '—'}m</span>
           </p>
         </div>
         <div className="px-5 py-3">
-          <p className="text-[11px] text-white/55">Active Apartment</p>
+          <p className="text-[11px] text-white/55">{t('projectUi.activeApartment')}</p>
           <p className="text-base font-bold text-brand-gold-lt mt-0.5 truncate">
             {selectedUnit.unit_number} ({areaValue} m²)
           </p>
         </div>
         <div className="px-5 py-3">
-          <p className="text-[11px] text-white/55">Floor Units Open</p>
+          <p className="text-[11px] text-white/55">{t('projectUi.floorUnitsOpen')}</p>
           <p className="text-base font-bold text-white mt-0.5 tabular-nums">
-            {activeFloor.availableUnits} Available / {activeFloor.totalUnits} Total
+            {activeFloor.availableUnits} {t('projectUi.available')} {activeFloor.totalUnits} {t('projectUi.total')}
           </p>
         </div>
         <div className="px-5 py-3">
-          <p className="text-[11px] text-white/55">Room Hotspot Focus</p>
+          <p className="text-[11px] text-white/55">{t('projectUi.roomHotspotFocus')}</p>
           <p className="text-base font-bold text-white mt-0.5 truncate tabular-nums">
-            {activeRoom.nameEn.split(' ')[0]} ({activeRoom.areaSqm} m²)
+            {activeRoom ? activeRoom.nameEn + ' · ' + activeRoom.areaSqm + ' m²' : t('unitInventory.noRoomData')}
           </p>
         </div>
         <div className="px-5 py-3 col-span-2 md:col-span-1">
-          <p className="text-[11px] text-white/55">Valuation / Price</p>
+          <p className="text-[11px] text-white/55">{t('projectUi.valuationPrice')}</p>
           <p className="text-base font-bold text-emerald-400 mt-0.5 tabular-nums">
-            ${unitPrice.toLocaleString()} {selectedUnit.currency || 'USD'}
+            {unitPrice === null ? t('unitInventory.priceOnRequest') : unitPrice.toLocaleString()} {unitPrice !== null ? selectedUnit.currency : ''}
           </p>
         </div>
       </div>
@@ -466,12 +439,12 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                 <Building2 size={15} className="text-brand-gold-lt" />
                 <span>
                   {elevationDisplayMode === 'svg-cad'
-                    ? 'Interactive SVG Architectural Elevation'
-                    : 'Building Elevation Photo'}
+                    ? t('projectUi.schematicFloors')
+                    : t('projectUi.buildingPhoto')}
                 </span>
               </span>
               <span className="text-xs text-brand-gold-lt font-mono">
-                {isHoverSyncActive ? `Hovering F${activeFloor.floor}` : `Locked F${selectedFloorNum}`}
+                {t('projectUi.floorNumber', { number: isHoverSyncActive ? activeFloor.floor : selectedFloorNum })}
               </span>
             </div>
 
@@ -518,22 +491,22 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                   {/* Left Architectural Elevation Datum Axis */}
                   <line x1="45" y1="60" x2="45" y2="615" stroke="rgba(255,255,255,0.25)" strokeWidth="1" strokeDasharray="3 3" />
                   <text x="45" y="50" fill="#93c5fd" fontSize="9" fontFamily="monospace" textAnchor="middle" fontWeight="bold">
-                    +DATUM
+                    {t('projectUi.datum')}
                   </text>
                   <text x="40" y="90" fill="rgba(255,255,255,0.6)" fontSize="9" fontFamily="monospace" textAnchor="end">
-                    +42.0m
+                    {t('projectUi.420m')}
                   </text>
                   <line x1="42" y1="88" x2="48" y2="88" stroke="rgba(255,255,255,0.5)" strokeWidth="1" />
                   <text x="40" y="240" fill="rgba(255,255,255,0.6)" fontSize="9" fontFamily="monospace" textAnchor="end">
-                    +28.0m
+                    {t('projectUi.280m')}
                   </text>
                   <line x1="42" y1="238" x2="48" y2="238" stroke="rgba(255,255,255,0.5)" strokeWidth="1" />
                   <text x="40" y="420" fill="rgba(255,255,255,0.6)" fontSize="9" fontFamily="monospace" textAnchor="end">
-                    +14.0m
+                    {t('projectUi.140m')}
                   </text>
                   <line x1="42" y1="418" x2="48" y2="418" stroke="rgba(255,255,255,0.5)" strokeWidth="1" />
                   <text x="40" y="605" fill="#34d399" fontSize="9" fontFamily="monospace" textAnchor="end">
-                    ±0.00m
+                    {t('projectUi.000m')}
                   </text>
                   <line x1="42" y1="603" x2="48" y2="603" stroke="#34d399" strokeWidth="1.5" />
 
@@ -553,7 +526,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     />
                   ))}
                   <text x="230" y="625" fill="rgba(255,255,255,0.4)" fontSize="9" fontFamily="monospace" textAnchor="middle">
-                    GRADE LEVEL · BASEMENT PARKING RAMP &amp; FOUNDATION SLAB
+                    {t('projectUi.gradeLevelBasementParkingRampFoundationSlab')}
                   </text>
 
                   {/* Tower Crown / Penthouse Pergola / Parapet */}
@@ -581,7 +554,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     textAnchor="middle"
                     fontWeight="bold"
                   >
-                    ROOFTOP SKY TERRACE &amp; SOLAR CANOPY
+                    {t('projectUi.rooftopSkyTerraceSolarCanopy')}
                   </text>
 
                   {/* Tower Main Architectural Massing */}
@@ -686,7 +659,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                           fontWeight="bold"
                           pointerEvents="none"
                         >
-                          F{String(fg.floor).padStart(2, '0')}
+                          {t('projectUi.f')}{String(fg.floor).padStart(2, '0')}
                         </text>
 
                         {/* Availability Pill Indicator inside slice */}
@@ -736,7 +709,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                               fontFamily="sans-serif"
                               fontWeight="bold"
                             >
-                              F{String(fg.floor).padStart(2, '0')} · Blueprint Active →
+                              {t('projectUi.f')}{String(fg.floor).padStart(2, '0')} {t('projectUi.blueprintActive')}
                             </text>
                           </g>
                         )}
@@ -771,14 +744,14 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     textAnchor="middle"
                     fontWeight="bold"
                   >
-                    MAIN FOYER &amp; CONCIERGE
+                    {t('projectUi.mainFoyerConcierge')}
                   </text>
                 </svg>
               ) : (
                 /* Photorealistic Render with Overlaid Floor Bands */
                 <div className="relative w-full h-full min-h-[500px]">
-                  <img
-                    src={initialExteriorUrl || defaultExteriorImg}
+                  <PublishedPlanImage missingLabel={t('unitInventory.noPhoto')}
+                    src={initialExteriorUrl || ''}
                     alt={`${projectName} Elevation`}
                     className="w-full h-full object-cover rounded-lg"
                   />
@@ -808,10 +781,10 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                           }`}
                         >
                           <span className="text-xs font-mono font-bold text-white tabular-nums">
-                            F{String(fg.floor).padStart(2, '0')}
+                            {t('projectUi.f')}{String(fg.floor).padStart(2, '0')}
                           </span>
                           <span className="text-xs font-semibold text-white tabular-nums">
-                            +{fg.elevationMeters}m · {fg.availableUnits} Available
+                            +{fg.elevationMeters ?? '—'}{t('projectUi.m')} {fg.availableUnits} {t('projectUi.available')}
                           </span>
                         </button>
                       );
@@ -824,19 +797,19 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
               <div className="absolute bottom-3 inset-x-3 rounded-xl bg-brand-navy-deep/95 backdrop-blur-md border border-white/15 p-3 flex items-center justify-between gap-3 shadow-lg pointer-events-none">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white">{activeFloor.label}</span>
+                    <span className="text-xs font-bold text-white">{t('projectUi.floorNumber', { number: activeFloor.floor })}</span>
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-gold/25 text-brand-gold-lt">
-                      +{activeFloor.elevationMeters}m Elevation
+                      +{activeFloor.elevationMeters ?? '—'}{t('projectUi.mElevation')}
                     </span>
                   </div>
                   <p className="text-[11px] text-white/65 mt-0.5 tabular-nums">
-                    {activeFloor.availableUnits} Open · {activeFloor.reservedUnits} Reserved · {activeFloor.soldUnits} Sold
+                    {activeFloor.availableUnits} {t('projectUi.open')} {activeFloor.reservedUnits} {t('projectUi.reserved')} {activeFloor.soldUnits} {t('projectUi.sold')}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-white/50 block">From</span>
+                  <span className="text-[10px] text-white/50 block">{t('projectUi.from')}</span>
                   <span className="text-xs font-mono font-bold text-emerald-400 tabular-nums">
-                    ${activeFloor.startingPriceUsd.toLocaleString()}
+                    {activeFloor.startingPriceUsd ? '$' + activeFloor.startingPriceUsd.toLocaleString() : t('unitInventory.priceOnRequest')}
                   </span>
                 </div>
               </div>
@@ -844,7 +817,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
 
             {/* Elevation Instruction Strip */}
             <div className="px-4 py-2.5 bg-brand-navy-deep/60 border-t border-white/10 text-[11px] text-white/60 flex items-center justify-between">
-              <span>Hover any floor in the SVG elevation map to immediately synchronize the blueprint view</span>
+              <span>{t('projectUi.hoverAnyFloorInTheSvgElevationMapToImmediatelySynchronizeTheBlueprintView')}</span>
               <Compass size={13} className="text-brand-gold-lt shrink-0" />
             </div>
           </div>
@@ -864,14 +837,14 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                       }`}
                     />
                     <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                      Floor Plate {String(activeFloor.floor).padStart(2, '0')} — {currentFloorUnits.length} Apartment Blueprints
+                      {t('projectUi.floorPlate')} {String(activeFloor.floor).padStart(2, '0')} — {currentFloorUnits.length} {t('projectUi.apartmentBlueprints')}
                     </h3>
                   </div>
                   <p className="text-xs text-white/60 mt-0.5">
                     {hoveredFloorNum !== null ? (
                       <span className="text-brand-gold-lt font-semibold flex items-center gap-1.5">
                         <Sparkles size={12} className="text-brand-gold animate-spin" />
-                        Synchronized with Level {activeFloor.floor} elevation hover · Floor plan automatically highlighted
+                        {t('projectUi.synchronizedWithLevel')} {activeFloor.floor} {t('projectUi.elevationHoverFloorPlanAutomaticallyHighlighted')}
                       </span>
                     ) : (
                       'Hover any floor on the SVG elevation to automatically synchronize and highlight its floor plan.'
@@ -886,7 +859,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-white/80 border border-white/15 transition-colors cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto"
                   >
                     <FileText size={13} className="text-brand-gold-lt" />
-                    <span>Floor Plate Blueprint &amp; Hotspots</span>
+                    <span>{t('projectUi.floorPlateBlueprintHotspots')}</span>
                   </button>
                 )}
               </div>
@@ -914,7 +887,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     >
                       {/* Plan Thumbnail */}
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-white/10 shrink-0 border border-white/15 flex items-center justify-center">
-                        <img
+                        <PublishedPlanImage
                           src={unitPlans.furnishedPlan || activePlans.furnishedPlan}
                           alt={u.unit_number}
                           className="w-full h-full object-contain bg-white p-0.5"
@@ -941,15 +914,15 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                           </span>
                         </div>
                         <p className="text-[11px] text-white/70 truncate mb-1">
-                          {u.title || `${u.beds || 3} Bed Residence`}
+                          {u.title || t('unitInventory.unitLabel', { number: u.unit_number })}
                         </p>
                         <div className="flex items-center gap-3 text-[11px] text-white/60">
-                          <span className="font-mono tabular-nums">{u.area || 173} m²</span>
+                          <span className="font-mono tabular-nums">{u.area ?? '—'} {t('projectUi.m')}</span>
                           <span aria-hidden="true">·</span>
-                          <span>{u.beds || 3} Bed</span>
+                          <span>{u.beds ?? '—'} {t('projectUi.bed')}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono text-emerald-400 font-semibold tabular-nums">
-                            ${((u.price || activeFloor.startingPriceUsd) / 1000).toFixed(0)}k
+                            {u.price === null ? t('unitInventory.priceOnRequest') : u.price.toLocaleString() + ' ' + u.currency}
                           </span>
                         </div>
                       </div>
@@ -957,7 +930,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                       {isUnitSelected && (
                         <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-brand-gold text-white text-[9.5px] font-mono font-bold shadow-xs">
                           <Sparkles size={9} />
-                          <span>Active Plan</span>
+                          <span>{t('projectUi.activePlan')}</span>
                         </span>
                       )}
                     </button>
@@ -982,7 +955,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     }`}
                   >
                     <SlidersHorizontal size={13} />
-                    <span>50/50 X-Ray Split</span>
+                    <span>{t('projectUi.5050XRaySplit')}</span>
                   </button>
 
                   <button
@@ -994,7 +967,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                         : 'text-white/70 hover:text-white'
                     }`}
                   >
-                    2D Blueprint CAD
+                    {t('projectUi.2dBlueprintCad')}
                   </button>
 
                   <button
@@ -1006,7 +979,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                         : 'text-white/70 hover:text-white'
                     }`}
                   >
-                    3D Furnished
+                    {t('projectUi.3dFurnished')}
                   </button>
 
                   <button
@@ -1019,7 +992,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     }`}
                   >
                     <Columns2 size={13} />
-                    <span>Side-by-Side</span>
+                    <span>{t('projectUi.sideBySide')}</span>
                   </button>
                 </div>
 
@@ -1037,7 +1010,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums text-brand-gold-lt">
-                        Split: {splitPct}%
+                        {t('projectUi.split')} {splitPct}%
                       </span>
                     </>
                   )}
@@ -1063,7 +1036,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                   }}
                 >
                   {/* Layer A (Base): 3D Furnished Spatial Plan */}
-                  <img
+                  <PublishedPlanImage
                     src={activePlans.furnishedPlan}
                     alt={`${unitTitle} 3D Furnished Spatial Plan`}
                     referrerPolicy="no-referrer"
@@ -1076,7 +1049,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     style={{ clipPath: clipPathRight }}
                     className="absolute inset-0 pointer-events-none"
                   >
-                    <img
+                    <PublishedPlanImage
                       src={activePlans.technicalPlan}
                       alt={`${unitTitle} 2D Technical Blueprint`}
                       referrerPolicy="no-referrer"
@@ -1087,21 +1060,21 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
 
                   {/* Blueprint Floating Badges */}
                   <div className="absolute top-3 left-3 pointer-events-none px-2.5 py-1 rounded-md bg-brand-navy-deep/90 text-[11px] font-bold text-white border border-white/20 shadow-md">
-                    ← 2D Technical Blueprint (Structural CAD)
+                    {t('projectUi.2dTechnicalBlueprintStructuralCad')}
                   </div>
                   <div className="absolute top-3 right-3 pointer-events-none px-2.5 py-1 rounded-md bg-brand-gold text-[11px] font-bold text-white shadow-md">
-                    3D Furnished Spatial Layout →
+                    {t('projectUi.3dFurnishedSpatialLayout')}
                   </div>
 
                   {/* Synchronized Level Indicator Badge */}
                   <div className="absolute bottom-3 left-3 pointer-events-none px-2.5 py-1 rounded-md bg-brand-navy-deep/85 border border-brand-gold/40 text-[10px] font-mono text-brand-gold-lt shadow">
-                    LEVEL {activeFloor.floor} · {activeFloor.elevationMeters}M ELEVATION
+                    {t('projectUi.level')} {activeFloor.floor} · {activeFloor.elevationMeters ?? '—'}{t('projectUi.mElevation')}
                   </div>
 
                   {/* Room Hotspot Pins */}
                   {showDimensionPins &&
                     unitRooms.map((room) => {
-                      const isRoomSelected = room.id === activeRoom.id;
+                      const isRoomSelected = room.id === activeRoom?.id;
                       return (
                         <button
                           key={room.id}
@@ -1120,7 +1093,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                         >
                           <span>{room.nameEn.split(' ')[0]}</span>
                           <span className="font-mono text-[10px] opacity-85 tabular-nums">
-                            {room.areaSqm}m²
+                            {room.areaSqm}{t('projectUi.m')}
                           </span>
                         </button>
                       );
@@ -1140,26 +1113,26 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
 
               {viewMode === 'technical' && (
                 <div className="relative min-h-[420px] sm:min-h-[480px] bg-[#020d29] overflow-hidden flex items-center justify-center p-3">
-                  <img
+                  <PublishedPlanImage
                     src={activePlans.technicalPlan}
                     alt={`${unitTitle} 2D Technical Blueprint`}
                     className="max-h-[500px] w-auto object-contain mx-auto bg-white rounded-lg shadow-md"
                   />
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-brand-navy-deep/90 text-[11px] font-bold text-white border border-white/20 shadow-md">
-                    2D Architectural Blueprint CAD View
+                    {t('projectUi.2dArchitecturalBlueprintCadView')}
                   </div>
                 </div>
               )}
 
               {viewMode === 'furnished' && (
                 <div className="relative min-h-[420px] sm:min-h-[480px] bg-[#020d29] overflow-hidden flex items-center justify-center p-3">
-                  <img
+                  <PublishedPlanImage
                     src={activePlans.furnishedPlan}
                     alt={`${unitTitle} 3D Furnished Plan`}
                     className="max-h-[500px] w-auto object-contain mx-auto bg-white rounded-lg shadow-md"
                   />
                   <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-brand-gold text-[11px] font-bold text-white shadow-md">
-                    3D Furnished Spatial Plan View
+                    {t('projectUi.3dFurnishedSpatialPlanView')}
                   </div>
                 </div>
               )}
@@ -1168,9 +1141,9 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-[#020d29] min-h-[400px]">
                   <div className="relative bg-white rounded-lg p-2 flex flex-col items-center justify-center border border-white/10">
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-navy text-[10px] font-bold text-white">
-                      2D Technical Blueprint (CAD)
+                      {t('projectUi.2dTechnicalBlueprintCad')}
                     </span>
-                    <img
+                    <PublishedPlanImage
                       src={activePlans.technicalPlan}
                       alt="Technical Blueprint"
                       className="max-h-72 w-auto object-contain mt-5"
@@ -1178,9 +1151,9 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                   </div>
                   <div className="relative bg-white rounded-lg p-2 flex flex-col items-center justify-center border border-white/10">
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-gold text-[10px] font-bold text-white">
-                      3D Furnished Layout
+                      {t('projectUi.3dFurnishedLayout')}
                     </span>
-                    <img
+                    <PublishedPlanImage
                       src={activePlans.furnishedPlan}
                       alt="Furnished Layout"
                       className="max-h-72 w-auto object-contain mt-5"
@@ -1190,7 +1163,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
               )}
 
               {/* Room Architectural Specification Strip */}
-              <div className="p-4 bg-brand-navy-deep/90 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {activeRoom && <div className="p-4 bg-brand-navy-deep/90 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-bold text-white">{activeRoom.nameEn}</span>
@@ -1206,16 +1179,16 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                   </p>
                 </div>
                 <div className="text-xs text-white/70 shrink-0 font-mono tabular-nums">
-                  Orientation: {activeRoom.orientation}
+                  {t('projectUi.orientation')} {activeRoom.orientation}
                 </div>
-              </div>
+              </div>}
 
               {/* Apartment Action Bar */}
               <div className="p-4 bg-brand-navy border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold text-white">{unitTitle}</p>
                   <p className="text-[11px] text-white/60">
-                    Floor {selectedUnit.floor || activeFloor.floor} · {selectedUnit.beds || 3} Beds · {selectedUnit.baths || 2} Baths · {areaValue} m²
+                    {t('projectUi.floor')} {selectedUnit.floor || activeFloor.floor} · {selectedUnit.beds ?? '—'} {t('projectUi.beds')} {selectedUnit.baths ?? '—'} {t('projectUi.baths')} {areaValue} {t('projectUi.m')}
                   </p>
                 </div>
 
@@ -1226,7 +1199,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold border border-white/20 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <Eye size={13} />
-                    <span>Full Specifications</span>
+                    <span>{t('projectUi.fullSpecifications')}</span>
                   </button>
 
                   <a
@@ -1240,7 +1213,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
                   >
                     <MessageCircle size={13} />
-                    <span>WhatsApp Inquire</span>
+                    <span>{t('projectUi.whatsappInquire')}</span>
                   </a>
 
                   <button
@@ -1255,7 +1228,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
                     className="px-4 py-2 rounded-lg bg-brand-gold hover:bg-brand-gold-dark text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
                   >
                     <Calendar size={13} />
-                    <span>Schedule Viewing</span>
+                    <span>{t('projectUi.scheduleViewing')}</span>
                   </button>
                 </div>
               </div>
@@ -1279,7 +1252,7 @@ export const DualPaneElevationXRayView: React.FC<DualPaneElevationXRayViewProps>
           floorPlanUrl={activePlans.masterplanImg || activePlans.technicalPlan}
           propertyTitle={`${projectName} — Level ${activeFloor.floor} Floor Plate`}
           threeDPlanUrl={activePlans.furnishedPlan}
-          units={currentFloorUnits.map((u) => ({
+          units={currentFloorUnits.filter(unit => typeof (unit as { xPct?: number }).xPct === 'number' && typeof (unit as { yPct?: number }).yPct === 'number').map((u) => ({
             id: u.id,
             unit_number: u.unit_number,
             title: u.title,

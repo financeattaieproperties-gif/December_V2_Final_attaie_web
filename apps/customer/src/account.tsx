@@ -14,7 +14,7 @@ export function InquiriesPage() {
   const tab = params.get('direction') === 'sent' ? 'sent' : 'received';
   const page = usePage<Inquiry>('/inquiries');
   const data = page.data?.items.filter(inquiry => inquiry.direction === tab);
-  return <div className="c-page"><Header title={t('Inquiries')} back="/dashboard" />
+  return <div className="c-page"><Header title={t('Inquiries')} back="/dashboard" subtitle={t('Received inquiries are about your listings. Sent inquiries are requests you made about other properties.')} />
     <nav className="c-tabs" aria-label={t('Inquiries')}>{(['received', 'sent'] as const).map(direction => <Link key={direction} to={`/inquiries?direction=${direction}`} aria-current={direction === tab ? 'page' : undefined}>{t(direction === 'sent' ? 'Sent' : 'Received')}</Link>)}</nav>
     {page.pending && <Busy />}<ErrorNotice error={page.error} retry={page.reload} />
     {data?.length === 0 && page.data?.nextOffset == null && <Empty title="No inquiries yet." />}
@@ -131,9 +131,9 @@ export function ProfilePage() {
       <div className="c-identity"><span dir="ltr">{user?.email}</span><span className="c-status">{t(profile?.accountType === 'company' ? 'Company' : 'Individual')}</span>{verified ? <span className="c-status ap-ui-status-positive">{t('Email verified')}</span> : <ActionLink to="/verify" state={{ returnTo: '/profile' }}>{t('Verify your email')}</ActionLink>}</div>
       <form className="c-form" onSubmit={submit} onChange={() => setSaved(false)}>
         <Field name="fullName" label={t('Full name')} defaultValue={profile?.fullName} required maxLength={120} autoComplete="name" dir="auto" /><Field name="phone" label={t('Contact phone')} defaultValue={profile?.phone || ''} type="tel" maxLength={24} autoComplete="tel" dir="ltr" />
-        {profile?.accountType === 'individual' && profile.policy.individualActiveLimit != null && <p className="c-muted">{t('Individual active listing allowance')} <strong>{new Intl.NumberFormat(language === 'fa' ? 'fa-AF' : 'en').format(profile.policy.individualActiveLimit)}</strong></p>}
-        <ErrorNotice error={details.error} />{saved && <p className="c-success" role="status">{t('Changes saved.')}</p>}
-        <Button primary type="submit" disabled={details.busy}>{t(details.busy ? 'Working…' : 'Save changes')}</Button>
+        {profile?.accountType === 'individual' && profile.policy.individualActiveLimit != null && <p className="c-muted">{t('Individual active listing allowance')} <strong>{new Intl.NumberFormat(language === 'fa' ? 'fa-AF' : 'en', { numberingSystem: 'latn' }).format(profile.policy.individualActiveLimit)}</strong></p>}
+        <ErrorNotice error={details.error} />{saved && <p className="c-success" role="status">{t('Profile saved.')}</p>}
+        <Button primary type="submit" disabled={details.busy}>{t(details.busy ? 'Working…' : 'Save profile')}</Button>
       </form>
     </section><div className="c-profile-sections"><section className="ap-ui-panel c-status-panel"><h2>{t('Preferences')}</h2>
       {preferences.pending && <Busy />}<ErrorNotice error={preferences.error} retry={preferences.reload} />{preferences.data && <PreferenceForm preferences={preferences.data} />}
@@ -142,23 +142,24 @@ export function ProfilePage() {
 }
 
 function PreferenceForm({ preferences }: { preferences: Preferences }) {
-  const { api, language, setLanguage, t } = useSession();
+  const { api, setLanguage, t } = useSession();
   const mutation = useMutation();
-  const [languageChoice, setLanguageChoice] = useState<Language>();
+  const [languageChoice, setLanguageChoice] = useState<Language>(preferences.language);
   const [enabled, setEnabled] = useState(preferences.notificationsEnabled);
   const [saved, setSaved] = useState(false);
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void mutation.run(async () => {
-      const result = await api.request<Preferences>('/preferences', { method: 'PUT', body: { language: languageChoice || language, notificationsEnabled: enabled } });
+      const result = await api.request<Preferences>('/preferences', { method: 'PUT', body: { language: languageChoice, notificationsEnabled: enabled } });
       setLanguage(result.language);
-      setLanguageChoice(undefined);
+      setLanguageChoice(result.language);
       setEnabled(result.notificationsEnabled);
       setSaved(true);
     });
   };
-  return <form className="c-form" onSubmit={save} onChange={() => setSaved(false)}><Select label={t('Language')} value={languageChoice || language} onChange={event => setLanguageChoice(event.target.value as Language)}><option value="en">English</option><option value="fa">دری</option></Select>
-    <label className="c-checkbox"><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)} />{t('In-app notifications')}</label><ErrorNotice error={mutation.error} />{saved && <p className="c-success" role="status">{t('Changes saved.')}</p>}
-    <Button primary type="submit" disabled={mutation.busy}>{t(mutation.busy ? 'Working…' : 'Save changes')}</Button>
+  return <form className="c-form" onSubmit={save} onChange={() => setSaved(false)}><Select label={t('Saved account language')} value={languageChoice} onChange={event => setLanguageChoice(event.target.value as Language)}><option value="en">English</option><option value="fa">دری</option></Select>
+    <p className="c-muted">{t('The header changes the current display language. Save preferences to choose the language restored after reloading or signing in again.')}</p>
+    <label className="c-checkbox"><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)} />{t('In-app notifications')}</label><ErrorNotice error={mutation.error} />{saved && <p className="c-success" role="status">{t('Preferences saved.')}</p>}
+    <Button type="submit" disabled={mutation.busy}>{t(mutation.busy ? 'Working…' : 'Save preferences')}</Button>
   </form>;
 }

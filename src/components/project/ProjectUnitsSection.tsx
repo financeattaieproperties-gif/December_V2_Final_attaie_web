@@ -1,3 +1,5 @@
+import { PublishedPlanImage } from './PublishedPlanImage';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState, type MouseEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -21,7 +23,6 @@ import {
 } from 'lucide-react';
 import { getProjectUnits, type ProjectUnit } from '@/lib/dbService';
 import { Badge } from '@/components/ui/Badge';
-import { PaymentPlanComparisonCard } from '@/components/project/PaymentPlanComparisonCard';
 import { ProjectUnitsOccupancyChart } from '@/components/project/ProjectUnitsOccupancyChart';
 import { VideoPlayer } from '@/components/property/VideoPlayer';
 import { resolveUnitPlans } from '@/lib/projectExplorerUtils';
@@ -68,6 +69,7 @@ export function ApartmentFullInfoModal({
   const [currentPhotoIdx, setCurrentPhotoIdx] = useState(0);
   const activePhoto = allPhotos[currentPhotoIdx] || unit.image_url || null;
 
+  const { t } = useTranslation();
   const displayTitle = unit.title || `${projectName} — Unit ${unit.unit_number}`;
   const currency = unit.currency || 'USD';
   const { technicalPlan, furnishedPlan, legendImg } = resolveUnitPlans(unit, null);
@@ -108,7 +110,7 @@ export function ApartmentFullInfoModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close apartment details"
+            aria-label={t('projectUi.closeApartmentDetails')}
             className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 text-white hover:bg-black/90 flex items-center justify-center transition-colors cursor-pointer backdrop-blur-xs"
           >
             <X className="w-5 h-5" />
@@ -119,13 +121,13 @@ export function ApartmentFullInfoModal({
             {allPhotos.length > 1 && (
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-black/65 text-white backdrop-blur-xs flex items-center gap-1.5 shadow-xs border border-white/10">
                 <Camera className="w-3.5 h-3.5 text-brand-gold" />
-                <span>Photo {currentPhotoIdx + 1} of {allPhotos.length}</span>
+                <span>{t('projectUi.photo')} {currentPhotoIdx + 1} {t('projectUi.of')} {allPhotos.length}</span>
               </span>
             )}
             {unit.video_url && (
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-600/90 text-white backdrop-blur-xs flex items-center gap-1.5 shadow-xs border border-emerald-400/20">
                 <Film className="w-3.5 h-3.5 text-white" />
-                <span>Interior Video Tour</span>
+                <span>{t('projectUi.interiorVideoTour')}</span>
               </span>
             )}
           </div>
@@ -140,7 +142,7 @@ export function ApartmentFullInfoModal({
                   setCurrentPhotoIdx((prev) => (prev > 0 ? prev - 1 : allPhotos.length - 1));
                 }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-xs shadow-md border border-white/10"
-                aria-label="Previous photo"
+                aria-label={t('projectUi.previousPhoto')}
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -151,7 +153,7 @@ export function ApartmentFullInfoModal({
                   setCurrentPhotoIdx((prev) => (prev < allPhotos.length - 1 ? prev + 1 : 0));
                 }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-xs shadow-md border border-white/10"
-                aria-label="Next photo"
+                aria-label={t('projectUi.nextPhoto')}
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
@@ -163,11 +165,11 @@ export function ApartmentFullInfoModal({
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-brand-gold text-white shadow-xs">
-                  Unit {unit.unit_number}
+                  {t('projectUi.unit')} {unit.unit_number}
                 </span>
                 <Badge status={statusBadgeMap[unit.status]} />
                 <span className="text-xs text-white/90 font-medium bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded-md">
-                  {unit.floor !== null ? `Floor ${unit.floor}` : 'Typical Floor'}
+                  {unit.floor !== null ? t('projectUi.floorNumber', { number: unit.floor }) : t('projectUi.notProvided')}
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-white drop-shadow-sm">
@@ -177,12 +179,12 @@ export function ApartmentFullInfoModal({
 
             <div className="text-right">
               <span className="text-[11px] uppercase tracking-wider text-white/70 block">
-                Official Valuation
+                {t('projectUi.officialValuation')}
               </span>
               <span className="text-2xl sm:text-3xl font-extrabold text-white">
                 {unit.price !== null
                   ? `${currency} ${Number(unit.price).toLocaleString()}`
-                  : 'Inquire for Price'}
+                  : t('unitInventory.priceOnRequest')}
               </span>
             </div>
           </div>
@@ -193,7 +195,7 @@ export function ApartmentFullInfoModal({
           <div className="bg-brand-navy-deep/95 border-b border-brand-navy/60 px-4 py-2.5 flex items-center gap-2.5 overflow-x-auto scrollbar-thin">
             <span className="text-[11px] font-semibold text-white/70 uppercase tracking-wider shrink-0 flex items-center gap-1 mr-1">
               <Camera className="w-3.5 h-3.5 text-brand-gold" />
-              Gallery:
+              {t('projectUi.gallery')}
             </span>
             {allPhotos.map((photo, idx) => (
               <button
@@ -223,10 +225,10 @@ export function ApartmentFullInfoModal({
               </div>
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">
-                  Bedrooms
+                  {t('projectUi.bedrooms')}
                 </div>
                 <p className="text-base font-bold text-brand-navy">
-                  {unit.beds !== null ? `${unit.beds} Beds` : '3 Beds'}
+                  {unit.beds !== null ? t('projectUi.bedCount', { count: unit.beds }) : t('projectUi.notProvided')}
                 </p>
               </div>
             </div>
@@ -237,10 +239,10 @@ export function ApartmentFullInfoModal({
               </div>
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">
-                  Bathrooms
+                  {t('projectUi.bathrooms')}
                 </div>
                 <p className="text-base font-bold text-brand-navy">
-                  {unit.baths !== null ? `${unit.baths} Baths` : '2 Baths'}
+                  {unit.baths !== null ? t('projectUi.bathCount', { count: unit.baths }) : t('projectUi.notProvided')}
                 </p>
               </div>
             </div>
@@ -251,10 +253,10 @@ export function ApartmentFullInfoModal({
               </div>
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">
-                  Floor Level
+                  {t('projectUi.floorLevel')}
                 </div>
                 <p className="text-base font-bold text-brand-navy">
-                  {unit.floor !== null ? `Floor ${unit.floor}` : 'Typical'}
+                  {unit.floor !== null ? t('projectUi.floorNumber', { number: unit.floor }) : t('projectUi.notProvided')}
                 </p>
               </div>
             </div>
@@ -265,10 +267,10 @@ export function ApartmentFullInfoModal({
               </div>
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">
-                  Total Area
+                  {t('projectUi.totalArea')}
                 </div>
                 <p className="text-base font-bold text-brand-navy">
-                  {unit.area !== null ? `${unit.area} m²` : '165 m²'}
+                  {unit.area !== null ? t('projectUi.areaValue', { area: unit.area }) : t('projectUi.notProvided')}
                 </p>
               </div>
             </div>
@@ -280,18 +282,18 @@ export function ApartmentFullInfoModal({
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy flex items-center gap-1.5">
                   <Video className="w-4 h-4 text-brand-gold" />
-                  Interior Video Walkthrough & Tour
+                  {t('projectUi.interiorVideoWalkthroughTour')}
                 </h4>
                 <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <Play className="w-2.5 h-2.5 fill-emerald-700" />
-                  HD Apartment Video Tour
+                  {t('projectUi.hdApartmentVideoTour')}
                 </span>
               </div>
               <div className="rounded-xl overflow-hidden shadow-xs">
                 <VideoPlayer
                   url={unit.video_url}
                   title={`${displayTitle} — Interior Walkthrough`}
-                  subtitle="Detailed apartment walkthrough highlighting finishes, window glazing, and layout"
+                  subtitle={t('projectUi.detailedApartmentWalkthroughHighlightingFinishesWindowGlazingAndLayout')}
                   posterUrl={unit.image_url || (Array.isArray(unit.gallery_images) ? unit.gallery_images[0] : null)}
                   unitNumber={unit.unit_number}
                   location={projectName}
@@ -306,16 +308,16 @@ export function ApartmentFullInfoModal({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-brand-gold" />
-                Architectural Layout Plan
+                {t('projectUi.architecturalLayoutPlan')}
               </h4>
               <span className="text-[11px] font-semibold text-gray-500">
-                Aligned Scale Blueprint
+                {t('unitInventory.uploadedPlans')}
               </span>
             </div>
 
             <div className={`grid grid-cols-1 ${legendImg ? 'md:grid-cols-12' : 'md:grid-cols-2'} gap-4 items-center`}>
               <div className={`${legendImg ? 'md:col-span-8' : ''} bg-white border border-gray-200 rounded-lg p-2 overflow-hidden flex items-center justify-center min-h-[220px]`}>
-                <img
+                <PublishedPlanImage
                   src={furnishedPlan}
                   alt={`${unit.unit_number} Furnished Plan`}
                   className="max-h-56 w-auto object-contain mx-auto"
@@ -326,7 +328,7 @@ export function ApartmentFullInfoModal({
               {legendImg ? (
                 <div className="md:col-span-4 bg-white border border-gray-200 rounded-lg p-3 text-center flex flex-col items-center justify-center">
                   <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-                    Masterplan Location Legend
+                    {t('projectUi.masterplanLocationLegend')}
                   </p>
                   <img
                     src={legendImg}
@@ -335,12 +337,12 @@ export function ApartmentFullInfoModal({
                     loading="lazy"
                   />
                   <p className="text-[10px] text-gray-400 mt-2">
-                    Highlighted zone shows unit position on the floor plate
+                    {t('projectUi.highlightedZoneShowsUnitPositionOnTheFloorPlate')}
                   </p>
                 </div>
               ) : (
                 <div className="bg-white border border-gray-200 rounded-lg p-2 overflow-hidden flex items-center justify-center min-h-[220px]">
-                  <img
+                  <PublishedPlanImage
                     src={technicalPlan}
                     alt={`${unit.unit_number} Technical Plan`}
                     className="max-h-56 w-auto object-contain mx-auto"
@@ -355,30 +357,13 @@ export function ApartmentFullInfoModal({
           <div className="bg-brand-cream/60 rounded-xl p-4 border border-gray-200/80">
             <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy mb-2 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-brand-gold" />
-              Residence Overview & Highlights
+              {t('projectUi.residenceOverviewHighlights')}
             </h4>
             <p className="text-sm text-gray-700 leading-relaxed mb-3">
               {unit.description ||
-                `Unit ${unit.unit_number} in ${projectName} is engineered to contemporary structural standards with abundant natural daylight, high-insulation acoustic glazing, independent heating infrastructure, and premium interior finishes.`}
+                t('unitInventory.noDescription')}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-gray-200/70 text-xs text-gray-700">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Reinforced seismic-grade concrete structure</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>24/7 high-speed elevator & backup power</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Dedicated underground parking & storage</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-brand-gold shrink-0" />
-                <span>Status: {unit.status.toUpperCase()}</span>
-              </div>
-            </div>
+
           </div>
 
           {/* Interactive Pre-Sale Payment Plan Comparison */}
@@ -386,15 +371,11 @@ export function ApartmentFullInfoModal({
             <div className="flex items-center gap-2 mb-3">
               <CreditCard className="w-4 h-4 text-brand-gold" />
               <h4 className="text-sm font-bold text-brand-navy">
-                Available Pre-Sale Payment Plans for Unit {unit.unit_number}
+                {t('unitInventory.paymentHeading')}
               </h4>
             </div>
 
-            <PaymentPlanComparisonCard
-              projectName={`${projectName} — Unit ${unit.unit_number}`}
-              initialPrice={unit.price !== null ? Number(unit.price) : 125000}
-              compact
-            />
+            <p className="text-sm text-neutral-600">{t('unitInventory.paymentTerms')}</p>
           </div>
         </div>
       </motion.div>
@@ -403,6 +384,9 @@ export function ApartmentFullInfoModal({
 }
 
 export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSectionProps) {
+  const { t } = useTranslation();
+  const [unitsError, setUnitsError] = useState(false);
+  const [unitsRetry, setUnitsRetry] = useState(0);
   const [units, setUnits] = useState<ProjectUnit[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'available' | 'reserved' | 'sold'>('all');
@@ -411,7 +395,9 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    const numericId = Number(projectId) || 1;
+    const numericId = Number(projectId);
+    setUnits([]);
+    setUnitsError(false);
 
     getProjectUnits(numericId)
       .then((res) => {
@@ -421,6 +407,7 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
       .catch(() => {
         if (!mounted) return;
         setUnits([]);
+        setUnitsError(true);
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -429,7 +416,7 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
     return () => {
       mounted = false;
     };
-  }, [projectId]);
+  }, [projectId, unitsRetry]);
 
   if (loading) {
     return (
@@ -444,16 +431,18 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
     );
   }
 
+  if (unitsError) return <div role="alert" className="mt-8 rounded-xl border border-neutral-200 bg-white p-8 text-center"><p>{t('unitInventory.error')}</p><button type="button" className="ap-ui-primary mt-4" onClick={() => setUnitsRetry(value => value + 1)}>{t('inventoryState.retry')}</button></div>;
+
   if (units.length === 0) {
     return (
       <div className="mt-10 pt-10 border-t border-gray-200">
         <div className="bg-brand-cream/60 rounded-2xl border border-gray-200/80 p-8 sm:p-12 text-center">
           <Building2 className="w-12 h-12 text-gray-400 mx-auto mb-3" />
           <h3 className="text-lg font-bold text-brand-navy mb-1">
-            Floor Plans & Units In Preparation
+            {t('unitInventory.emptyTitle')}
           </h3>
           <p className="text-sm text-gray-500 max-w-md mx-auto">
-            Apartment configurations, technical blueprints, and off-plan pricing for {projectName} are currently being finalized. Please contact our advisory team for private previews and reservations.
+            {t('unitInventory.empty')}
           </p>
         </div>
       </div>
@@ -469,10 +458,10 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
         <div>
           <h2 className="text-xl font-bold text-brand-navy flex items-center gap-2">
             <Building2 className="w-5 h-5 text-brand-gold" />
-            Available Apartments & Units
+            {t('projectUi.availableApartmentsUnits')}
           </h2>
           <p className="text-sm text-gray-500 mt-1">
-            {availableCount} of {units.length} units currently available in {projectName} — click any apartment card to open full specifications & payment plans
+            {t('projectUi.unitCountSummary', { available: availableCount, total: units.length, project: projectName })}
           </p>
         </div>
 
@@ -489,7 +478,7 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
                   : 'text-gray-600 hover:text-brand-navy'
               }`}
             >
-              {statusKey === 'all' ? `All (${units.length})` : statusKey}
+              {statusKey === 'all' ? t('projectUi.allCount', { count: units.length }) : t('unitStatus.' + statusKey)}
             </button>
           ))}
         </div>
@@ -499,7 +488,7 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
 
       {filteredUnits.length === 0 ? (
         <div className="bg-gray-50 rounded-xl p-8 text-center text-gray-500 text-sm">
-          No units match the selected status filter.
+          {t('projectUi.noUnitsMatchTheSelectedStatusFilter')}
         </div>
       ) : (
         <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -529,7 +518,7 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
                   exit={{ opacity: 0, scale: 0.95 }}
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.25 }}
-                  className="group bg-white rounded-xl border border-gray-200 hover:border-brand-gold/60 p-5 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-brand-gold"
+                  className="group bg-white rounded-xl border border-gray-200 hover:border-brand-gold/60 p-5 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between cursor-pointer text-start focus:outline-none focus:ring-2 focus:ring-brand-gold"
                 >
                   <div>
                     {cardCover && (
@@ -551,20 +540,20 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
                                 (unit.image_url && !unit.gallery_images.includes(unit.image_url)
                                   ? 1
                                   : 0)}{' '}
-                              Photos
+                              {t('projectUi.photos')}
                             </span>
                           )}
                           {unit.video_url && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/90 text-white backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold shadow-xs border border-white/10">
                               <Play className="w-2.5 h-2.5 fill-white text-white" />
-                              Video Tour
+                              {t('projectUi.videoTour')}
                             </span>
                           )}
                         </div>
 
                         <span className="absolute bottom-2.5 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-2.5 py-1 text-[11px] font-semibold text-brand-navy shadow-xs">
                           <Eye className="w-3.5 h-3.5 text-brand-gold" />
-                          View Full Details
+                          {t('projectUi.viewFullDetails')}
                         </span>
                       </div>
                     )}
@@ -572,7 +561,7 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div>
                         <span className="text-[11px] font-bold text-brand-gold uppercase tracking-wider block mb-1">
-                          Unit {unit.unit_number}
+                          {t('projectUi.unit')} {unit.unit_number}
                         </span>
                         <h3 className="font-bold text-base text-brand-navy group-hover:text-brand-gold transition-colors">
                           {displayTitle}
@@ -585,25 +574,25 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
                       {unit.beds !== null && (
                         <span className="flex items-center gap-1">
                           <Bed className="w-3.5 h-3.5 text-gray-400" />
-                          {unit.beds} Beds
+                          {unit.beds} {t('projectUi.beds')}
                         </span>
                       )}
                       {unit.baths !== null && (
                         <span className="flex items-center gap-1">
                           <Bath className="w-3.5 h-3.5 text-gray-400" />
-                          {unit.baths} Baths
+                          {unit.baths} {t('projectUi.baths')}
                         </span>
                       )}
                       {unit.area !== null && (
                         <span className="flex items-center gap-1">
                           <Maximize2 className="w-3.5 h-3.5 text-gray-400" />
-                          {unit.area} m²
+                          {unit.area} {t('projectUi.m')}
                         </span>
                       )}
                       {unit.floor !== null && (
                         <span className="flex items-center gap-1">
                           <Layers className="w-3.5 h-3.5 text-gray-400" />
-                          Floor {unit.floor}
+                          {t('projectUi.floor')} {unit.floor}
                         </span>
                       )}
                     </div>
@@ -618,17 +607,17 @@ export function ProjectUnitsSection({ projectId, projectName }: ProjectUnitsSect
                   <div className="flex items-center justify-between pt-2 mt-1">
                     <div>
                       <span className="text-[11px] uppercase tracking-wider text-gray-400 block">
-                        Price
+                        {t('projectUi.price')}
                       </span>
                       <span className="text-lg font-extrabold text-brand-navy">
                         {unit.price !== null
                           ? `${unit.currency || 'USD'} ${Number(unit.price).toLocaleString()}`
-                          : 'Price on Request'}
+                          : t('unitInventory.priceOnRequest')}
                       </span>
                     </div>
 
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-gold group-hover:translate-x-0.5 transition-transform">
-                      Open Full Apartment Info →
+                      {t('projectUi.openFullApartmentInfo')}
                     </span>
                   </div>
                 </motion.div>

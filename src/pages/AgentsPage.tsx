@@ -15,8 +15,8 @@ export default function AgentsPage() {
       <SeoHead />
       <Navbar />
 
-      <header className="relative bg-brand-navy pt-36 pb-16 overflow-hidden">
-        <div className="absolute inset-0 islamic-pattern opacity-20" />
+      <header className="relative bg-brand-navy pt-32 pb-12 overflow-hidden">
+
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -31,15 +31,14 @@ export default function AgentsPage() {
             ]}
             className="mb-4"
           />
-          <p className="text-brand-gold text-xs font-bold uppercase tracking-[0.25em] mb-3">
-            Attaie Properties Advisory Team
+          <p className="text-white/70 text-sm font-medium mb-3">
+            {t('agentsDirectory.eyebrow')}
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-white">
-            Meet Our Senior Property Advisors
+            {t('aboutPage.agentsTitle')}
           </h1>
           <p className="mt-4 max-w-xl text-white/65 leading-relaxed">
-            Multilingual specialists in Dari, Pashto, and English guiding buyers, diaspora families,
-            and institutional investors across Kabul’s prime districts.
+            {t('aboutPage.agentsSubtitle')}
           </p>
         </motion.div>
       </header>

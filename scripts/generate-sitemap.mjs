@@ -5,6 +5,8 @@
  * Crawls Properties, Projects, Careers, and Agents from:
  *   1. Live PHP API endpoints ({API_BASE}/get-properties.php, get-projects.php, get-careers.php, get-agents.php)
  *   2. Local SQL schema/migrations & seed data fallback when building offline
+ * Historical seed fallback is retired. Empty catalogs stay empty; unavailable
+ * endpoints are reported and never replaced with sample detail pages.
  *
  * Generates a standards-compliant Sitemap 0.9 + Google Image Sitemap 1.1 XML file at:
  *   - public/sitemap.xml (and dist/sitemap.xml if dist/ exists)
@@ -33,135 +35,13 @@ const STATIC_ROUTES = [
   { path: '/properties', changefreq: 'daily',   priority: '0.9', title: 'Properties for Sale & Rent in Kabul' },
   { path: '/projects',   changefreq: 'weekly',  priority: '0.8', title: 'Real Estate Development Projects in Kabul' },
   { path: '/careers',    changefreq: 'daily',   priority: '0.8', title: 'Careers & Job Openings — Attaie Properties' },
-  { path: '/agents',     changefreq: 'weekly',  priority: '0.7', title: 'Licensed Property Advisors & Agents' },
+  { path: '/agents',     changefreq: 'weekly',  priority: '0.7', title: 'Property Advisors & Agents' },
   { path: '/about',      changefreq: 'monthly', priority: '0.6', title: 'About Attaie Properties' },
   { path: '/contact',    changefreq: 'monthly', priority: '0.7', title: 'Contact Attaie Properties Kabul' },
 ];
 
 // Fallback seed data matching the application catalog when building without a live database connection
-const SEED_PROPERTIES = [
-  {
-    id: 1,
-    serial_number: 'AP-101',
-    title: 'Exclusive Luxury Villa in Wazir Akbar Khan',
-    location: 'Street 13, Wazir Akbar Khan, Kabul',
-    status: 'available',
-    image_url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80',
-    gallery_images: [
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-    ],
-    created_at: '2026-01-15',
-  },
-  {
-    id: 2,
-    serial_number: 'AP-102',
-    title: 'Contemporary High-Rise Apartment in Shahr-e-Naw',
-    location: 'Ansari Square, Shahr-e-Naw, Kabul',
-    status: 'available',
-    image_url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
-    gallery_images: [
-      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
-    ],
-    created_at: '2026-02-01',
-  },
-  {
-    id: 3,
-    serial_number: 'AP-103',
-    title: 'Prime Commercial Plaza Space on Kolola Pushta Main',
-    location: 'Kolola Pushta Main Boulevard, Kabul',
-    status: 'available',
-    image_url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-    gallery_images: [],
-    created_at: '2026-02-10',
-  },
-  {
-    id: 4,
-    serial_number: 'AP-104',
-    title: 'Classic Family Residence with Private Garden',
-    location: 'Street 5, Karte Se, Kabul',
-    status: 'available',
-    image_url: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80',
-    gallery_images: [],
-    created_at: '2026-02-15',
-  },
-  {
-    id: 5,
-    serial_number: 'AP-105',
-    title: 'Luxury Penthouse with Mountain Panoramas',
-    location: 'Block 4, Macrorayan, Kabul',
-    status: 'available',
-    image_url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80',
-    gallery_images: [],
-    created_at: '2026-02-20',
-  },
-  {
-    id: 6,
-    serial_number: 'AP-106',
-    title: 'Diplomatic Compound with Enhanced Security',
-    location: 'Sherpur Diplomatic Enclave, Kabul',
-    status: 'available',
-    image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
-    gallery_images: [],
-    created_at: '2026-03-01',
-  },
-];
-
-const SEED_PROJECTS = [];
-
-const SEED_CAREERS = [
-  {
-    id: 1,
-    title: 'Senior Real Estate Sales Advisor',
-    location: 'Wazir Akbar Khan, Kabul',
-    employment_type: 'Full-Time',
-    status: 'published',
-    updated_at: '2026-10-15',
-  },
-  {
-    id: 2,
-    title: 'Architectural & 3D Visualization Specialist',
-    location: 'Shahr-e-Naw, Kabul',
-    employment_type: 'Full-Time',
-    status: 'published',
-    updated_at: '2026-10-20',
-  },
-  {
-    id: 3,
-    title: 'Digital Marketing & Content Coordinator',
-    location: 'Wazir Akbar Khan, Kabul',
-    employment_type: 'Full-Time',
-    status: 'closed',
-    updated_at: '2026-10-26',
-  },
-];
-
-const SEED_AGENTS = [
-  {
-    id: 1,
-    name: 'Ahmad Attaie',
-    role: 'Founder & Managing Director',
-    portrait_url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80',
-    published: true,
-    created_at: '2026-01-01',
-  },
-  {
-    id: 2,
-    name: 'Zahra Karimi',
-    role: 'Senior Residential Advisor',
-    portrait_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
-    published: true,
-    created_at: '2026-01-05',
-  },
-  {
-    id: 3,
-    name: 'Mohammad Ramin',
-    role: 'Commercial & Land Specialist',
-    portrait_url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80',
-    published: true,
-    created_at: '2026-01-10',
-  },
-];
+// Bundled examples were removed: only records returned by the configured catalog may be indexed.
 
 function escapeXml(str) {
   return String(str ?? '')
@@ -189,28 +69,27 @@ function toAbsoluteUrl(urlOrPath) {
 async function fetchJsonFromCandidates(endpoint) {
   const candidates = [
     `${API_BASE}/${endpoint}`,
-    `http://localhost:3000/api/${endpoint}`,
-    `http://127.0.0.1:8888/api/${endpoint}`,
   ];
 
   for (const url of candidates) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(url, {
         headers: { Accept: 'application/json' },
         signal: controller.signal,
       });
-      clearTimeout(timer);
       if (!res.ok) continue;
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('json')) continue;
       const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         return data;
       }
     } catch {
       // try next candidate
+    } finally {
+      clearTimeout(timer);
     }
   }
   return null;
@@ -224,10 +103,10 @@ async function crawlAndGenerateSitemap() {
     fetchJsonFromCandidates('get-agents.php'),
   ]);
 
-  const properties = liveProperties && liveProperties.length > 0 ? liveProperties : SEED_PROPERTIES;
-  const projects   = liveProjects && liveProjects.length > 0     ? liveProjects   : SEED_PROJECTS;
-  const careers    = liveCareers && liveCareers.length > 0       ? liveCareers    : SEED_CAREERS;
-  const agents     = liveAgents && liveAgents.length > 0         ? liveAgents     : SEED_AGENTS;
+  const properties = liveProperties ?? [];
+  const projects = liveProjects ?? [];
+  const careers = liveCareers ?? [];
+  const agents = liveAgents ?? [];
 
   const entries = [];
   let propertyCount = 0;
@@ -407,6 +286,7 @@ async function crawlAndGenerateSitemap() {
   const xmlContent = xmlLines.join('\n');
 
   const crawlReport = {
+    catalog_status: Object.fromEntries(Object.entries({ properties: liveProperties, projects: liveProjects, careers: liveCareers, agents: liveAgents }).map(([name, records]) => [name, records === null ? 'unavailable' : 'loaded'])),
     generated_at: NOW_ISO,
     canonical_base_url: SITE_URL,
     sitemap_url: `${SITE_URL}/sitemap.xml`,

@@ -1,6 +1,14 @@
 import type { Language } from './api';
+import { interfaceDigits } from './format';
 
 export const translations = {
+  'Received inquiries are about your listings. Sent inquiries are requests you made about other properties.': 'درخواست‌های دریافتی دربارهٔ آگهی‌های شما است. درخواست‌های ارسالی را شما دربارهٔ ملک‌های دیگر فرستاده‌اید.',
+  'Save profile': 'ذخیرهٔ پروفایل', 'Save preferences': 'ذخیرهٔ تنظیمات',
+  'Profile saved.': 'پروفایل ذخیره شد.', 'Preferences saved.': 'تنظیمات ذخیره شد.',
+  'Saved account language': 'زبان ذخیره‌شدهٔ حساب',
+  'The header changes the current display language. Save preferences to choose the language restored after reloading or signing in again.': 'دکمهٔ زبان در بالای صفحه، زبان نمایش فعلی را تغییر می‌دهد. برای انتخاب زبانی که پس از بارگیری دوبارهٔ صفحه یا ورود دوباره نمایش داده می‌شود، تنظیمات را ذخیره کنید.',
+  'Email verification enables uploads, listing submission and messages. You can prepare a draft before verifying.': 'تأیید ایمیل امکان بارگذاری فایل، ارسال آگهی و پیام را فراهم می‌کند. پیش از تأیید می‌توانید پیش‌نویس آماده کنید.',
+  'Company approval is separate from email verification and is required before submitting company listings.': 'تأیید شرکت از تأیید ایمیل جدا است و پیش از ارسال آگهی‌های شرکت لازم است.',
   'Attaie Properties': 'عطایی پراپرتیز',
   'Gateway of Transparent Dealings': 'دروازهٔ معاملات شفاف',
   'Explore properties': 'دیدن ملک‌ها',
@@ -77,7 +85,7 @@ export const translations = {
 
 export type TextKey = keyof typeof translations;
 export type Translate = (key: TextKey) => string;
-export const translate = (language: Language): Translate => key => language === 'fa' ? translations[key] : key;
+export const translate = (language: Language): Translate => key => interfaceDigits(language === 'fa' ? translations[key] : key);
 
 export function localized(language: Language, en?: string | null, fa?: string | null) {
   return (language === 'fa' ? fa || en : en || fa) || '';

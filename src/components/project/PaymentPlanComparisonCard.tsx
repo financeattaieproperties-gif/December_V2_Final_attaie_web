@@ -5,7 +5,6 @@ import {
   KeyRound,
   CheckCircle2,
   DollarSign,
-  ShieldCheck,
   MessageCircle,
 } from 'lucide-react';
 
@@ -200,15 +199,16 @@ export const PaymentPlanComparisonCard: React.FC<PaymentPlanComparisonCardProps>
 
   return (
     <div className={`w-full ${compact ? '' : 'p-6 sm:p-8 bg-brand-cream/60 rounded-3xl border border-brand-navy/10'}`}>
+      <p className="mb-4 text-sm text-neutral-600" role="note">{isRtl ? 'این جدول‌ها فقط نمونه محاسباتی هستند و پیشنهاد یا شرایط تأییدشده این ملک نیستند. برای قیمت و شرایط پرداخت با تیم تماس بگیرید.' : 'These schedules are calculation examples, not confirmed offers or terms for this property. Contact our team for its price and payment terms.'}</p>
       {/* Header & Price baseline */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-neutral-200">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-gold mb-1">
-            <ShieldCheck size={14} />
-            {isRtl ? 'پلان‌های پرداخت پیش‌فروش' : 'Pre-Sale Payment Plans'}
+
+            {isRtl ? 'محاسبه نمونه پرداخت' : 'Illustrative payment calculator'}
           </span>
           <h3 className="text-xl sm:text-2xl font-heading font-bold text-brand-navy">
-            {isRtl ? 'چقدر باید پرداخت کنید؟' : 'How Much You Pay'}
+            {isRtl ? 'مقایسه نمونه‌های پرداخت' : 'Compare example payment schedules'}
           </h3>
           {projectName && (
             <p className="text-xs text-neutral-500 mt-0.5">
@@ -346,7 +346,7 @@ export const PaymentPlanComparisonCard: React.FC<PaymentPlanComparisonCardProps>
             </div>
             <a
               href={`${whatsappBaseUrl}?text=${encodeURIComponent(
-                `Hello Attaie Properties, I am interested in the 1st Payment Plan (50% / 40% / 10%) for ${
+                `Hello Attaie Properties, Please confirm the price and available payment terms for ${
                   projectName || 'your development project'
                 } ($${unitPrice.toLocaleString()}).`
               )}`}
@@ -355,7 +355,7 @@ export const PaymentPlanComparisonCard: React.FC<PaymentPlanComparisonCardProps>
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-navy text-white text-xs font-bold hover:bg-brand-navy-light transition-colors"
             >
               <MessageCircle size={15} />
-              <span>{isRtl ? 'انتخاب پلان اول در واتساپ' : 'Select Plan 1 via WhatsApp'}</span>
+              <span>{isRtl ? 'پرسش درباره شرایط پرداخت' : 'Ask about payment terms'}</span>
             </a>
           </div>
         </div>
@@ -463,7 +463,7 @@ export const PaymentPlanComparisonCard: React.FC<PaymentPlanComparisonCardProps>
             </div>
             <a
               href={`${whatsappBaseUrl}?text=${encodeURIComponent(
-                `Hello Attaie Properties, I am interested in the 2nd Payment Plan (75% / 0% / 25%) for ${
+                `Hello Attaie Properties, Please confirm the price and available payment terms for ${
                   projectName || 'your development project'
                 } ($${unitPrice.toLocaleString()}).`
               )}`}
@@ -472,7 +472,7 @@ export const PaymentPlanComparisonCard: React.FC<PaymentPlanComparisonCardProps>
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-gold text-white text-xs font-bold hover:brightness-110 transition-colors"
             >
               <MessageCircle size={15} />
-              <span>{isRtl ? 'انتخاب پلان دوم در واتساپ' : 'Select Plan 2 via WhatsApp'}</span>
+              <span>{isRtl ? 'پرسش درباره شرایط پرداخت' : 'Ask about payment terms'}</span>
             </a>
           </div>
         </div>

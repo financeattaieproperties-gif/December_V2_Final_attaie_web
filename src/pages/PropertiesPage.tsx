@@ -479,6 +479,7 @@ function PropertiesContent() {
   }, [isProjects, projects, properties, projectUnits, filters.status]);
 
   const totalInventoryCount = properties.length + projectUnits.length;
+  const hasPublishedInventory = allProperties.length + allProjectUnits.length > 0;
   const seo = buildPropertiesListingSeo({ isProjects, search: searchQuery.trim() });
 
   return (
@@ -766,11 +767,11 @@ function PropertiesContent() {
                           <div className="w-20 h-20 rounded-full bg-brand-gold/10 flex items-center justify-center mb-6">
                             <SlidersHorizontal size={32} className="text-brand-gold" />
                           </div>
-                          <h3 className="text-xl font-bold text-brand-navy mb-2">{t('propertyBrowse.noMatches')}</h3>
+                          <h3 className="text-xl font-bold text-brand-navy mb-2">{t(hasPublishedInventory ? 'propertyBrowse.noMatches' : 'inventoryState.noPublishedProperties')}</h3>
                           <p className="text-neutral-500 mb-6 max-w-xs">
-                            {t('propertyBrowse.adjustFilters')}
+                            {t(hasPublishedInventory ? 'propertyBrowse.adjustFilters' : 'inventoryState.noPublishedPropertiesBody')}
                           </p>
-                          <button
+                          {hasPublishedInventory ? <button
                             type="button"
                             onClick={() => {
                               setFilters(defaultFilters);
@@ -779,7 +780,7 @@ function PropertiesContent() {
                             className="ap-ui-primary text-sm"
                           >
                             {t('clearAll')}
-                          </button>
+                          </button> : <Link to="/contact#inquiry-form" className="ap-ui-primary text-sm">{t('nav.contact')}</Link>}
                         </motion.div>
                       )}
 

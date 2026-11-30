@@ -157,7 +157,7 @@ export const FloorPlanSelector: React.FC<FloorPlanSelectorProps> = ({
                   />
                   <span>{unit.unitNumber}</span>
                   <span className="text-[10px] text-white/75 font-normal">
-                    {unit.areaSqm} m²
+                    {unit.areaSqm} {t('projectUi.m')}
                   </span>
                 </button>
               </div>
@@ -210,7 +210,7 @@ export const FloorPlanSelector: React.FC<FloorPlanSelectorProps> = ({
               <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
                 <span className="flex items-center gap-1">
                   <Maximize2 className="w-3.5 h-3.5 text-brand-gold" />
-                  {unit.areaSqm} m²
+                  {unit.areaSqm} {t('projectUi.m')}
                 </span>
                 <span className="flex items-center gap-1">
                   <Bed className="w-3.5 h-3.5 text-brand-gold" />

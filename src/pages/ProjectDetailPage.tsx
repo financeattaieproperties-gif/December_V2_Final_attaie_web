@@ -12,7 +12,6 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { getProject, type Project, type ProjectUnit } from '@/lib/dbService';
-import { SIGNATURE_PROJECTS } from '@/lib/signatureProjects';
 import { SEO_CONFIG } from '@/lib/seoConfig';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -20,7 +19,6 @@ import { Button } from '@/components/ui/Button';
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 import { ClickToCallButton } from '@/components/ui/ClickToCallButton';
 import { ProjectUnitsSection } from '@/components/project/ProjectUnitsSection';
-import { PaymentPlanComparisonCard } from '@/components/project/PaymentPlanComparisonCard';
 import { MapSkeleton } from '@/components/map/MapSkeleton';
 import fallbackProjectHeroImg from '@/assets/images/project_exterior_elevation_1793995966183.jpg';
 import fallbackAptImg from '@/assets/images/stitch_apartment_interior.jpg';
@@ -52,51 +50,38 @@ const ApartmentWalkthroughVideo = lazy(() =>
 
 
 
-const PROJECT_FEATURES = [
-  'Seismic-resistant concrete structure',
-  '24/7 Security & CCTV surveillance',
-  'Underground heated parking',
-  'High-speed passenger & service elevators',
-  'Dedicated backup solar & generator system',
-  'Central heating & acoustic double glazing',
-];
 
-const FALLBACK_PROJECTS: Record<number, Project> = Object.fromEntries(
-  SIGNATURE_PROJECTS.map((p) => [p.id, p])
-);
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   const [syncedFloor, setSyncedFloor] = useState<number | null>(null);
   const [syncedUnit, setSyncedUnit] = useState<ProjectUnit | null>(null);
   const isRtl = i18n.language === 'fa';
 
   useEffect(() => {
+    let current = true;
     const numericId = Number(id);
-    if (!numericId) {
-      setLoading(false);
-      setProject(null);
-      return;
-    }
+    setProject(null);
+    setError(null);
+    if (!Number.isInteger(numericId) || numericId < 1) { setLoading(false); return; }
     setLoading(true);
     getProject(numericId)
-      .then((data) => {
-        if (data && typeof data === 'object' && 'name' in data) {
-          setProject(data);
-        } else {
-          setProject(FALLBACK_PROJECTS[numericId] ?? null);
-        }
+      .then(data => {
+        if (!current) return;
+        if (!data || typeof data !== 'object' || data.id !== numericId || typeof data.name !== 'string') throw new Error('Invalid project response');
+        setProject(data);
       })
-      .catch(() => {
-        setProject(FALLBACK_PROJECTS[numericId] ?? null);
+      .catch((failure: unknown) => {
+        if (current && (failure as { status?: number })?.status !== 404) setError('inventoryState.loadError');
       })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, [id]);
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [id, retry]);
 
   if (loading) {
     return (
@@ -121,8 +106,9 @@ export function ProjectDetailPage() {
         <main className="flex-1 pt-24 pb-16 flex items-center justify-center">
           <div className="text-center">
             <p className="text-2xl font-bold text-brand-navy mb-4">
-              Project not found
+              {t(error || 'unitInventory.projectNotFound')}
             </p>
+            {error && <button type="button" className="ap-ui-primary mb-4" onClick={() => setRetry(value => value + 1)}>{t('inventoryState.retry')}</button>}
             <Link to="/projects">
               <Button variant="primary">{t('property.backToList', 'Back to Projects')}</Button>
             </Link>
@@ -182,7 +168,7 @@ export function ProjectDetailPage() {
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-3 mb-3">
                 <span className="inline-flex items-center rounded-full bg-brand-gold/10 text-brand-gold border border-brand-gold/30 px-3 py-1 text-xs font-bold uppercase tracking-wider">
-                  {project.status}
+                  {t('projectUi.projectStatus.' + project.status, project.status)}
                 </span>
               </div>
 
@@ -206,13 +192,13 @@ export function ProjectDetailPage() {
                     </div>
                   </div>
                 )}
-                {project.total_units !== null && (
+                {typeof project.total_units === 'number' && (
                   <div className="flex items-center gap-2">
                     <Building2 className="w-5 h-5 text-brand-gold" />
                     <div>
                       <p className="text-xs text-gray-500">{t('projects.units', 'Total Units')}</p>
                       <p className="font-semibold">
-                        {project.available_units} Available / {project.total_units} Total
+                        {t('unitInventory.projectCounts', { available: project.available_units ?? '—', total: project.total_units })}
                       </p>
                     </div>
                   </div>
@@ -223,7 +209,7 @@ export function ProjectDetailPage() {
               {description && (
                 <div className="mb-8">
                   <h2 className="text-lg font-bold text-brand-navy mb-3">
-                    {t('property.description', 'Project Overview')}
+                    {t('projectUi.projectOverview')}
                   </h2>
                   <p className="text-gray-600 leading-relaxed whitespace-pre-line">
                     {description}
@@ -239,33 +225,22 @@ export function ProjectDetailPage() {
                 transition={{ duration: 0.45 }}
                 className="mb-10"
               >
-                <PaymentPlanComparisonCard
-                  projectName={name}
-                  initialPrice={125000}
-                  isRtl={isRtl}
-                />
+                <p className="text-sm text-neutral-600">{t('unitInventory.paymentTerms')}</p>
               </motion.section>
 
               {/* Features */}
               <div className="mb-8">
                 <h2 className="text-lg font-bold text-brand-navy mb-4">
-                  {t('property.features', 'Project Features & Amenities')}
+                  {t('projectUi.projectFeatures')}
                 </h2>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {PROJECT_FEATURES.map((feat, idx) => (
-                    <li key={idx} className="flex items-center gap-2 text-sm text-gray-700">
-                      <CheckCircle2 className="w-4 h-4 text-brand-gold shrink-0" />
-                      {feat}
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-sm text-neutral-600">{t('unitInventory.noAmenities')}</p>
               </div>
 
               {/* Render Gallery (Swiper) */}
               {project.gallery_images && project.gallery_images.length > 0 && (
                 <div className="mb-8">
                   <h2 className="text-lg font-bold text-brand-navy mb-4">
-                    Architectural Render Gallery
+                    {t('projectUi.architecturalRenderGallery')}
                   </h2>
                   <div className="rounded-2xl overflow-hidden border border-gray-200 shadow-sm p-2 bg-gray-50">
                     <MotionCarousel
@@ -300,7 +275,7 @@ export function ProjectDetailPage() {
                   <div className="flex items-center gap-2.5 mb-3">
                     <div className="w-1 h-5 bg-brand-gold rounded-full" />
                     <h2 className="text-xl font-bold text-brand-navy">
-                      Development &amp; Apartment Interior Walkthrough
+                      {t('projectUi.developmentApartmentInteriorWalkthrough')}
                     </h2>
                   </div>
                   <Suspense
@@ -341,14 +316,14 @@ export function ProjectDetailPage() {
                     <div className="flex items-center gap-2.5 mb-1.5">
                       <div className="w-1 h-5 bg-brand-gold rounded-full" />
                       <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gold">
-                        Spatial Location &amp; Surroundings
+                        {t('projectUi.spatialLocationSurroundings')}
                       </span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-bold text-brand-navy">
-                      Development Location, Neighborhood &amp; Commute Map
+                      {t('projectUi.developmentLocationNeighborhoodCommuteMap')}
                     </h2>
                     <p className="text-sm text-gray-500 mt-1">
-                      Inspect the exact location pin for <span className="font-semibold text-brand-navy">{name}</span> in {location || 'Kabul'}, explore nearby schools, clinics, and banks, or calculate driving and walking routes.
+                      {t('projectUi.locationGuide', { name, location: location || t('aboutPage.kabulLocation') })}
                     </p>
                   </div>
 
@@ -359,7 +334,7 @@ export function ProjectDetailPage() {
                 </div>
 
                 <Suspense
-                  fallback={<MapSkeleton heightClass="h-[460px]" label="Loading Development Location Map…" />}
+                  fallback={<MapSkeleton heightClass="h-[460px]" label={t('projectUi.mapLoading')} />}
                 >
                   <AttaieGoogleMap
                     mode="single-property"
@@ -370,14 +345,14 @@ export function ProjectDetailPage() {
                         title: name,
                         locationQuery: location || `${name}, Kabul, Afghanistan`,
                         priceDisplay:
-                          project.available_units !== null
-                            ? `${project.available_units} Units Available`
+                          typeof project.available_units === 'number'
+                            ? t('projectUi.availableCount', { count: project.available_units })
                             : project.delivery_date
-                            ? `Delivery: ${project.delivery_date}`
-                            : 'Pre-Sale Open',
-                        type: 'Development Project',
+                            ? t('projectUi.deliveryDate', { date: project.delivery_date })
+                            : t('unitInventory.detailsOnRequest'),
+                        type: t('projectUi.developmentProject'),
                         status: project.status,
-                        imageUrl: project.image_url || fallbackProjectHeroImg,
+                        imageUrl: project.image_url,
                       },
                     ]}
                     heightClass="h-[460px]"

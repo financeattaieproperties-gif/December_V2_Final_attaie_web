@@ -29,16 +29,20 @@ function fieldsOf(listing?: OwnedListing): ListingFields {
 export function Dashboard() {
   const { profile, t, verified, language } = useSession();
   const listings = useRead<Page<OwnedListing>>('/listings?limit=100');
+  const agency = useRead<Agency | null>(profile?.accountType === 'company' ? '/agency' : null);
   const metrics = [['draft', 'Draft'], ['pending_review', 'Pending review'], ['published', 'Published']] as const;
   const recent = listings.data?.items.slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
   return <div className="c-page">
     <Header title={t('Dashboard')} subtitle={t('Manage listings and keep track of your inquiries.')}><ActionLink to="/listings/new" primary><Plus size={18} aria-hidden="true" />{t('Add listing')}</ActionLink></Header>
     <div className="ap-ui-panel c-account-summary"><div><strong dir="auto">{profile?.fullName}</strong><p>{t(profile?.accountType === 'company' ? 'Company' : 'Individual')} · {t('Free account')}</p></div>{verified ? <span className="c-status ap-ui-status-positive"><BadgeCheck size={16} aria-hidden="true" />{t('Email verified')}</span> : <ActionLink to="/verify" state={{ returnTo: '/dashboard' }}>{t('Verify your email')}</ActionLink>}</div>
+    {!verified && <p className="c-muted">{t('Email verification enables uploads, listing submission and messages. You can prepare a draft before verifying.')}</p>}
     {listings.pending && <Busy />}<ErrorNotice error={listings.error} retry={listings.reload} />
     {listings.data && <div className="c-metrics">{metrics.map(([state, label]) => <Link className="ap-ui-panel c-metric" to={`/listings?status=${state}`} key={state}><span>{t(label)}</span><strong dir="ltr">{listings.data?.nextOffset != null ? '≥ ' : ''}{listings.data?.items.filter(listing => listing.status === state).length}</strong></Link>)}</div>}
     <div className="c-dashboard-grid"><section className="ap-ui-panel c-dashboard-section"><h2>{t('Recent activity')}</h2>{recent?.length === 0 && <p className="c-muted">{t('No recent activity.')}</p>}
       {recent?.map(listing => <Link className="c-record-row" to={`/listings/${customerId(listing.id)}/review`} key={listing.id}><span><strong dir="auto">{listingTitle(listing, language, t('Untitled listing'))}</strong><small>{dateLabel(listing.updatedAt, language)}</small></span><Status status={listing.status} /></Link>)}</section>
-    <section className="ap-ui-panel c-dashboard-section"><h2>{t('Customer workspace')}</h2><div className="c-workspace-links"><ActionLink to="/listings">{t('My listings')}</ActionLink><ActionLink to="/inquiries">{t('Inquiries')}</ActionLink><ActionLink to="/notifications">{t('Notifications')}</ActionLink>{profile?.accountType === 'company' && <ActionLink to="/agency/status">{t('Company verification')}</ActionLink>}</div></section></div>
+    <section className="ap-ui-panel c-dashboard-section"><h2>{t('Customer workspace')}</h2><div className="c-workspace-links"><ActionLink to="/listings">{t('My listings')}</ActionLink><ActionLink to="/inquiries">{t('Inquiries')}</ActionLink><ActionLink to="/notifications">{t('Notifications')}</ActionLink></div>
+      {profile?.accountType === 'company' && <div className="c-company-verification"><div className="c-section-heading"><h3>{t('Company verification')}</h3>{agency.data && <Status status={agency.data.status} />}</div><p className="c-muted">{t('Company approval is separate from email verification and is required before submitting company listings.')}</p>{agency.pending && <Busy />}<ErrorNotice error={agency.error} retry={agency.reload} /><ActionLink to="/agency/status">{t('View status')}</ActionLink></div>}
+    </section></div>
   </div>;
 }
 

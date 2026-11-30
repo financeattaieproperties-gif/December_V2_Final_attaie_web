@@ -20,8 +20,32 @@ import {
 } from '../../lib/chatService';
 
 export const CustomerChatWidget: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [overlapsSearch, setOverlapsSearch] = useState(false);
+
+  // Keep the mobile launcher clear of the home page's search controls.
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const search = document.querySelector('.site-search');
+      const rect = search?.getBoundingClientRect();
+      setOverlapsSearch(Boolean(window.innerWidth < 640 && rect && rect.bottom > window.innerHeight - 88 && rect.top < window.innerHeight));
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    schedule();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Direct Customer-to-Admin Chat state
   const [session, setSession] = useState(() => getStoredCustomerSession());
@@ -33,7 +57,7 @@ export const CustomerChatWidget: React.FC = () => {
 
   // Real-time typing indicator state (both customer & admin)
   const [isAdminTyping, setIsAdminTyping] = useState(false);
-  const [typingAdminName, setTypingAdminName] = useState('Admin');
+  const [typingAdminName, setTypingAdminName] = useState('');
   const customerTypingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adminTypingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCustomerTypingSentRef = useRef<number>(0);
@@ -195,24 +219,24 @@ export const CustomerChatWidget: React.FC = () => {
     if (deliveryStatus !== 'confirmed') return <span className="text-xs text-neutral-600 mt-1">{t(deliveryStatus === 'needs_attention' ? 'chatDelivery.needsAttention' : 'chatDelivery.pending')}</span>;
     const isRead = readStatus === 'read';
     const timeLabel = readAt
-      ? new Date(readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      ? new Date(readAt).toLocaleTimeString(i18n.language === 'fa' ? 'fa-AF' : 'en-US', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })
       : '';
     return (
       <span
         className={`inline-flex items-center gap-0.5 text-[10px] font-semibold mt-1 px-1 ${
           isRead ? 'text-brand-gold' : 'text-neutral-400'
         }`}
-        title={isRead ? `Read${timeLabel ? ` • ${timeLabel}` : ''}` : 'Sent'}
+        title={isRead ? t('chatDelivery.read') + (timeLabel ? ' · ' + timeLabel : '') : t('chatDelivery.sent')}
       >
         {isRead ? (
           <>
             <CheckCheck size={12} className="text-brand-gold shrink-0" />
-            <span>Read</span>
+            <span>{t('chatDelivery.read')}</span>
           </>
         ) : (
           <>
             <Check size={12} className="text-neutral-400 shrink-0" />
-            <span>Sent</span>
+            <span>{t('chatDelivery.sent')}</span>
           </>
         )}
       </span>
@@ -220,7 +244,7 @@ export const CustomerChatWidget: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end">
+    <div className="public-chat-widget fixed z-50 flex flex-col items-end" style={!isOpen && overlapsSearch ? { visibility: 'hidden', pointerEvents: 'none' } : undefined}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -231,21 +255,21 @@ export const CustomerChatWidget: React.FC = () => {
             className="mb-3 w-[calc(100vw-2rem)] sm:w-[375px] max-h-[78vh] bg-white rounded-2xl shadow-2xl border border-brand-navy/15 overflow-hidden flex flex-col"
             role="dialog"
             aria-modal="false"
-            aria-label="Direct Message"
+            aria-label={t('publicChat.messages')}
           >
             {/* Minimal Header */}
             <div className="bg-brand-navy text-white px-4 py-3 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <MessageSquare size={16} className="text-brand-gold" />
                 <span className="text-sm font-bold text-white">
-                  {isAdminTyping ? `${typingAdminName} is typing...` : 'Messages'}
+                  {isAdminTyping ? t('publicChat.typingNamed', { name: typingAdminName || t('publicChat.team') }) : t('publicChat.messages')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                aria-label="Close chat"
+                aria-label={t('publicChat.close')}
               >
                 <X size={18} />
               </button>
@@ -264,7 +288,7 @@ export const CustomerChatWidget: React.FC = () => {
                     className={`flex flex-col ${isCustomer ? 'items-end' : 'items-start'}`}
                   >
                     <span className="text-[10px] font-semibold text-neutral-500 mb-1 px-1">
-                      {isCustomer ? 'You' : msg.sender_name || 'Admin'}
+                      {isCustomer ? t('publicChat.you') : msg.sender_name || t('publicChat.team')}
                     </span>
                     <div
                       className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap break-words ${
@@ -280,7 +304,7 @@ export const CustomerChatWidget: React.FC = () => {
                     ) : (
                       <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-medium mt-1 px-1">
                         <CheckCheck size={11} className="text-emerald-600" />
-                        <span>Received</span>
+                        <span>{t('publicChat.received')}</span>
                       </span>
                     )}
                   </div>
@@ -291,7 +315,7 @@ export const CustomerChatWidget: React.FC = () => {
               {isAdminTyping && (
                 <div className="flex flex-col items-start" role="status" aria-live="polite">
                   <span className="text-[10px] font-semibold text-neutral-500 mb-1 px-1">
-                    {typingAdminName || 'Admin'}
+                    {typingAdminName || t('publicChat.team')}
                   </span>
                   <div className="bg-white border border-brand-gold/30 text-brand-navy rounded-2xl rounded-bl-xs px-3.5 py-2.5 text-xs shadow-xs inline-flex items-center gap-2">
                     <span className="inline-flex items-center gap-1">
@@ -299,7 +323,7 @@ export const CustomerChatWidget: React.FC = () => {
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-gold animate-bounce [animation-delay:150ms]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-gold animate-bounce [animation-delay:300ms]" />
                     </span>
-                    <span className="font-medium text-brand-navy">typing...</span>
+                    <span className="font-medium text-brand-navy">{t('publicChat.typing')}</span>
                   </div>
                 </div>
               )}
@@ -332,14 +356,14 @@ export const CustomerChatWidget: React.FC = () => {
                     }
                   }}
                   placeholder=""
-                  aria-label="Message"
+                  aria-label={t('publicChat.message')}
                   className="flex-1 resize-none rounded-xl border border-neutral-300 focus:border-brand-gold focus:outline-none px-3 py-2 text-xs text-neutral-900"
                 />
                 <button
                   type="submit"
                   disabled={sending || !messageText.trim()}
                   className="h-10 w-10 rounded-xl bg-brand-gold hover:bg-brand-gold-dark disabled:opacity-50 text-white font-bold text-xs inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                  aria-label="Send message"
+                  aria-label={t('publicChat.send')}
                 >
                   <Send size={15} />
                 </button>
@@ -353,8 +377,8 @@ export const CustomerChatWidget: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        className="relative flex items-center justify-center w-14 h-14 bg-brand-navy hover:bg-brand-navy-light text-white rounded-full shadow-[0_6px_20px_rgba(2,14,58,0.38)] border border-white/15 hover:scale-105 transition-all duration-200 cursor-pointer"
-        aria-label="Messages"
+        className="relative flex items-center justify-center w-14 h-14 bg-brand-navy hover:bg-brand-navy-light text-white rounded-full shadow-[0_6px_20px_rgba(2,14,58,0.38)] border border-white/15 transition-colors duration-200 cursor-pointer"
+        aria-label={t('publicChat.messages')}
       >
         <MessageSquare size={22} className="text-white" />
         {unreadCount > 0 && (

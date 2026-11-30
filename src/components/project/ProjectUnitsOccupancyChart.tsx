@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import {
   Bar,
@@ -38,6 +39,7 @@ const COLORS = {
 };
 
 function UnitsChartTooltip({ active, payload }: { active?: boolean; payload?: TooltipItem[] }) {
+  const { t } = useTranslation();
   if (!active || !payload || payload.length === 0) return null;
   const item = payload[0]?.payload;
   if (!item) return null;
@@ -47,7 +49,7 @@ function UnitsChartTooltip({ active, payload }: { active?: boolean; payload?: To
       <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md text-xs text-brand-navy tabular-nums">
         <div className="font-bold">{item.label}</div>
         <div className="text-gray-600 mt-0.5">
-          <strong className="text-brand-navy">{item.pct}%</strong> ({item.count} units)
+          <strong className="text-brand-navy">{item.pct}%</strong> ({item.count} {t('projectUi.units')}
         </div>
       </div>
     );
@@ -56,20 +58,20 @@ function UnitsChartTooltip({ active, payload }: { active?: boolean; payload?: To
   return (
     <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md text-xs text-brand-navy tabular-nums space-y-1">
       <div className="flex items-center justify-between gap-4">
-        <span>Sold</span>
+        <span>{t('unitInventory.soldOrRented')}</span>
         <strong>
           {item.soldPct}% ({item.sold})
         </strong>
       </div>
       <div className="flex items-center justify-between gap-4 text-emerald-700">
-        <span>Available</span>
+        <span>{t('projectUi.available')}</span>
         <strong>
           {item.availablePct}% ({item.available})
         </strong>
       </div>
       {(item.reserved ?? 0) > 0 && (
         <div className="flex items-center justify-between gap-4 text-amber-700">
-          <span>Reserved</span>
+          <span>{t('projectUi.reserved')}</span>
           <strong>
             {item.reservedPct}% ({item.reserved})
           </strong>
@@ -83,6 +85,7 @@ export function ProjectUnitsOccupancyChart({
   units,
   projectName,
 }: ProjectUnitsOccupancyChartProps) {
+  const { t } = useTranslation();
   const stats = useMemo(() => {
     const total = units.length;
     const sold = units.filter((u) => u.status === 'sold' || u.status === 'rented').length;
@@ -94,10 +97,10 @@ export function ProjectUnitsOccupancyChart({
     const reservedPct = total > 0 ? Math.max(0, 100 - soldPct - availablePct) : 0;
 
     const pieData = [
-      { key: 'sold', label: 'Sold', count: sold, pct: soldPct, color: COLORS.sold },
+      { key: 'sold', label: t('unitInventory.soldOrRented'), count: sold, pct: soldPct, color: COLORS.sold },
       {
         key: 'available',
-        label: 'Available',
+        label: t('unitStatus.available'),
         count: available,
         pct: availablePct,
         color: COLORS.available,
@@ -106,7 +109,7 @@ export function ProjectUnitsOccupancyChart({
         ? [
             {
               key: 'reserved',
-              label: 'Reserved',
+              label: t('unitStatus.reserved'),
               count: reserved,
               pct: reservedPct,
               color: COLORS.reserved,
@@ -138,7 +141,7 @@ export function ProjectUnitsOccupancyChart({
       pieData,
       barRow,
     };
-  }, [units]);
+  }, [units, t]);
 
   if (stats.total === 0) return null;
 
@@ -150,46 +153,46 @@ export function ProjectUnitsOccupancyChart({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex-1 min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-wider text-brand-gold mb-1">
-            Live Inventory Occupancy
+            {t('projectUi.liveInventoryOccupancy')}
           </p>
           <h3 className="text-base font-bold text-brand-navy">
-            {projectName} — Sold vs. Available Apartments
+            {projectName} — {t('unitInventory.availabilityHeading')}
           </h3>
           <p className="text-xs text-gray-500 mt-1">
-            Breakdown of {stats.total} total apartments across current availability status
+            {t('projectUi.inventoryBreakdown', { count: stats.total })}
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 tabular-nums">
             <div className="bg-gray-50 border border-gray-200/80 rounded-xl px-3 py-2.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500">
                 <span className="w-2 h-2 rounded-full bg-brand-navy inline-block" />
-                Sold / Occupied
+                {t('unitInventory.soldOrRented')}
               </div>
               <div className="text-xl font-extrabold text-brand-navy mt-0.5">{stats.soldPct}%</div>
-              <div className="text-[11px] text-gray-500">{stats.sold} apartments</div>
+              <div className="text-[11px] text-gray-500">{stats.sold} {t('projectUi.apartments')}</div>
             </div>
 
             <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                Available
+                {t('projectUi.available')}
               </div>
               <div className="text-xl font-extrabold text-emerald-700 mt-0.5">
                 {stats.availablePct}%
               </div>
-              <div className="text-[11px] text-emerald-700/80">{stats.available} apartments</div>
+              <div className="text-[11px] text-emerald-700/80">{stats.available} {t('projectUi.apartments')}</div>
             </div>
 
             {stats.reserved > 0 && (
               <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700">
                   <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-                  Reserved
+                  {t('projectUi.reserved')}
                 </div>
                 <div className="text-xl font-extrabold text-amber-700 mt-0.5">
                   {stats.reservedPct}%
                 </div>
-                <div className="text-[11px] text-amber-700/80">{stats.reserved} apartments</div>
+                <div className="text-[11px] text-amber-700/80">{stats.reserved} {t('projectUi.apartments')}</div>
               </div>
             )}
           </div>
@@ -207,7 +210,7 @@ export function ProjectUnitsOccupancyChart({
                 <Tooltip content={<UnitsChartTooltip />} />
                 <Bar
                   dataKey="soldPct"
-                  name="Sold"
+                  name={t('unitInventory.soldOrRented')}
                   stackId="unitStatus"
                   fill={COLORS.sold}
                   barSize={18}
@@ -216,7 +219,7 @@ export function ProjectUnitsOccupancyChart({
                 />
                 <Bar
                   dataKey="availablePct"
-                  name="Available"
+                  name={t('unitStatus.available')}
                   stackId="unitStatus"
                   fill={COLORS.available}
                   barSize={18}
@@ -226,7 +229,7 @@ export function ProjectUnitsOccupancyChart({
                 {stats.reserved > 0 && (
                   <Bar
                     dataKey="reservedPct"
-                    name="Reserved"
+                    name={t('unitStatus.reserved')}
                     stackId="unitStatus"
                     fill={COLORS.reserved}
                     barSize={18}
@@ -271,7 +274,7 @@ export function ProjectUnitsOccupancyChart({
                 {stats.availablePct}%
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mt-1">
-                Available
+                {t('projectUi.available')}
               </span>
             </div>
           </div>

@@ -87,7 +87,7 @@ export function Status({ status }: { status: ListingStatus | AgencyStatus }) {
 }
 
 export const categories: Record<Category, TextKey> = { villa: 'Villa', apartment: 'Apartment', house: 'House', commercial: 'Commercial', land: 'Land' };
-export const dateLabel = (date: string, language: string) => new Intl.DateTimeFormat(language === 'fa' ? 'fa-AF' : 'en', { dateStyle: 'medium' }).format(new Date(date));
+export { customerDateLabel as dateLabel } from './format';
 
 export function useRead<T>(path: string | null, publicAccess = false) {
   const { api } = useSession();

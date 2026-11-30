@@ -119,6 +119,11 @@ html[data-attaie-ui="architectural"] .c-gallery .swiper-slide { aspect-ratio: 20
 .c-pagination { display: grid; justify-items: center; gap: 10px; }
 .c-saved-card { display: grid; gap: 9px; align-content: start; }
 .c-account-summary { padding: 15px 20px; }
+.c-company-verification { display: grid; gap: 12px; margin-block-start: 20px; padding-block-start: 20px; border-block-start: 1px solid var(--ap-border); justify-items: start; }
+.c-company-verification .c-section-heading { inline-size: 100%; }
+html[dir="rtl"] .c-shell { letter-spacing: 0; line-height: 1.7; }
+html[dir="rtl"] .c-shell :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.4; }
+html[dir="rtl"] .c-shell :is(.c-status, .c-record-row time, .c-message time, .c-mobile-nav a) { font-size: max(13px, .81rem); }
 .c-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .c-metric { display: grid; gap: 7px; padding: clamp(10px, 2vw, 22px); }
 .c-metric span { font-size: .81rem; color: var(--ap-muted); }

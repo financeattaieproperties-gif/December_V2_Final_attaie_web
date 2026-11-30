@@ -66,7 +66,7 @@ export function listingTitle(listing: CatalogListing, language: ReturnType<typeo
 
 function priceLabel(amount: string | null, currency: string, language: string) {
   return amount !== null && Number.isFinite(Number(amount))
-    ? new Intl.NumberFormat(language === 'fa' ? 'fa-AF' : 'en', { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(amount)) : null;
+    ? new Intl.NumberFormat(language === 'fa' ? 'fa-AF' : 'en', { numberingSystem: 'latn', style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(amount)) : null;
 }
 
 function PropertyImage({ image, alt = '', priority = false }: { image?: string | null; alt?: string; priority?: boolean }) {

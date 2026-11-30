@@ -287,6 +287,12 @@ function normalizeUnitPlans(unit: ProjectUnit): ProjectUnit {
 
   return {
     ...unit,
+    price: unit.price ?? null,
+    beds: unit.beds ?? null,
+    baths: unit.baths ?? null,
+    area: unit.area ?? null,
+    floor: unit.floor ?? null,
+    currency: unit.currency || '',
     technical_plan_url,
     gallery_images,
     video_url,
@@ -294,138 +300,57 @@ function normalizeUnitPlans(unit: ProjectUnit): ProjectUnit {
   };
 }
 
-function getFallbackUnitsForProject(projectId: number): ProjectUnit[] {
-  const numericId = Number(projectId) || 1;
-  const projectName =
-    numericId === 1
-      ? 'Kabul Plaza Saljuqi'
-      : numericId === 2
-      ? 'Moon Residency'
-      : `Signature Project #${numericId}`;
-  return [
-    {
-      id: numericId * 100 + 1,
-      project_id: numericId,
-      project_name: projectName,
-      unit_number: '301',
-      floor: 3,
-      beds: 3,
-      baths: 2,
-      area: 165,
-      price: 135000,
-      currency: 'USD',
-      status: 'available',
-      title: `${projectName} — Unit 301 (Corner Suite)`,
-      description:
-        'Luxury 3-bedroom residence featuring floor-to-ceiling double-glazed windows, private Mehmankhana, modern Italian open kitchen, and sunset terrace.',
-      image_url: '/assets/images/stitch_apartment_interior.jpg',
-      gallery_images: [
-        '/assets/images/stitch_apartment_interior.jpg',
-        '/assets/images/project_exterior_elevation_1793995966183.jpg',
-        '/assets/images/category_master_projects_1794037429266.jpg',
-      ],
-      video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      technical_plan_url: '/assets/images/floorplan_technical_blueprint_1793995969202.jpg',
-    },
-    {
-      id: numericId * 100 + 2,
-      project_id: numericId,
-      project_name: projectName,
-      unit_number: '402',
-      floor: 4,
-      beds: 4,
-      baths: 3,
-      area: 215,
-      price: 180000,
-      currency: 'USD',
-      status: 'available',
-      title: `${projectName} — Unit 402 (Grand Executive)`,
-      description:
-        'Expansive family residence with master en-suite, acoustic insulation, private elevator foyer, and panoramic city outlook.',
-      image_url: '/assets/images/category_master_projects_1794037429266.jpg',
-      gallery_images: [
-        '/assets/images/category_master_projects_1794037429266.jpg',
-        '/assets/images/stitch_apartment_interior.jpg',
-      ],
-      video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      technical_plan_url: '/assets/images/floorplan_technical_blueprint_1793995969202.jpg',
-    },
-    {
-      id: numericId * 100 + 3,
-      project_id: numericId,
-      project_name: projectName,
-      unit_number: '503',
-      floor: 5,
-      beds: 2,
-      baths: 2,
-      area: 125,
-      price: 98000,
-      currency: 'USD',
-      status: 'reserved',
-      title: `${projectName} — Unit 503 (Skyline Suite)`,
-      description:
-        'Modern 2-bedroom executive apartment with south-facing mountain views, high ceilings, and pre-installed European climate control.',
-      image_url: '/assets/images/stitch_apartment_interior.jpg',
-      gallery_images: ['/assets/images/stitch_apartment_interior.jpg'],
-      video_url: null,
-      technical_plan_url: null,
-    },
-  ];
+async function fetchProjectUnitPages(baseParams: URLSearchParams): Promise<ProjectUnitsResponse> {
+  const limit = 100;
+  const items: ProjectUnit[] = [];
+  const seen = new Set<number>();
+  let expectedTotal: number | undefined;
+  for (let page = 1; page <= 20; page += 1) {
+    const params = new URLSearchParams(baseParams);
+    params.set('page', String(page));
+    params.set('limit', String(limit));
+    const response = await fetch(API + '/get-project-units.php?' + params.toString());
+    if (!response.ok) throw new Error('Failed to fetch project apartments');
+    const data = await response.json() as ProjectUnitsResponse;
+    if (!data || !Array.isArray(data.items) || data.page !== page || data.limit !== limit ||
+        !Number.isInteger(data.total) || Number(data.total) < 0 || typeof data.has_more !== 'boolean') {
+      throw new Error('Invalid apartment inventory response');
+    }
+    if (expectedTotal !== undefined && data.total !== expectedTotal) throw new Error('Apartment inventory changed while loading');
+    expectedTotal = data.total;
+    if (data.items.length > limit || (data.has_more && data.items.length === 0)) throw new Error('Incomplete apartment inventory response');
+    for (const unit of data.items) {
+      if (!unit || !Number.isInteger(unit.id) || unit.id < 1 || !Number.isInteger(unit.project_id) || unit.project_id < 1 ||
+          typeof unit.unit_number !== 'string' || !['available', 'reserved', 'sold', 'rented'].includes(unit.status) || seen.has(unit.id) ||
+          (baseParams.has('project_id') && unit.project_id !== Number(baseParams.get('project_id')))) {
+        throw new Error('Invalid apartment inventory record');
+      }
+      if (['price', 'beds', 'baths', 'area', 'floor'].some(field => {
+        const value = unit[field as 'price' | 'beds' | 'baths' | 'area' | 'floor'];
+        return value !== null && value !== undefined && (typeof value !== 'number' || !Number.isFinite(value));
+      })) throw new Error('Invalid apartment inventory measurement');
+      seen.add(unit.id);
+      items.push(normalizeUnitPlans(unit));
+    }
+    if (!data.has_more) {
+      if (items.length !== expectedTotal) throw new Error('Incomplete apartment inventory response');
+      return { items, page: 1, limit, total: items.length, has_more: false };
+    }
+    if (items.length >= Number(expectedTotal)) throw new Error('Inconsistent apartment inventory pagination');
+  }
+  throw new Error('Apartment inventory exceeds the supported page limit');
 }
 
 export async function getProjectUnits(projectId: number): Promise<ProjectUnitsResponse> {
-  const allItems: ProjectUnit[] = [];
-  let page = 1;
-  const limit = 100;
-  let hasMore = true;
-
-  try {
-    while (hasMore && page <= 20) {
-      const res = await fetch(`${API}/get-project-units.php?project_id=${projectId}&page=${page}&limit=${limit}`);
-      if (!res.ok) throw new Error('Failed to fetch apartments');
-      const data = (await res.json()) as ProjectUnitsResponse;
-      const batch = Array.isArray(data.items) ? data.items.map(normalizeUnitPlans) : [];
-      allItems.push(...batch);
-      hasMore = Boolean(data.has_more && batch.length > 0);
-      page += 1;
-    }
-  } catch {
-    if (allItems.length === 0) {
-      const fallback = getFallbackUnitsForProject(projectId);
-      return { items: fallback, page: 1, limit, total: fallback.length, has_more: false };
-    }
-  }
-
-  return { items: allItems, page: 1, limit, total: allItems.length, has_more: false };
+  if (!Number.isInteger(projectId) || projectId < 1) throw new Error('Invalid project ID');
+  return fetchProjectUnitPages(new URLSearchParams({ project_id: String(projectId) }));
 }
 
 export async function getAllProjectUnits(status?: string): Promise<ProjectUnitsResponse> {
-  const allItems: ProjectUnit[] = [];
-  let page = 1;
-  const limit = 100;
-  let hasMore = true;
-
-  try {
-    while (hasMore && page <= 20) {
-      const params = new URLSearchParams({ all: '1', page: String(page), limit: String(limit) });
-      if (status) params.set('status', status);
-      const res = await fetch(`${API}/get-project-units.php?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to fetch project apartments');
-      const data = (await res.json()) as ProjectUnitsResponse;
-      const batch = Array.isArray(data.items) ? data.items.map(normalizeUnitPlans) : [];
-      allItems.push(...batch);
-      hasMore = Boolean(data.has_more && batch.length > 0);
-      page += 1;
-    }
-  } catch {
-    if (allItems.length === 0) {
-      const sample = [1, 2].flatMap((pid) => getFallbackUnitsForProject(pid));
-      const filtered = status ? sample.filter((u) => u.status === status) : sample;
-      return { items: filtered, page: 1, limit, total: filtered.length, has_more: false };
-    }
-  }
-
-  return { items: allItems, page: 1, limit, total: allItems.length, has_more: false };
+  if (status && !['available', 'reserved', 'sold', 'rented'].includes(status)) throw new Error('Invalid apartment status');
+  const params = new URLSearchParams({ all: '1' });
+  if (status) params.set('status', status);
+  return fetchProjectUnitPages(params);
 }
 
 export interface CareerJob {

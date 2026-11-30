@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type Lead, type Project, type Property, type SubmissionPost, type VisitRequest } from '../api';
 import { V1 } from '../components/variant1';
+import { summarizeInquirySources } from './inquirySources';
 
 /**
  * Calculates a smooth cubic Bézier SVG path through a series of points
@@ -35,7 +36,7 @@ function getSmoothSplinePath(points: { x: number; y: number }[]): string {
  */
 function ElegantSparkline({ points, color, height = 34, width = 110, id }: { points: number[]; color: string; height?: number; width?: number; id: string }) {
   if (points.length < 2) return null;
-  const safe = points.length >= 2 ? points : [2, 3, 2, 4, 3, 5];
+  const safe = points;
   const max = Math.max(...safe, 1);
   const min = Math.min(...safe, 0);
   const span = Math.max(max - min, 1);
@@ -293,24 +294,32 @@ export default function Overview() {
   const [visits, setVisits] = useState<VisitRequest[]>([]);
   const [submissions, setSubmissions] = useState<SubmissionPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
     Promise.all([
-      api.getProperties().catch(() => []),
-      api.getProjects().catch(() => []),
-      api.getLeads().catch(() => []),
-      api.getVisitRequests().catch(() => []),
-      api.getSubmissions().catch(() => []),
+      api.getProperties(),
+      api.getProjects(),
+      api.getLeads(),
+      api.getVisitRequests(),
+      api.getSubmissions(),
     ])
       .then(([propsRes, projRes, leadsRes, visitsRes, subRes]) => {
+        if (!active) return;
         setProperties(Array.isArray(propsRes) ? propsRes : []);
         setProjects(Array.isArray(projRes) ? projRes : []);
         setLeads(Array.isArray(leadsRes) ? leadsRes : []);
         setVisits(Array.isArray(visitsRes) ? visitsRes : []);
         setSubmissions(Array.isArray(subRes) ? subRes : []);
       })
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
 
   const availableProps = useMemo(() => properties.filter((p) => p.status === 'available').length, [properties]);
   const activeProjects = useMemo(() => projects.filter((p) => p.status !== 'Sold Out').length, [projects]);
@@ -319,12 +328,12 @@ export default function Overview() {
 
   const monthlySeries = useMemo(() => {
     const now = new Date();
-    const months: Array<{ key: string; label: string; leads: number; activity: number }> = [];
+    const months: Array<{ key: string; label: string; leads: number; activity: number; visits: number }> = [];
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const label = d.toLocaleDateString('en-US', { month: 'short' });
-      months.push({ key, label, leads: 0, activity: 0 });
+      months.push({ key, label, leads: 0, activity: 0, visits: 0 });
     }
     const byKey = new Map(months.map((m) => [m.key, m]));
     for (const l of leads) {
@@ -335,7 +344,7 @@ export default function Overview() {
     for (const v of visits) {
       const k = (v.requested_at || '').slice(0, 7);
       const bucket = byKey.get(k);
-      if (bucket) bucket.activity += 1;
+      if (bucket) { bucket.activity += 1; bucket.visits += 1; }
     }
     for (const p of properties) {
       const k = (p.created_at || '').slice(0, 7);
@@ -345,30 +354,22 @@ export default function Overview() {
     return months;
   }, [leads, visits, properties]);
 
-  const channelSegments = useMemo(() => {
-    const counts = { Website: 0, WhatsApp: 0, 'Call Center': 0, 'Direct / Other': 0 };
-    for (const l of leads) {
-      const src = (l.source || 'Website').toLowerCase();
-      if (src.includes('whatsapp')) counts.WhatsApp += 1;
-      else if (src.includes('call') || src.includes('phone')) counts['Call Center'] += 1;
-      else if (src.includes('web') || src === '') counts.Website += 1;
-      else counts['Direct / Other'] += 1;
-    }
-    return [
-      { label: 'Attaie Portal', value: counts.Website, color: V1.link },
-      { label: 'WhatsApp Direct', value: counts.WhatsApp, color: V1.positiveText },
-      { label: 'Inbound Hotline', value: counts['Call Center'], color: V1.blueHover },
-      { label: 'Direct / Referral', value: counts['Direct / Other'], color: V1.slate },
-    ];
-  }, [leads]);
+  const sourceSummary = useMemo(() => summarizeInquirySources(leads), [leads]);
+  const channelSegments = [
+    { label: 'Website', value: sourceSummary.counts.Website, color: V1.link },
+    { label: 'WhatsApp', value: sourceSummary.counts.WhatsApp, color: V1.positiveText },
+    { label: 'Call Center', value: sourceSummary.counts['Call Center'], color: V1.blueHover },
+    { label: 'Other recorded sources', value: sourceSummary.counts.Other, color: V1.slate },
+    { label: 'Source not recorded', value: sourceSummary.counts.Unrecorded, color: V1.border },
+  ];
 
   const kpis = [
     {
       id: 'props',
       label: 'Portfolio Units',
-      subtitle: 'Exclusive Listed Properties',
+      subtitle: 'Recorded properties',
       value: properties.length,
-      delta: `${availableProps} Ready to Buy`,
+      delta: `${availableProps} available`,
       tone: V1.green,
       toneBg: V1.greenSoft,
       toneBorder: '#BDE8CE',
@@ -411,9 +412,9 @@ export default function Overview() {
     {
       id: 'leads',
       label: 'Active Pipeline',
-      subtitle: 'Verified Inbound Leads',
+      subtitle: 'Recorded inquiries',
       value: leads.length,
-      delta: `${leads.filter((l) => l.stage === 'new' || !l.stage).length} Inbound SLA Due`,
+      delta: `${leads.filter((l) => l.stage === 'new' || !l.stage).length} new inquiries`,
       tone: V1.blue,
       toneBg: V1.blueSoft,
       toneBorder: 'var(--admin-info-border)',
@@ -439,7 +440,7 @@ export default function Overview() {
       toneBg: V1.greenSoft,
       toneBorder: '#BDE8CE',
       accentBorder: V1.green,
-      points: monthlySeries.map((m) => m.activity),
+      points: monthlySeries.map((m) => m.visits),
       to: '/visits',
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -461,6 +462,12 @@ export default function Overview() {
       </div>
     );
   }
+
+  if (loadError) return <section role="alert" style={{ padding: 24, background: V1.surface, border: `1px solid ${V1.border}`, borderRadius: 12 }}>
+    <h1 style={{ fontSize: 24, marginBottom: 12 }}>Dashboard data unavailable</h1>
+    <p style={{ marginBottom: 16 }}>One or more data sources could not be loaded. Retry to view current figures.</p>
+    <button className="ap-ui-secondary" type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button>
+  </section>;
 
   return (
     <div style={{ maxWidth: 1280, margin: '0 auto', paddingBottom: '2.5rem' }}>
@@ -685,7 +692,7 @@ export default function Overview() {
                 6-Month Trajectory &amp; Portfolio Intake
               </h2>
               <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: V1.slate }}>
-                Bimonthly trend of inbound CRM inquiries vs. scheduled property viewings
+                Inquiries, visit requests and added listings over the last six calendar months
               </p>
             </div>
             <span
@@ -726,23 +733,23 @@ export default function Overview() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: V1.ink }}>
-                  Inquiry Channel Attribution
+                  Inquiry sources
                 </h2>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: V1.slate }}>
-                  Acquisition funnel split across marketing touchpoints
+                  All loaded inquiries, grouped by their recorded source
                 </p>
               </div>
               <span
                 style={{
                   fontSize: '0.7rem',
                   fontWeight: 700,
-                  color: V1.positiveText,
-                  background: V1.greenSoft,
+                  color: V1.slate,
+                  background: V1.slateSoft,
                   padding: '0.2rem 0.55rem',
                   borderRadius: 4,
                 }}
               >
-                100% Attributed
+                {sourceSummary.percent === null ? 'No inquiries' : `${sourceSummary.percent}% source recorded`}
               </span>
             </div>
 
@@ -761,13 +768,13 @@ export default function Overview() {
               color: V1.slate,
             }}
           >
-            <span>Primary Inbound Driver: <strong>Attaie Portal (SEO)</strong></span>
+            <span>{sourceSummary.leaders.length === 0 ? 'No recorded source to compare' : sourceSummary.leaders.length > 1 ? 'Multiple recorded sources share the lead' : <>Most recorded: <strong>{sourceSummary.leaders[0] === 'Other' ? 'Other recorded sources' : sourceSummary.leaders[0]}</strong></>}</span>
             <button
               type="button"
               onClick={() => navigate('/leads')}
               style={{ background: 'none', border: 'none', color: V1.link, fontWeight: 700, cursor: 'pointer', padding: 0 }}
             >
-              Drilldown Source Logs →
+              View inquiries →
             </button>
           </div>
         </div>

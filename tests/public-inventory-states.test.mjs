@@ -33,7 +33,7 @@ function mountPage(filename, service, id = '42') {
       if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key, i18n: { language: 'en' } }) };
       if (name === 'motion/react') return { motion: new Proxy({}, { get: () => 'div' }), AnimatePresence: 'div' };
       if (name.endsWith('/dbService')) return service;
-      if (name.endsWith('/seoConfig')) return { buildPropertySeo: () => ({}) };
+      if (name.endsWith('/seoConfig')) return { buildPropertySeo: () => ({}), SEO_CONFIG: { siteUrl: 'https://local.invalid' } };
       return boundary;
     },
   };
@@ -83,4 +83,20 @@ test('project API outage stays distinct from a valid empty catalog', async () =>
   const text = textOf(await empty.settled());
   assert.ok(text.includes('projectsPage.empty'));
   assert.ok(!text.includes('inventoryState.loadError'));
+});
+
+
+test('project detail keeps outages separate from a missing record and supports retry', async () => {
+  const outage = mountPage('src/pages/ProjectDetailPage.tsx', { getProject: async () => { throw new Error('offline'); } });
+  assert.match(textOf(await outage.settled()), /inventoryState.loadError/);
+  const missing = mountPage('src/pages/ProjectDetailPage.tsx', { getProject: async () => { throw Object.assign(new Error('missing'), { status: 404 }); } });
+  assert.match(textOf(await missing.settled()), /unitInventory.projectNotFound/);
+});
+
+test('project detail never publishes universal amenities or an assumed payment price', async () => {
+  const page = mountPage('src/pages/ProjectDetailPage.tsx', { getProject: async () => ({ id: 42, name: 'Synthetic published project', location: 'Kabul', description: 'Published description', status: 'In Progress', total_units: null, available_units: null, gallery_images: [] }) });
+  const text = textOf(await page.settled());
+  assert.match(text, /Published description/);
+  assert.match(text, /unitInventory.paymentTerms/);
+  assert.doesNotMatch(text, /Seismic|heated parking|125000|125,000/);
 });

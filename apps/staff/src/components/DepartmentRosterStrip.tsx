@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Building2, ChevronDown, ChevronUp, Users } from "lucide-react";
 import type { Branch, StaffUser } from "../../../../packages/staff-contracts/types";
 
@@ -181,8 +181,8 @@ export function getDepartmentStaffForPage(
     case "overview":
     case "tasks":
     default:
-      title = "All Departments & Branches Roster";
-      subtitle = "Complete internal organization directory across branches and departments";
+      title = "Team directory";
+      subtitle = "Staff and branch assignments";
       filtered = activeUsers;
       break;
   }
@@ -287,8 +287,8 @@ export function DepartmentRosterStrip({
   branches?: Branch[];
   t?: (s: string) => string;
 }) {
-  const showFullBreakdownByDefault = page === "team";
-  const [showBreakdown, setShowBreakdown] = useState<boolean>(showFullBreakdownByDefault);
+  const [showBreakdown, setShowBreakdown] = useState(false);
+  useEffect(() => setShowBreakdown(false), [page]);
 
   const resolution = getDepartmentStaffForPage(page, users, branches);
   const canToggleBreakdown = page === "team" || page === "overview";
@@ -300,6 +300,7 @@ export function DepartmentRosterStrip({
 
   return (
     <section
+      data-testid="department-roster"
       aria-label={t(resolution.title)}
       style={{
         background: "#FFFFFF",
@@ -318,7 +319,7 @@ export function DepartmentRosterStrip({
           alignItems: "center",
           justifyContent: "space-between",
           gap: 10,
-          marginBottom: resolution.staff.length > 0 ? 10 : 0,
+          marginBottom: showBreakdown || !canToggleBreakdown ? 8 : 0,
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
@@ -341,10 +342,10 @@ export function DepartmentRosterStrip({
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
               <span
                 style={{
-                  fontSize: 13.5,
-                  fontWeight: 700,
+                  fontSize: 14,
+                  fontWeight: 600,
                   color: "var(--ap-ink)",
-                  letterSpacing: "-0.01em",
+                  letterSpacing: 0,
                 }}
               >
                 {t(resolution.title)}
@@ -361,8 +362,8 @@ export function DepartmentRosterStrip({
                   background: "var(--ap-primary-soft)",
                   color: "var(--staff-link)",
                   border: "1px solid rgba(41, 143, 206, 0.22)",
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  fontSize: 12,
+                  fontWeight: 600,
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -373,7 +374,7 @@ export function DepartmentRosterStrip({
               </span>
 
               {/* Secondary Logo Green Branch Count Pills */}
-              {resolution.branchCounts.map((bc) => (
+              {(showBreakdown || !canToggleBreakdown) && resolution.branchCounts.map((bc) => (
                 <span
                   key={bc.branchLabel}
                   style={{
@@ -382,10 +383,10 @@ export function DepartmentRosterStrip({
                     gap: 5,
                     padding: "2px 9px",
                     borderRadius: 999,
-                    background: "var(--ap-positive-soft)",
-                    color: "var(--staff-positive-text)",
-                    border: "1px solid rgba(25, 166, 79, 0.22)",
-                    fontSize: 11,
+                    background: "var(--ap-canvas)",
+                    color: "var(--ap-muted)",
+                    border: "1px solid var(--ap-border)",
+                    fontSize: 12,
                     fontWeight: 600,
                     fontVariantNumeric: "tabular-nums",
                   }}
@@ -395,7 +396,7 @@ export function DepartmentRosterStrip({
                 </span>
               ))}
             </div>
-            <div style={{ fontSize: 11.5, color: "var(--ap-muted)", marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: "var(--ap-muted)", marginTop: 2 }}>
               {t(resolution.subtitle)}
             </div>
           </div>
@@ -404,6 +405,9 @@ export function DepartmentRosterStrip({
         {canToggleBreakdown && (
           <button
             type="button"
+            aria-expanded={showBreakdown}
+            aria-controls="department-roster-details"
+            data-testid="roster-expand-toggle"
             onClick={() => setShowBreakdown((prev) => !prev)}
             style={{
               display: "inline-flex",
@@ -414,21 +418,21 @@ export function DepartmentRosterStrip({
               border: "1px solid var(--ap-border)",
               background: showBreakdown ? "var(--ap-primary-soft)" : "var(--ap-canvas)",
               color: showBreakdown ? "var(--ap-primary)" : "var(--ap-ink)",
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: 600,
               cursor: "pointer",
             }}
           >
             {showBreakdown
-              ? t("Hide Department & Branch Breakdown")
-              : t("Department & Branch Breakdown")}
+              ? t("Hide team directory")
+              : t("View team directory")}
             {showBreakdown ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
         )}
       </div>
 
       {/* Roster Member Chips */}
-      {resolution.staff.length > 0 && (
+      {!canToggleBreakdown && resolution.staff.length > 0 && (
         <div
           style={{
             display: "flex",
@@ -442,7 +446,6 @@ export function DepartmentRosterStrip({
             const roleLabel = STAFF_ROLE_LABELS[member.role] || member.role;
             const deptLabel = resolveUserDepartmentLabel(member);
             const branchLabel = resolveUserBranchLabel(member, branches);
-            const isGlobal = branchLabel === "Global Authority";
 
             return (
               <div
@@ -455,7 +458,7 @@ export function DepartmentRosterStrip({
                   borderRadius: 8,
                   background: "var(--ap-canvas)",
                   border: "1px solid var(--ap-border)",
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: "var(--ap-ink)",
                 }}
               >
@@ -467,24 +470,24 @@ export function DepartmentRosterStrip({
                     width: 24,
                     height: 24,
                     borderRadius: 999,
-                    background: "var(--ap-primary)",
-                    color: "var(--ap-ink)",
-                    fontSize: 10,
-                    fontWeight: 700,
+                    background: "var(--ap-primary-soft)",
+                    color: "var(--staff-link)",
+                    fontSize: 12,
+                    fontWeight: 600,
                     flexShrink: 0,
                   }}
                 >
                   {getInitials(member.name)}
                 </span>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5 }}>
-                  <span style={{ fontWeight: 700, color: "var(--ap-ink)" }}>{member.name}</span>
+                  <span style={{ fontWeight: 600, color: "var(--ap-ink)" }}>{member.name}</span>
                   <span
                     style={{
                       padding: "1px 6px",
                       borderRadius: 5,
                       background: "var(--ap-primary-soft)",
                       color: "var(--staff-link)",
-                      fontSize: 10.5,
+                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
@@ -496,7 +499,7 @@ export function DepartmentRosterStrip({
                       borderRadius: 5,
                       background: "var(--ap-canvas)",
                       color: "var(--ap-muted)",
-                      fontSize: 10.5,
+                      fontSize: 12,
                       fontWeight: 500,
                     }}
                   >
@@ -506,9 +509,9 @@ export function DepartmentRosterStrip({
                     style={{
                       padding: "1px 6px",
                       borderRadius: 5,
-                      background: isGlobal ? "var(--ap-primary-soft)" : "var(--ap-positive-soft)",
-                      color: isGlobal ? "var(--ap-primary)" : "var(--ap-positive)",
-                      fontSize: 10.5,
+                      background: "transparent",
+                      color: "var(--ap-muted)",
+                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
@@ -523,7 +526,7 @@ export function DepartmentRosterStrip({
 
       {/* Full Department & Branch Breakdown Grid (on team / overview) */}
       {canToggleBreakdown && showBreakdown && (
-        <div
+        <div id="department-roster-details"
           style={{
             marginTop: 12,
             paddingTop: 12,
@@ -553,10 +556,10 @@ export function DepartmentRosterStrip({
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ap-ink)" }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ap-ink)" }}>
                     {t(group.title)}
                   </div>
-                  <div style={{ fontSize: 10.5, color: "var(--ap-muted)" }}>{t(group.badgeLabel)}</div>
+                  <div style={{ fontSize: 12, color: "var(--ap-muted)" }}>{t(group.badgeLabel)}</div>
                 </div>
                 <span
                   style={{
@@ -564,8 +567,8 @@ export function DepartmentRosterStrip({
                     borderRadius: 999,
                     background: "var(--ap-primary-soft)",
                     color: "var(--staff-link)",
-                    fontSize: 11,
-                    fontWeight: 700,
+                    fontSize: 12,
+                    fontWeight: 600,
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
@@ -581,7 +584,7 @@ export function DepartmentRosterStrip({
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: 6,
-                      fontSize: 11,
+                      fontSize: 12,
                       padding: "3px 6px",
                       borderRadius: 5,
                       background: "#FFFFFF",
@@ -589,7 +592,7 @@ export function DepartmentRosterStrip({
                     }}
                   >
                     <span style={{ fontWeight: 600, color: "var(--ap-ink)" }}>{m.name}</span>
-                    <span style={{ color: "var(--staff-link)", fontWeight: 500, fontSize: 10.5 }}>
+                    <span style={{ color: "var(--staff-link)", fontWeight: 500, fontSize: 12 }}>
                       {t(STAFF_ROLE_LABELS[m.role] || m.role)}
                     </span>
                   </div>

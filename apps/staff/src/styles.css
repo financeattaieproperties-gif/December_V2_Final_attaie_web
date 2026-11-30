@@ -219,7 +219,7 @@ html[dir="rtl"] .serial {
   gap: 8px;
 }
 .sub-drawer-kicker {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ap-muted);
   line-height: 1.3;
@@ -412,7 +412,7 @@ html[dir="rtl"] .serial {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
   letter-spacing: 0.3px;
@@ -637,7 +637,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   text-align: start;
 }
 th {
@@ -661,7 +661,7 @@ tr:last-child td {
 }
 td strong {
   color: var(--ap-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 td small {
@@ -754,7 +754,7 @@ td small {
   flex: 1;
 }
 .task-mini strong {
-  font-size: 11px;
+  font-size: 12px;
   display: block;
   color: var(--ap-ink);
   font-weight: 550;
@@ -891,7 +891,7 @@ td small {
   border: 0;
   background: transparent;
   width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   padding: 9px 0;
   color: var(--navy);
 }
@@ -967,7 +967,7 @@ td small {
   color: #687485;
 }
 .empty p {
-  font-size: 11px;
+  font-size: 12px;
   max-width: 300px;
   margin-top: 8px;
   line-height: 1.8;
@@ -1045,7 +1045,7 @@ td small {
   color: var(--ap-muted);
 }
 .customer-requirements p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--ap-muted);
   margin-top: 5px;
@@ -1138,7 +1138,7 @@ td small {
   margin-bottom: 18px;
 }
 .field > label {
-  font-size: 11px;
+  font-size: 12px;
   color: #657182;
   font-weight: 600;
 }
@@ -1290,7 +1290,7 @@ td small {
   color: var(--ap-muted);
 }
 .detail h4 {
-  font-size: 11px;
+  font-size: 12px;
   margin: 23px 0 9px;
 }
 .detail dl {
@@ -1306,7 +1306,7 @@ td small {
   justify-content: space-between;
   padding: 6px 0;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .detail dt {
   color: var(--ap-muted);
@@ -1463,7 +1463,7 @@ td small {
   gap: 6px;
 }
 .login-card .field > label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   font-weight: 600;
 }
@@ -1679,7 +1679,7 @@ td small {
   text-decoration: underline;
 }
 .login-card .login-private {
-  font-size: 11px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1688,7 +1688,7 @@ td small {
   color: var(--ap-muted);
 }
 .login-screen footer {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   margin-top: 24px;
   text-align: center;
@@ -1698,7 +1698,7 @@ td small {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-ink);
   font-weight: 600;
   margin-top: 16px;
@@ -1744,7 +1744,7 @@ td small {
     padding: 16px;
   }
   .stat-top {
-    font-size: 11px;
+    font-size: 12px;
   }
   .stat-note {
     font-size: 9px;
@@ -1911,7 +1911,7 @@ td small {
     font-size: 24px;
   }
   .stat-top {
-    font-size: 11px;
+    font-size: 12px;
   }
   .stat-icon {
     width: 28px;
@@ -2023,7 +2023,7 @@ td small {
     min-height: 38px;
   }
   .language-toggle {
-    font-size: 11px;
+    font-size: 12px;
     padding: 6px 4px;
     white-space: nowrap;
   }
@@ -2046,7 +2046,7 @@ td small {
   }
   .filter-bar > button {
     padding: 6px 10px;
-    font-size: 11px;
+    font-size: 12px;
     min-height: 34px;
   }
   .staff-shell:has(.mobile-fab) [data-testid="new-entry-btn"] {
@@ -2078,7 +2078,7 @@ td small {
     padding: 10px 12px;
   }
   .pipeline-stat-chip-top span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .pipeline-stat-chip-top small {
     font-size: 10px;
@@ -2202,7 +2202,7 @@ td small {
   white-space: nowrap;
 }
 .pipeline-stat-chip-top small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ap-muted);
   font-variant-numeric: tabular-nums;
@@ -2263,7 +2263,7 @@ td small {
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2275,7 +2275,7 @@ td small {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #334155;
   white-space: nowrap;
@@ -2318,7 +2318,7 @@ td small {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2461,7 +2461,7 @@ td small {
   font-size: 12px;
 }
 .stat-note {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
 }
 .stat-number {
@@ -2474,7 +2474,7 @@ td small {
   color: var(--ap-muted);
 }
 th {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
 }
 table,
@@ -2498,7 +2498,7 @@ td small,
 .pagination,
 .below-note,
 .customer-card .phone {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2506,7 +2506,7 @@ td small,
   color: var(--ap-muted);
 }
 .badge {
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .badge.upcoming,
@@ -2535,7 +2535,7 @@ td small,
 }
 .form-note {
   color: var(--ap-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .form-description {
   color: var(--ap-muted);
@@ -2608,7 +2608,7 @@ td small,
 }
 .biometric-quick-text span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -2619,7 +2619,7 @@ td small,
   border: 0;
   background: transparent;
   color: var(--ap-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   padding: 4px 8px;
   cursor: pointer;
@@ -2633,7 +2633,7 @@ td small,
   align-items: center;
   gap: 10px;
   margin: 0 0 16px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
 }
 .biometric-divider::before,
@@ -2737,7 +2737,7 @@ td small,
 }
 .biometric-toggle-copy small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   margin-top: 2px;
   line-height: 1.4;
@@ -2817,7 +2817,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
 }
 .offline-indicator-copy small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
@@ -2854,7 +2854,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
   border: 1px solid var(--ap-border);
   background: var(--ap-canvas);
   color: var(--ap-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -2916,7 +2916,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
 }
 .low-battery-warning-copy small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #7F1D1D;
   margin-top: 2px;
   line-height: 1.45;
@@ -3152,7 +3152,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
 }
 .conversion-kpi-label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ap-muted);
 }
@@ -3324,7 +3324,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
   flex-shrink: 0;
 }
 .conversion-agent-metrics span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
 }
 .conversion-agent-metrics strong {
@@ -3380,7 +3380,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ap-muted);
   margin-bottom: 4px;
@@ -3413,7 +3413,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ap-muted);
   white-space: nowrap;
@@ -3428,7 +3428,7 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
 }
 .funnel-kpi-meta {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ap-muted);
 }
 .funnel-legend {
@@ -3565,3 +3565,94 @@ html[dir="rtl"] .alabaster-switch[aria-checked="true"] .alabaster-switch-thumb {
 
 
 
+
+/* Unslop polish: retain split-rail tokens while making work and real data lead. */
+.staff-shell .nav-caption,
+.staff-shell .eyebrow {
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.staff-shell table,
+.staff-shell th,
+.staff-shell td strong,
+.staff-shell td small,
+.staff-shell .badge,
+.staff-shell .serial {
+  font-size: 12px !important;
+  letter-spacing: 0;
+}
+.staff-shell th,
+.staff-shell td {
+  padding: 12px 16px;
+}
+.metric-snapshot-note {
+  color: var(--ap-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-block: 12px 8px;
+}
+.metric-history-note {
+  color: var(--ap-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  max-inline-size: 132px;
+  text-align: end;
+}
+.staff-workspace-split {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.staff-workspace-split > * {
+  min-inline-size: 0;
+}
+html[dir="rtl"] .staff-shell {
+  line-height: 1.7;
+}
+html[dir="rtl"] .staff-shell *,
+html[dir="rtl"] .staff-shell *::before,
+html[dir="rtl"] .staff-shell *::after {
+  letter-spacing: 0 !important;
+}
+html[dir="rtl"] .staff-shell .eyebrow,
+html[dir="rtl"] .staff-shell .metric-history-note,
+html[dir="rtl"] .staff-shell th,
+html[dir="rtl"] .staff-shell td small {
+  font-size: 13px !important;
+}
+@media (max-width: 1100px) {
+  .staff-workspace-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .staff-shell .heading-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.finance-summary-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-block: 12px;
+  font-size: 13px;
+}
+.finance-summary-controls label {
+  color: var(--ap-ink);
+  font-weight: 500;
+}
+.finance-summary-controls select {
+  min-block-size: 36px;
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-control-radius, 8px);
+  color: var(--ap-ink);
+  background: var(--ap-surface, #FFFFFF);
+  padding: 4px 12px;
+}
+.finance-summary-controls p {
+  flex-basis: 100%;
+  color: var(--ap-muted);
+  line-height: 1.6;
+}

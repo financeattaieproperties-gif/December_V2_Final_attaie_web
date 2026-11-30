@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { cn } from './Button';
 
@@ -7,6 +8,7 @@ interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Badge = ({ status, type, className, children, ...props }: BadgeProps) => {
+  const { t } = useTranslation();
   const [pulsing, setPulsing] = useState(status === 'available');
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export const Badge = ({ status, type, className, children, ...props }: BadgeProp
         )}
         {...props}
       >
-        {status}
+        {t('unitStatus.' + status, status)}
       </div>
     );
   }

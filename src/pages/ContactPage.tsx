@@ -15,9 +15,9 @@ export default function ContactPage() {
       <SeoHead />
       <Navbar />
 
-      <section className="relative pt-36 pb-20 bg-brand-navy overflow-hidden">
-        <div className="absolute inset-0 islamic-pattern opacity-20" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent" />
+      <section className="relative pt-32 pb-12 bg-brand-navy overflow-hidden">
+
+
         <div className="container-custom relative z-10 text-center">
           <div className="flex justify-center mb-4">
             <Breadcrumbs
@@ -33,7 +33,7 @@ export default function ContactPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-brand-gold text-xs font-bold uppercase tracking-[0.25em] mb-4 flex items-center justify-center gap-3"
+            className="text-white/70 text-sm font-medium mb-4 flex items-center justify-center gap-3"
           >
             <span className="inline-block w-8 h-[1px] bg-brand-gold/50" />
             {t('contactPage.eyebrow')}
@@ -55,6 +55,7 @@ export default function ContactPage() {
           >
             {t('contactPage.subtitle')}
           </motion.p>
+          <a href="#inquiry-form" className="ap-ui-primary inline-flex mt-6">{t('contactSection.formTitle')}</a>
         </div>
       </section>
 

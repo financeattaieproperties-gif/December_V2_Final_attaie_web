@@ -240,15 +240,15 @@ const Footer = () => {
               </li>
               <li className="flex gap-3 text-neutral-600 text-sm">
                 <Phone size={18} className="text-brand-gold shrink-0" />
-                <span>+93 782 222 279</span>
+                <bdi dir="ltr">+93 782 222 279</bdi>
               </li>
               <li className="flex gap-3 text-neutral-600 text-sm">
                 <Mail size={18} className="text-brand-gold shrink-0" />
-                <span>info@attaieproperties.com</span>
+                <bdi dir="ltr">info@attaieproperties.com</bdi>
               </li>
               <li className="flex gap-3 text-neutral-600 text-sm">
                 <span className="text-brand-gold shrink-0 font-bold">@</span>
-                <a href="https://www.attaieproperties.com" className="hover:text-brand-gold transition-colors">www.attaieproperties.com</a>
+                <a href="https://www.attaieproperties.com" className="hover:text-brand-gold transition-colors"><bdi dir="ltr">www.attaieproperties.com</bdi></a>
               </li>
             </ul>
           </div>

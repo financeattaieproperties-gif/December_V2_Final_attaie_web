@@ -733,11 +733,11 @@ function App() {
     ],
     marketing: [
       "Marketing & Media",
-      "Filming, editing, and social media post workflow connected to the Submission DB.",
+      "Filming, editing, and publishing workflow for property posts.",
     ],
     submissions: [
       "Submissions",
-      "Read-only status of property posts sent to the isolated Submission Database.",
+      "Publishing status of property posts sent for Website Admin review.",
     ],
     deliverables: [
       "Engineering",
@@ -1032,9 +1032,6 @@ function App() {
     pillars.find((pillar) => pillar.items.some((item) => item.id === page)) ||
     pillars[0];
 
-  const shortTagForPage = (id: Page) =>
-    pillars.find((p) => p.items.some((i) => i.id === id))?.shortTag || "Core";
-
   const mobileTabs = getMobilePrimaryTabs(tabs);
 
   return (
@@ -1151,6 +1148,8 @@ function App() {
                   <button
                     key={id}
                     type="button"
+                    data-testid={`nav-tab-${id}`}
+                    aria-current={page === id ? "page" : undefined}
                     className={`nav-item ${page === id ? "selected" : ""}`}
                     onClick={() => navigate(id)}
                   >
@@ -1169,7 +1168,7 @@ function App() {
                           borderRadius: 999,
                           background: page === id ? "#FFFFFF" : "var(--ap-primary-soft)",
                           color: "var(--staff-link)",
-                          fontSize: 10.5,
+                          fontSize: 12,
                           fontWeight: 700,
                           fontVariantNumeric: "tabular-nums",
                         }}
@@ -1183,27 +1182,9 @@ function App() {
             </nav>
 
             <div className="sub-drawer-all">
-              <p className="nav-caption">{t("All Modules")}</p>
-              <nav aria-label={t("All Modules")}>
-                {tabs.map(({ id, label, icon: Icon }) => {
-                  const isDeptTab = [
-                    "deliverables",
-                    "submissions",
-                    "finance",
-                    "marketing",
-                    "leads",
-                    "contracts",
-                    "projects",
-                    "team",
-                  ].includes(id);
-                  const deptCount =
-                    isDeptTab && (data?.assignees?.length || 0) > 0
-                      ? getDepartmentStaffForPage(
-                          id,
-                          data?.assignees || [],
-                          data?.branches || [],
-                        ).count
-                      : 0;
+              <p className="nav-caption">{t("Other workspaces")}</p>
+              <nav aria-label={t("Other workspaces")}>
+                {tabs.filter(({ id }) => !activePillar?.items.some((item) => item.id === id)).map(({ id, label, icon: Icon }) => {
                   return (
                     <button
                       key={`quick-${id}`}
@@ -1215,25 +1196,8 @@ function App() {
                     >
                       <Icon size={14} />
                       <span>{t(label)}</span>
-                      {id === "followups" && (data?.counts.overtime || 0) > 0 ? (
+                      {id === "followups" && (data?.counts.overtime || 0) > 0 && (
                         <span className="nav-count">{data!.counts.overtime}</span>
-                      ) : isDeptTab && deptCount > 0 ? (
-                        <span
-                          className="quick-jump-tag"
-                          title={`${deptCount} ${t("Employees")}`}
-                          style={{
-                            background: "var(--ap-primary-soft)",
-                            color: "var(--staff-link)",
-                            fontWeight: 700,
-                            fontVariantNumeric: "tabular-nums",
-                          }}
-                        >
-                          {deptCount} · {shortTagForPage(id)}
-                        </span>
-                      ) : (
-                        <span className="quick-jump-tag">
-                          {shortTagForPage(id)}
-                        </span>
                       )}
                     </button>
                   );
@@ -1337,16 +1301,9 @@ function App() {
                     }
                   }}
                 >
-                  <option value="ceo">CEO (Executive Global)</option>
-                  <option value="manager">Branch Manager (Operations)</option>
-                  <option value="sales_leader">Sales Leader (CRM & Team)</option>
-                  <option value="sales">Sales Agent (Direct Deals)</option>
-                  <option value="callcenter">Call Center (Intake & Drafts)</option>
-                  <option value="finance_manager">Finance Manager (Treasury & Ledger)</option>
-                  <option value="marketing_manager">Marketing Manager (Production & Filming)</option>
-                  <option value="videographer">Videographer (Footage & Capture)</option>
-                  <option value="editor">Video Editor (Cut, Social & Submit)</option>
-                  <option value="architect">Engineering Architect (2D/3D Plans)</option>
+                  {SWITCHABLE_ROLES.map(({ role }) => (
+                    <option key={role} value={role}>{t(ROLE_LABELS[role] || role)}</option>
+                  ))}
                 </select>
               </div>
             )}
@@ -1550,7 +1507,7 @@ function App() {
                 activeRole === "sales" ||
                 activeRole === "ceo") && (
                 <button
-                  className="button"
+                  className={canAssignTasks && (page === "team" || page === "tasks" || page === "overview") ? "button secondary" : "button"}
                   data-testid="new-entry-btn"
                   onClick={() => setModal({ kind: "entry" })}
                 >

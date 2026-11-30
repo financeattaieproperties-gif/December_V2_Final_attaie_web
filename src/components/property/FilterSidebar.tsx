@@ -69,32 +69,7 @@ export const FilterSidebar = ({ filters, onChange, className }: FilterSidebarPro
       </div>
 
       <div className="space-y-6">
-        {/* Purpose */}
-        <div>
-          <h4 className="uppercase tracking-wide text-xs font-bold text-neutral-600 mb-3">{t('purpose')}</h4>
-          <div className="relative flex bg-neutral-100 rounded-xl p-1">
-            {(['buy', 'rent', 'commercial'] as const).map(p => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={filters.purpose === p}
-                onClick={() => updateFilter('purpose', p)}
-                className={`relative flex-1 py-2 text-sm font-semibold rounded-lg capitalize z-10 transition-colors duration-200 ${
-                  filters.purpose === p ? 'text-brand-navy' : 'text-neutral-500 hover:text-neutral-700'
-                }`}
-              >
-                {filters.purpose === p && (
-                  <motion.span
-                    layoutId="filter-purpose-pill"
-                    className="absolute inset-0 site-selected rounded-lg"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{t(`search.${p}`)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Purpose is selected in the page search bar. */}
 
         {/* Type */}
         <div>

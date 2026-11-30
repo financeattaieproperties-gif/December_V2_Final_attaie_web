@@ -7,17 +7,14 @@ interface LiquidProgressBarProps {
 }
 
 export function LiquidProgressBar({ progress, className }: LiquidProgressBarProps) {
+  const value = Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : 0;
   return (
-    <div className={cn("relative w-full h-4 bg-muted rounded-full overflow-hidden", className)}>
-      <div
-        className="absolute top-0 left-0 h-full bg-primary transition-all duration-500 ease-out flex items-center justify-center overflow-hidden"
-        style={{ width: `${progress}%` }}
-      >
+    <div className={cn("admin-upload-progress", className)} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
         {/* Liquid effect simulation */}
-        <div className="absolute inset-0 bg-[url('/assets/liquid-wave.svg')] bg-repeat-x opacity-50 animate-wave"></div>
-      </div>
-      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-primary-foreground">
-        {Math.round(progress)}%
+        {/* Use native progress feedback instead of the retired decorative wave asset. */}
+      <progress aria-label="Image upload progress" max={100} value={value} style={{ flex: 1, minWidth: 0, height: 8, accentColor: 'var(--ap-primary, #0072BC)' }} />
+      <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--ap-muted, #64748B)' }}>
+        {Math.round(value)}%
       </span>
     </div>
   );

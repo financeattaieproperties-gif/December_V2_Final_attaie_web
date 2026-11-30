@@ -71,35 +71,9 @@ function formatStatusLabel(
   t: (s: string) => string = (s) => s
 ): string {
   if (status === 'approved') return t('Approved');
-  if (status === 'revision_requested') return t('Revision Requested');
-  if (status === 'submitted') return t('Pending CEO Review');
-  return t('Awaiting v1');
-}
-
-function MiniSparkline({ points, stroke }: { points: number[]; stroke: string }) {
-  const max = Math.max(...points, 1);
-  const min = Math.min(...points, 0);
-  const range = max - min || 1;
-  const coords = points
-    .map((val, idx) => {
-      const x = (idx / Math.max(points.length - 1, 1)) * 76 + 2;
-      const y = 24 - ((val - min) / range) * 20;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  return (
-    <svg width="80" height="28" viewBox="0 0 80 28" aria-hidden="true">
-      <polyline
-        fill="none"
-        stroke={stroke}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={coords}
-      />
-    </svg>
-  );
+  if (status === 'revision_requested') return t('Revision requested');
+  if (status === 'submitted') return t('Pending CEO review');
+  return t('Awaiting first version');
 }
 
 export function EngineeringWorkspace({
@@ -198,38 +172,34 @@ export function EngineeringWorkspace({
     {
       label: t('Assigned'),
       value: assignedCount,
-      delta: `${projects.length || visibleDeliverables.length} ${t('linked')}`,
+      delta: `${new Set(visibleDeliverables.map((item) => item.projectId)).size} ${t('linked')}`,
       deltaBg: 'var(--ap-canvas)',
       deltaColor: 'var(--ap-muted)',
-      sparkColor: 'var(--ap-muted)',
-      points: [1, 2, 2, 3, Math.max(assignedCount, 1)],
+
     },
     {
-      label: t('Pending CEO Review'),
+      label: t('Pending CEO review'),
       value: pendingReviewCount,
       delta: t('In queue'),
       deltaBg: 'var(--ap-primary-soft)',
       deltaColor: 'var(--ap-primary)',
-      sparkColor: 'var(--ap-primary)',
-      points: [1, 3, 2, 2, Math.max(pendingReviewCount, 1)],
+
     },
     {
       label: t('Approved'),
       value: approvedCount,
-      delta: assignedCount > 0 ? `${Math.round((approvedCount / assignedCount) * 100)}% ${t('rate')}` : `0% ${t('rate')}`,
-      deltaBg: 'var(--ap-positive-soft)',
-      deltaColor: 'var(--ap-positive)',
-      sparkColor: 'var(--ap-positive)',
-      points: [0, 1, 2, 3, Math.max(approvedCount, 1)],
+      delta: assignedCount > 0 ? `${Math.round((approvedCount / assignedCount) * 100)}% ${t('of assigned')}` : t('No assigned work'),
+      deltaBg: approvedCount > 0 ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)',
+      deltaColor: approvedCount > 0 ? 'var(--staff-positive-text)' : 'var(--ap-muted)',
+
     },
     {
-      label: t('Revision Requested'),
+      label: t('Revision requested'),
       value: revisionCount,
       delta: revisionCount > 0 ? t('Action needed') : t('Clear'),
-      deltaBg: revisionCount > 0 ? '#FEF2F2' : 'var(--ap-positive-soft)',
-      deltaColor: revisionCount > 0 ? '#B91C1C' : 'var(--ap-positive)',
-      sparkColor: revisionCount > 0 ? '#B91C1C' : 'var(--ap-positive)',
-      points: [1, 1, 0, 1, revisionCount],
+      deltaBg: revisionCount > 0 ? '#FEF2F2' : 'var(--ap-canvas)',
+      deltaColor: revisionCount > 0 ? '#B91C1C' : 'var(--ap-muted)',
+
     },
   ];
 
@@ -262,12 +232,12 @@ export function EngineeringWorkspace({
         <div>
           <p
             className="eyebrow"
-            style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+            style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, letterSpacing: 0, textTransform: 'none' }}
           >
-            {t('Engineering & Graphic Department')} • {canReview ? t('Deliverable Review') : `Role: ${actorRole.replace(/_/g, ' ')}`}
+            {t('Engineering and design')} • {canReview ? t('Deliverable Review') : `Role: ${actorRole.replace(/_/g, ' ')}`}
           </p>
           <h2 style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
-            {t('Project-Linked Tasks & Versioned Deliverables')}
+            {t('Project deliverables')}
           </h2>
         </div>
         <span
@@ -282,15 +252,16 @@ export function EngineeringWorkspace({
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {visibleDeliverables.length} {t('Deliverable Packages')}
+          {visibleDeliverables.length} {t('Deliverables')}
         </span>
       </div>
 
+      <p className="metric-snapshot-note">{t('Current records; historical snapshots are not available')}</p>
       {/* 4 KPI Cards */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
           gap: 12,
           marginTop: 16,
         }}
@@ -318,7 +289,7 @@ export function EngineeringWorkspace({
                   color: kpi.deltaColor,
                   borderRadius: 999,
                   padding: '2px 8px',
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   fontVariantNumeric: 'tabular-nums',
                 }}
@@ -330,7 +301,7 @@ export function EngineeringWorkspace({
               <strong style={{ fontSize: 28, lineHeight: 1, color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>
                 {kpi.value}
               </strong>
-              <MiniSparkline points={kpi.points} stroke={kpi.sparkColor} />
+              <span className="metric-history-note">{t('History unavailable')}</span>
             </div>
           </div>
         ))}
@@ -424,10 +395,9 @@ export function EngineeringWorkspace({
       )}
 
       {/* Split View: Hairline Deliverables Table (Left) + Version History Drawer (Right) */}
-      <div
+      <div className="staff-workspace-split"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.45fr) minmax(320px, 1fr)',
           gap: 16,
           marginTop: 16,
           alignItems: 'start',
@@ -460,7 +430,7 @@ export function EngineeringWorkspace({
                   ['submitted', t('Pending Review')],
                   ['approved', t('Approved')],
                   ['revision_requested', t('Revision')],
-                  ['awaiting_v1', t('Awaiting v1')],
+                  ['awaiting_v1', t('Awaiting first version')],
                 ] as const
               ).map(([key, label]) => {
                 const active = statusFilter === key;
@@ -506,12 +476,12 @@ export function EngineeringWorkspace({
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--ap-canvas)', borderBottom: '1px solid var(--ap-border)' }}>
-                  <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Project & Unit')}</th>
-                  <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Deliverable')}</th>
-                  <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Assignee')}</th>
-                  <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Latest')}</th>
-                  <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'start' }}>{t('Status')}</th>
-                  <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 14px', textAlign: 'end' }}>{t('Action')}</th>
+                  <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, padding: '10px 14px', textAlign: 'start' }}>{t('Project & Unit')}</th>
+                  <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, padding: '10px 14px', textAlign: 'start' }}>{t('Deliverable')}</th>
+                  <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, padding: '10px 14px', textAlign: 'start' }}>{t('Assignee')}</th>
+                  <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, padding: '10px 14px', textAlign: 'start' }}>{t('Latest')}</th>
+                  <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, padding: '10px 14px', textAlign: 'start' }}>{t('Status')}</th>
+                  <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, padding: '10px 14px', textAlign: 'end' }}>{t('Action')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -561,7 +531,7 @@ export function EngineeringWorkspace({
                                 border: '1px solid var(--ap-border)',
                                 borderRadius: 6,
                                 padding: '2px 7px',
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: 700,
                               }}
                             >
@@ -577,7 +547,7 @@ export function EngineeringWorkspace({
                               ...getVersionBadgeStyle(latestStatus),
                               borderRadius: 999,
                               padding: '3px 9px',
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 600,
                               display: 'inline-block',
                               whiteSpace: 'nowrap',
@@ -663,7 +633,7 @@ export function EngineeringWorkspace({
             <div>
               <div style={{ paddingBottom: 12, borderBottom: '1px solid var(--ap-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span style={{ color: 'var(--staff-link)', fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ color: 'var(--staff-link)', fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                     {activeDeliverable.projectCode} {activeDeliverable.apartmentNumber ? `• ${activeDeliverable.apartmentNumber}` : ''}
                   </span>
                   <span
@@ -672,7 +642,7 @@ export function EngineeringWorkspace({
                       color: 'var(--ap-muted)',
                       borderRadius: 999,
                       padding: '2px 8px',
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 600,
                       fontVariantNumeric: 'tabular-nums',
                     }}
@@ -744,7 +714,7 @@ export function EngineeringWorkspace({
                               ...getVersionBadgeStyle(ver.status),
                               borderRadius: 999,
                               padding: '2px 8px',
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 600,
                             }}
                           >

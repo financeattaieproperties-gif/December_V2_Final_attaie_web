@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,7 +9,6 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Sparkles,
   ExternalLink,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,17 +22,18 @@ import { ClickToCallButton } from '../ui/ClickToCallButton';
 import { enqueueInquiry } from '../../lib/inquiryOutbox';
 import { InquiryDeliveryStatus } from '../forms/InquiryDeliveryStatus';
 import { MapSkeleton } from '../map/MapSkeleton';
+import { getBranches, type Branch } from '../../lib/dbService';
 
 const AttaieGoogleMap = lazy(() =>
   import('../map/AttaieGoogleMap').then((m) => ({ default: m.AttaieGoogleMap }))
 );
 
 const schema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().min(8, 'Phone number is required'),
+  name: z.string().min(2, 'contactSection.validation.name'),
+  email: z.string().email('contactSection.validation.email'),
+  phone: z.string().min(8, 'contactSection.validation.phone'),
   propertyName: z.string().optional(),
-  message: z.string().min(10, 'Please provide at least 10 characters'),
+  message: z.string().min(10, 'contactSection.validation.message'),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -81,6 +81,24 @@ const CONTACT_INFO = [
 
 export const ContactSectionContent: React.FC = () => {
   const { t } = useTranslation();
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(true);
+  const [branchesError, setBranchesError] = useState(false);
+  const [branchesRetry, setBranchesRetry] = useState(0);
+  const branchMapItems = useMemo(() => branches.map(branch => ({ id: branch.id, title: branch.name, locationQuery: branch.address, href: '/contact' })), [branches]);
+  useEffect(() => {
+    let current = true;
+    setBranchesLoading(true);
+    setBranchesError(false);
+    getBranches().then(records => {
+      if (!Array.isArray(records) || !records.every(branch => branch && typeof branch.name === 'string' && typeof branch.address === 'string')) throw new Error('Invalid branch directory');
+      if (current) setBranches(records);
+    }).catch(() => { if (current) { setBranches([]); setBranchesError(true); } }).finally(() => { if (current) setBranchesLoading(false); });
+    return () => { current = false; };
+  }, [branchesRetry]);
+  useEffect(() => {
+    if (window.location.hash === '#inquiry-form') document.getElementById('inquiry-form')?.scrollIntoView();
+  }, []);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<string>('Buying a Property');
@@ -116,7 +134,7 @@ export const ContactSectionContent: React.FC = () => {
   };
 
   const fieldClass = (hasError: boolean, isValidDirty?: boolean) =>
-    `w-full px-4 py-3 rounded-xl border transition-all duration-200 outline-none bg-white text-brand-navy placeholder:text-neutral-400 ${
+    `w-full px-4 py-3 rounded-xl border transition-colors duration-200 outline-none bg-white text-brand-navy placeholder:text-neutral-400 ${
       hasError
         ? 'border-red-400 focus:ring-2 focus:ring-red-400 focus:border-red-400'
         : isValidDirty
@@ -135,7 +153,7 @@ export const ContactSectionContent: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <h2 className="text-xl font-bold text-brand-navy mb-6">Contact Details</h2>
+              <h2 className="text-xl font-bold text-brand-navy mb-6">{t('contactSection.detailsTitle')}</h2>
               <div className="space-y-5">
                 {CONTACT_INFO.map(({ icon: Icon, label, value, href }) => (
                   <div key={label} className="flex items-start gap-4">
@@ -144,7 +162,7 @@ export const ContactSectionContent: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-neutral-400 uppercase tracking-wide mb-0.5">
-                        {label}
+                        {t('contactSection.details.' + label)}
                       </p>
                       {href ? (
                         <a
@@ -153,10 +171,10 @@ export const ContactSectionContent: React.FC = () => {
                           rel="noopener noreferrer"
                           className="text-brand-navy font-semibold hover:text-brand-gold transition-colors link-underline"
                         >
-                          {value}
+                          <bdi dir="ltr">{value}</bdi>
                         </a>
                       ) : (
-                        <p className="text-brand-navy font-semibold">{value}</p>
+                        <p className="text-brand-navy font-semibold">{t('footer.address')}</p>
                       )}
                     </div>
                   </div>
@@ -166,7 +184,7 @@ export const ContactSectionContent: React.FC = () => {
               {/* Official Facebook & YouTube Channels */}
               <div className="mt-8 p-5 rounded-2xl bg-white border border-brand-navy/10 shadow-brand-sm">
                 <p className="text-brand-gold text-xs font-bold uppercase tracking-widest mb-3">
-                  Official Social Channels
+                  {t('contactSection.social')}
                 </p>
                 <div className="space-y-2.5">
                   {OFFICIAL_SOCIAL_LINKS.map((social) => {
@@ -177,7 +195,7 @@ export const ContactSectionContent: React.FC = () => {
                         href={social.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2.5 p-2 rounded-xl bg-brand-cream/70 hover:bg-brand-gold/10 border border-transparent hover:border-brand-gold/30 transition-all"
+                        className="group flex items-center justify-between gap-2.5 p-2 rounded-xl bg-brand-cream/70 hover:bg-brand-gold/10 border border-transparent hover:border-brand-gold/30 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-7 h-7 rounded-lg bg-brand-gold/15 flex items-center justify-center shrink-0 text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-colors">
@@ -207,17 +225,17 @@ export const ContactSectionContent: React.FC = () => {
 
               <div className="mt-6 p-5 rounded-2xl bg-brand-navy text-white">
                 <p className="text-brand-gold text-xs font-bold uppercase tracking-widest mb-2">
-                  Office Hours
+                  {t('contactSection.hours')}
                 </p>
-                <p className="font-semibold">Saturday – Thursday</p>
-                <p className="text-white/60 text-sm">8:00 AM – 6:00 PM (AFT)</p>
-                <p className="font-semibold mt-3">Friday</p>
-                <p className="text-white/60 text-sm">Closed</p>
+                <p className="font-semibold">{t('contactSection.workdays')}</p>
+                <p className="text-white/60 text-sm">{t('contactSection.worktime')}</p>
+                <p className="font-semibold mt-3">{t('contactSection.friday')}</p>
+                <p className="text-white/60 text-sm">{t('contactSection.closed')}</p>
               </div>
 
               <div className="mt-6">
                 <p className="text-xs font-bold text-neutral-400 uppercase tracking-wide mb-3">
-                  Prefer a call?
+                  {t('contactSection.callback')}
                 </p>
                 <ClickToCallButton className="w-full justify-center" />
               </div>
@@ -229,7 +247,7 @@ export const ContactSectionContent: React.FC = () => {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.15 }}
-            className="flex-1 bg-white rounded-2xl border border-brand-navy/10 p-8"
+            id="inquiry-form" tabIndex={-1} className="scroll-mt-28 flex-1 bg-white rounded-2xl border border-brand-navy/10 p-8"
             style={{ boxShadow: 'var(--shadow-lg)' }}
           >
             <InquiryDeliveryStatus />
@@ -242,19 +260,19 @@ export const ContactSectionContent: React.FC = () => {
                 animate={{ opacity: 1 }}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className="text-xl font-bold text-brand-navy">Send an Inquiry</h3>
+                  <h3 className="text-xl font-bold text-brand-navy">{t('contactSection.formTitle')}</h3>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-gold">
-                    <Sparkles size={13} />
-                    <span>Verified Lead Desk</span>
+
+                    <span>{t('contactSection.formContext')}</span>
                   </span>
                 </div>
 
                 <div>
                   <span className="block text-xs font-bold text-neutral-500 uppercase tracking-wide mb-2">
-                    Inquiry Topic
+                    {t('contactSection.topic')}
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {INQUIRY_TOPICS.map((topic) => {
+                    {INQUIRY_TOPICS.map((topic, index) => {
                       const active = selectedTopic === topic;
                       return (
                         <button
@@ -277,7 +295,7 @@ export const ContactSectionContent: React.FC = () => {
                               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                             />
                           )}
-                          <span className="relative z-10">{topic}</span>
+                          <span className="relative z-10">{t('contactSection.topics.' + index)}</span>
                         </button>
                       );
                     })}
@@ -290,12 +308,12 @@ export const ContactSectionContent: React.FC = () => {
                       htmlFor="name"
                       className="block text-xs font-bold text-neutral-500 uppercase tracking-wide mb-1.5"
                     >
-                      Full Name <span className="text-red-400">*</span>
+                      {t('contactSection.name')} <span className="text-red-400">*</span>
                     </label>
                     <input
-                      id="name"
+                      id="name" autoComplete="name"
                       {...register('name')}
-                      placeholder="Ahmad Karimi"
+                      placeholder={t('contactSection.namePlaceholder')}
                       className={fieldClass(!!errors.name, dirtyFields.name && !errors.name)}
                     />
                     <AnimatePresence>
@@ -307,7 +325,7 @@ export const ContactSectionContent: React.FC = () => {
                           className="flex items-center gap-1 text-red-500 text-xs mt-1.5 font-medium"
                         >
                           <AlertCircle size={12} aria-hidden="true" />
-                          {errors.name.message}
+                          {t(errors.name.message || 'contactSection.validation.name')}
                         </motion.p>
                       )}
                     </AnimatePresence>
@@ -318,10 +336,10 @@ export const ContactSectionContent: React.FC = () => {
                       htmlFor="phone"
                       className="block text-xs font-bold text-neutral-500 uppercase tracking-wide mb-1.5"
                     >
-                      Phone Number <span className="text-red-400">*</span>
+                      {t('contactSection.phone')} <span className="text-red-400">*</span>
                     </label>
                     <input
-                      id="phone"
+                      id="phone" dir="ltr" autoComplete="tel"
                       type="tel"
                       {...register('phone')}
                       placeholder="+93 70 123 4567"
@@ -339,7 +357,7 @@ export const ContactSectionContent: React.FC = () => {
                           className="flex items-center gap-1 text-red-500 text-xs mt-1.5 font-medium"
                         >
                           <AlertCircle size={12} aria-hidden="true" />
-                          {errors.phone.message}
+                          {t(errors.phone.message || 'contactSection.validation.phone')}
                         </motion.p>
                       )}
                     </AnimatePresence>
@@ -351,10 +369,10 @@ export const ContactSectionContent: React.FC = () => {
                     htmlFor="email"
                     className="block text-xs font-bold text-neutral-500 uppercase tracking-wide mb-1.5"
                   >
-                    Email Address <span className="text-red-400">*</span>
+                    {t('contactSection.email')} <span className="text-red-400">*</span>
                   </label>
                   <input
-                    id="email"
+                    id="email" dir="ltr" autoComplete="email"
                     type="email"
                     {...register('email')}
                     placeholder="ahmad@example.com"
@@ -369,7 +387,7 @@ export const ContactSectionContent: React.FC = () => {
                         className="flex items-center gap-1 text-red-500 text-xs mt-1.5 font-medium"
                       >
                         <AlertCircle size={12} aria-hidden="true" />
-                        {errors.email.message}
+                        {t(errors.email.message || 'contactSection.validation.email')}
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -380,13 +398,13 @@ export const ContactSectionContent: React.FC = () => {
                     htmlFor="propertyName"
                     className="block text-xs font-bold text-neutral-500 uppercase tracking-wide mb-1.5"
                   >
-                    Property / Project of Interest
-                    <span className="text-neutral-400 font-normal ml-1">(Optional)</span>
+                    {t('contactSection.property')}
+                    <span className="text-neutral-400 font-normal ml-1">{t('contactSection.optional')}</span>
                   </label>
                   <input
                     id="propertyName"
                     {...register('propertyName')}
-                    placeholder="e.g. project name, property serial, or location…"
+                    placeholder={t('contactSection.propertyPlaceholder')}
                     className={fieldClass(false)}
                   />
                 </div>
@@ -397,17 +415,17 @@ export const ContactSectionContent: React.FC = () => {
                       htmlFor="message"
                       className="block text-xs font-bold text-neutral-500 uppercase tracking-wide"
                     >
-                      Message <span className="text-red-400">*</span>
+                      {t('contactSection.message')} <span className="text-red-400">*</span>
                     </label>
                     <span className="text-[11px] text-neutral-400 tabular-nums">
-                      {messageValue.length} chars (min 10)
+                      {t('contactSection.characterCount', { count: messageValue.length })}
                     </span>
                   </div>
                   <textarea
                     id="message"
                     {...register('message')}
                     rows={5}
-                    placeholder="Tell us what you're looking for — budget, location preference, unit type, timeline…"
+                    placeholder={t('contactSection.messagePlaceholder')}
                     className={`${fieldClass(
                       !!errors.message,
                       messageValue.length >= 10 && !errors.message
@@ -422,7 +440,7 @@ export const ContactSectionContent: React.FC = () => {
                         className="flex items-center gap-1 text-red-500 text-xs mt-1.5 font-medium"
                       >
                         <AlertCircle size={12} aria-hidden="true" />
-                        {errors.message.message}
+                        {t(errors.message.message || 'contactSection.validation.message')}
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -447,7 +465,7 @@ export const ContactSectionContent: React.FC = () => {
                 </Button>
 
                 <p className="text-xs text-neutral-400 text-center">
-                  We respond within 24 hours. No spam, ever.
+                  {t('contactSection.response')}
                 </p>
               </motion.form>
             </AnimatePresence>
@@ -460,22 +478,22 @@ export const ContactSectionContent: React.FC = () => {
             <div className="w-1 h-6 bg-brand-gold rounded-full" />
             <div>
               <h2 className="text-2xl font-display font-bold text-brand-navy">
-                Our Kabul Offices &amp; Interactive Directions
+                {t('contactSection.mapTitle')}
               </h2>
               <p className="text-sm text-neutral-500">
-                Explore our Wazir Akbar Khan headquarters and branch offices across Kabul or
-                calculate driving &amp; walking directions.
+                {t('contactSection.mapBody')}
               </p>
             </div>
           </div>
-          <Suspense fallback={<MapSkeleton heightClass="h-[520px]" label="Loading Office Locations &amp; Directions…" />}>
+          {branchesLoading ? <MapSkeleton heightClass="h-[520px]" label={t('contactSection.mapLoading')} /> : branchesError ? <div data-testid="branch-map-error" role="alert" className="rounded-xl border border-neutral-200 bg-brand-ivory p-6"><p>{t('mapUi.branchesError')}</p><button type="button" className="ap-ui-secondary mt-4" onClick={() => setBranchesRetry(value => value + 1)}>{t('mapUi.retry')}</button></div> : <Suspense fallback={<MapSkeleton heightClass="h-[520px]" label={t('contactSection.mapLoading')} />}>
             <AttaieGoogleMap
               mode="office"
+              items={branchMapItems}
               heightClass="h-[520px]"
               showNeighborhoodTools={true}
               showDirections={true}
             />
-          </Suspense>
+          </Suspense>}
         </div>
       </div>
     </section>

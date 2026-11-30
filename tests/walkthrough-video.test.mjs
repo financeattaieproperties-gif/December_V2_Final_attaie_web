@@ -117,9 +117,14 @@ test('PropertyDetailPage integrates ApartmentWalkthroughVideo with poster and un
     'Expected ApartmentWalkthroughVideo in PropertyDetailPage.tsx'
   );
   assert.ok(
-    propertyDetailSource.includes('Apartment &amp; Interior Video Walkthrough'),
-    'Expected Video Walkthrough section title in PropertyDetailPage.tsx'
+    propertyDetailSource.includes("t('propertyDetail.video')"),
+    'Expected the localized video walkthrough section title in PropertyDetailPage.tsx'
   );
+  for (const language of ['en', 'fa']) {
+    const messages = JSON.parse(fs.readFileSync(new URL(`../src/i18n/locales/${language}.json`, import.meta.url), 'utf8'));
+    assert.ok(messages.propertyDetail.video.length > 0, `Expected a ${language} walkthrough heading`);
+    assert.ok(messages.propertyDetail.videoTitle.includes('{{title}}'), `Expected a ${language} property-specific video title`);
+  }
   assert.ok(
     propertyDetailSource.includes('posterUrl='),
     'Expected posterUrl prop passed to ApartmentWalkthroughVideo'
@@ -137,9 +142,13 @@ test('ProjectDetailPage integrates ApartmentWalkthroughVideo for development wal
     'Expected ApartmentWalkthroughVideo in ProjectDetailPage.tsx'
   );
   assert.ok(
-    projectDetailSource.includes('Development &amp; Apartment Interior Walkthrough'),
-    'Expected Walkthrough section in ProjectDetailPage.tsx'
+    projectDetailSource.includes("t('projectUi.developmentApartmentInteriorWalkthrough')"),
+    'Expected a localized walkthrough section in ProjectDetailPage.tsx'
   );
+  for (const language of ['en', 'fa']) {
+    const messages = JSON.parse(fs.readFileSync(new URL(`../src/i18n/locales/${language}.json`, import.meta.url), 'utf8'));
+    assert.ok(messages.projectUi.developmentApartmentInteriorWalkthrough.length > 0, `Expected ${language} project walkthrough heading`);
+  }
   assert.ok(
     projectDetailSource.includes('project.video_url'),
     'Expected project.video_url guard in ProjectDetailPage.tsx'
@@ -157,7 +166,7 @@ test('ProjectUnitsSection modal integrates walkthrough video with custom title a
     'Expected VideoPlayer in ProjectUnitsSection.tsx'
   );
   assert.ok(
-    unitsSectionSource.includes('Interior Video Walkthrough & Tour'),
-    'Expected Interior Video Walkthrough & Tour title in ProjectUnitsSection.tsx'
+    unitsSectionSource.includes("t('projectUi.interiorVideoWalkthroughTour')"),
+    'Expected a localized interior walkthrough title in ProjectUnitsSection.tsx'
   );
 });

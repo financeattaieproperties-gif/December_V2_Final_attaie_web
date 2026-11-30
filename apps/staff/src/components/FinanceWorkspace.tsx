@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { contractPaymentSummary, receiptSummary } from '../../../../packages/staff-contracts/documents.mjs';
 import './staff-documents.css';
+import { buildFinanceMetrics, formatFinanceAmount } from '../financeMetrics';
 import type {
   FinanceDeposit,
   HrContract,
@@ -29,6 +30,23 @@ export interface FinanceWorkspaceProps {
   onError: (err: string) => void;
 }
 
+function financeLabel(value: string, lang: 'en' | 'fa'): string {
+  const labels: Record<string, [string, string]> = {
+    pending: ['Pending', 'در انتظار'],
+    partially_paid: ['Partially paid', 'بخشی پرداخت شده'],
+    paid: ['Paid', 'پرداخت شده'],
+    overdue: ['Overdue', 'معوقه'],
+    draft: ['Draft', 'پیش‌نویس'],
+    posted: ['Posted', 'ثبت شده'],
+    returned: ['Returned', 'مسترد شده'],
+    reversed: ['Reversed', 'برگشت داده شده'],
+    'Cash': ['Cash', 'نقد'],
+    'Bank Transfer': ['Bank transfer', 'انتقال بانکی'],
+    'Cheque': ['Cheque', 'چک'],
+  };
+  return labels[value]?.[lang === 'fa' ? 1 : 0] || value;
+}
+
 export function FinanceWorkspace({
   contracts,
   deposits,
@@ -42,6 +60,8 @@ export function FinanceWorkspace({
   const canApprove = actorRole === 'finance_manager';
   const t = (en: string, fa: string) => lang === 'fa' ? fa : en;
   const [busy, setBusy] = useState(false);
+  const [summaryCurrency, setSummaryCurrency] = useState<'USD' | 'AFN'>(contracts[0]?.currency || deposits[0]?.currency || 'USD');
+  const money = (amount: number, currency = summaryCurrency) => formatFinanceAmount(amount, currency, lang);
   const [receipt, setReceipt] = useState<FinanceDeposit | null>(null);
   const [paymentDate, setPaymentDate] = useState(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kabul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
 
@@ -64,47 +84,21 @@ export function FinanceWorkspace({
   const [notes, setNotes] = useState('');
   const [reversalReasons, setReversalReasons] = useState<Record<number, string>>({});
 
-  const summary = selectedContract ? contractPaymentSummary(selectedContract, deposits) : null;
+  const summary = selectedContract ? contractPaymentSummary(selectedContract, deposits.filter((deposit) => deposit.currency === selectedContract.currency)) : null;
   const selectedDeposits = deposits.filter(d => d.contractId === selectedContract?.id);
   const draftCount = selectedDeposits.filter((d) => d.status === 'draft').length;
+  const selectedPostedCount = selectedDeposits.filter((deposit) => deposit.status === 'posted').length;
 
   // Dashboard 6 KPI aggregates
-  const issuedContractsCount = contracts.filter((c) => c.status !== 'draft' && c.status !== 'cancelled').length;
-  const postedDeposits = deposits.filter((d) => d.status === 'posted');
-  const collectedTotal = postedDeposits.reduce((sum, d) => sum + Number(d.amount || 0), 0);
-  const pendingDeposits = deposits.filter((d) => d.status === 'draft');
-  const pendingTotal = pendingDeposits.reduce((sum, d) => sum + Number(d.amount || 0), 0);
-  const overdueInstallments = contracts.flatMap((c) => c.installments).filter((i) => i.status === 'overdue');
-  const overdueTotal = overdueInstallments.reduce(
-    (sum, i) => sum + Math.max(0, Number(i.scheduledAmount || 0) - Number(i.paidAmount || 0)),
-    0
-  );
+  const metrics = buildFinanceMetrics(contracts, deposits, summaryCurrency);
+  const { postedDeposits, collectedTotal, pendingDeposits, pendingTotal, overdueInstallments, overdueTotal } = metrics;
+  const issuedContractsCount = metrics.issuedContracts.length;
 
   // Build 6-month cashflow series (Scheduled var(--ap-primary) vs Collected var(--ap-positive))
-  const monthlyCashflow = (() => {
-    const now = new Date();
-    const months: Array<{ key: string; label: string; scheduled: number; collected: number }> = [];
-    for (let offset = 5; offset >= 0; offset -= 1) {
-      const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleString('en-US', { month: 'short' });
-      months.push({ key, label, scheduled: 0, collected: 0 });
-    }
-    const byKey = new Map(months.map((m) => [m.key, m]));
-    for (const c of contracts) {
-      for (const inst of c.installments) {
-        const key = (inst.dueDate || c.gregorianDate || '').slice(0, 7);
-        const bucket = byKey.get(key);
-        if (bucket) bucket.scheduled += Number(inst.scheduledAmount || 0);
-      }
-    }
-    for (const dep of postedDeposits) {
-      const key = (dep.paymentDate || dep.postedAt || dep.createdAt || '').slice(0, 7);
-      const bucket = byKey.get(key);
-      if (bucket) bucket.collected += Number(dep.amount || 0);
-    }
-    return months;
-  })();
+  const monthlyCashflow = metrics.monthlyCashflow.map((month) => ({
+    ...month,
+    label: new Date(`${month.key}-01T12:00:00Z`).toLocaleString(lang === 'fa' ? 'fa-AF-u-ca-gregory-nu-latn' : 'en-US', { month: 'short', timeZone: 'Asia/Kabul' }),
+  }));
   const cashflowMax = Math.max(
     1,
     ...monthlyCashflow.flatMap((m) => [m.scheduled, m.collected])
@@ -127,43 +121,39 @@ export function FinanceWorkspace({
   const kpiCards = [
     {
       key: 'issued',
-      label: t('Issued Contracts', 'قراردادهای صادرشده'),
+      label: t('Issued contracts', 'قراردادهای صادرشده'),
       value: issuedContractsCount.toLocaleString(),
-      delta: `${contracts.length} total`,
-      deltaBg: 'var(--ap-positive-soft)',
-      deltaColor: 'var(--ap-positive)',
-      stroke: 'var(--ap-primary)',
-      sparkPoints: '2,18 14,15 26,16 38,11 50,9 62,6',
+      delta: `${metrics.currencyContracts.length} ${t('total', 'مجموع')}`,
+      deltaBg: 'var(--ap-canvas)',
+      deltaColor: 'var(--ap-muted)',
+
     },
     {
       key: 'collected',
-      label: t('Collected Deposits', 'سپرده\u200cهای وصول\u200cشده'),
-      value: `$${collectedTotal.toLocaleString()}`,
-      delta: `${postedDeposits.length} posted`,
-      deltaBg: 'var(--ap-positive-soft)',
-      deltaColor: 'var(--ap-positive)',
-      stroke: 'var(--ap-positive)',
-      sparkPoints: '2,20 14,17 26,14 38,12 50,8 62,4',
+      label: t('Collected deposits', 'سپرده\u200cهای وصول\u200cشده'),
+      value: money(collectedTotal),
+      delta: `${postedDeposits.length} ${t('posted', 'ثبت شده')}`,
+      deltaBg: 'var(--ap-canvas)',
+      deltaColor: 'var(--ap-muted)',
+
     },
     {
       key: 'pending',
-      label: t('Pending Approvals', 'در انتظار تأیید'),
+      label: t('Pending approvals', 'در انتظار تأیید'),
       value: pendingDeposits.length.toLocaleString(),
-      delta: `$${pendingTotal.toLocaleString()}`,
+      delta: money(pendingTotal),
       deltaBg: 'var(--ap-canvas)',
       deltaColor: 'var(--ap-muted)',
-      stroke: 'var(--ap-muted)',
-      sparkPoints: '2,12 14,14 26,11 38,15 50,13 62,12',
+
     },
     {
       key: 'overdue',
       label: t('Overdue', 'معوقه'),
       value: overdueInstallments.length.toLocaleString(),
-      delta: overdueInstallments.length > 0 ? `$${overdueTotal.toLocaleString()}` : 'On track',
-      deltaBg: overdueInstallments.length > 0 ? '#FEF2F2' : 'var(--ap-positive-soft)',
-      deltaColor: overdueInstallments.length > 0 ? '#B91C1C' : 'var(--ap-positive)',
-      stroke: overdueInstallments.length > 0 ? '#B91C1C' : 'var(--ap-positive)',
-      sparkPoints: overdueInstallments.length > 0 ? '2,18 14,16 26,13 38,14 50,9 62,7' : '2,16 14,16 26,15 38,16 50,15 62,16',
+      delta: overdueInstallments.length > 0 ? money(overdueTotal) : t('None recorded', 'ثبت نشده'),
+      deltaBg: overdueInstallments.length > 0 ? '#FEF2F2' : 'var(--ap-canvas)',
+      deltaColor: overdueInstallments.length > 0 ? '#B91C1C' : 'var(--ap-muted)',
+
     },
   ];
   useEffect(() => {
@@ -187,7 +177,7 @@ export function FinanceWorkspace({
         paymentDate,
       });
       onNotice(
-        `Draft deposit (${receiptNumber} — $${Number(amount).toLocaleString()}) submitted for Finance Manager approval.`
+        `${t('Deposit submitted for Finance Manager approval', 'سپرده برای تأیید مدیر مالی ارسال شد')}: ${receiptNumber} — ${money(Number(amount), selectedContract.currency)}`
       );
       setAmount(0); setReceiptNumber(''); setNotes('');
     } catch (err) {
@@ -210,7 +200,7 @@ export function FinanceWorkspace({
         reason,
         version: dep.version,
       });
-      onNotice(`Deposit ${dep.receiptNumber} updated (${action}).`);
+      onNotice(`${t('Deposit updated', 'سپرده به‌روز شد')}: ${dep.receiptNumber}`);
     } catch (err) {
       onError((err as Error).message);
     } finally { setBusy(false); }
@@ -225,39 +215,48 @@ export function FinanceWorkspace({
     >
       <div className="panel-heading" style={{ borderBottom: '1px solid var(--ap-border)', paddingBottom: 14, marginBottom: 16 }}>
         <div>
-          <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-            Finance Department • {canApprove ? 'Finance Manager Approval & Ledger' : 'Read-Only Executive Ledger'}
+          <p className="eyebrow" style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, letterSpacing: 0, textTransform: 'none' }}>
+            {t('Finance department', 'بخش مالی')} · {canApprove ? t('Approvals and ledger', 'تأییدها و دفتر حساب') : t('Read-only ledger', 'دفتر حساب فقط خواندنی')}
           </p>
           <h2 style={{ color: 'var(--ap-ink)', marginTop: 2 }}>{t('Installment and payment tracker','پیگیری اقساط و پرداخت‌ها')}</h2>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span
             className="badge active"
-            style={{ background: 'var(--ap-primary-soft)', color: 'var(--staff-link)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+            style={{ background: 'var(--ap-primary-soft)', color: 'var(--staff-link)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
             {t('Contracts','قراردادها')}: {contracts.length}
           </span>
           <span
             className="badge closed"
-            style={{ background: 'var(--ap-positive-soft)', color: 'var(--staff-positive-text)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+            style={{ background: selectedPostedCount > 0 ? 'var(--ap-positive-soft)' : 'var(--ap-canvas)', color: selectedPostedCount > 0 ? 'var(--staff-positive-text)' : 'var(--ap-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
-            {t('Posted receipts','رسیدهای ثبت‌شده')}: {selectedDeposits.filter(d => d.status === 'posted').length}
+            {t('Posted receipts','رسیدهای ثبت‌شده')}: {selectedPostedCount}
           </span>
           <span
             className="badge pending"
-            style={{ background: 'var(--ap-canvas)', color: 'var(--ap-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+            style={{ background: 'var(--ap-canvas)', color: 'var(--ap-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
           >
-            Pending Draft Deposits: {draftCount}
+            {t('Draft deposits', 'سپرده‌های پیش‌نویس')}: {draftCount}
           </span>
         </div>
       </div>
 
+      <div className="finance-summary-controls">
+        <label htmlFor="finance-summary-currency">{t('Summary currency', 'واحد پول خلاصه')}</label>
+        <select id="finance-summary-currency" data-testid="finance-summary-currency" value={summaryCurrency} onChange={(event) => setSummaryCurrency(event.target.value as 'USD' | 'AFN')}>
+          <option value="USD">USD</option>
+          <option value="AFN">AFN</option>
+        </select>
+        <p>{t('Applies to summary totals and cashflow only. Currencies are not converted.', 'فقط برای مجموع خلاصه و جریان نقدی است. واحدهای پول تبدیل نمی‌شوند.')}</p>
+      </div>
+      <p className="metric-snapshot-note">{t('Current records; historical snapshots are not available', 'اطلاعات فعلی؛ تاریخچهٔ آمار ذخیره نشده است')}</p>
       {/* Dashboard 6: 4 KPI Cards with inline SVG sparklines + delta pills */}
       <div
         data-testid="finance-kpi-grid"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
           gap: 12,
           marginBottom: 16,
         }}
@@ -276,14 +275,14 @@ export function FinanceWorkspace({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>
                 {kpi.label}
               </span>
               <span
                 style={{
                   background: kpi.deltaBg,
                   color: kpi.deltaColor,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   padding: '2px 7px',
                   borderRadius: 999,
@@ -297,16 +296,7 @@ export function FinanceWorkspace({
               <strong style={{ color: 'var(--ap-ink)', fontSize: 22, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
                 {kpi.value}
               </strong>
-              <svg width="64" height="24" viewBox="0 0 64 24" aria-hidden="true">
-                <polyline
-                  fill="none"
-                  stroke={kpi.stroke}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  points={kpi.sparkPoints}
-                />
-              </svg>
+              <span className="metric-history-note">{t('History unavailable', 'تاریخچه موجود نیست')}</span>
             </div>
           </article>
         ))}
@@ -325,11 +315,15 @@ export function FinanceWorkspace({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
           <div>
-            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ap-muted)' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0, color: 'var(--ap-muted)' }}>
               {t('Monthly Cashflow (6 Months)', 'جریان نقدی ماهانه (۶ ماه)')}
             </span>
+            <p className="metric-snapshot-note">
+              <bdi dir="ltr">{monthlyCashflow[0].key} – {monthlyCashflow[monthlyCashflow.length - 1].key}</bdi>
+              {' · '}<bdi dir="ltr">{summaryCurrency}</bdi>
+            </p>
           </div>
-          <div style={{ display: 'flex', gap: 12, fontSize: 11, fontWeight: 600 }}>
+          <div style={{ display: 'flex', gap: 12, fontSize: 12, fontWeight: 600 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--staff-link)' }}>
               <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--ap-primary)', display: 'inline-block' }} />
               {t('Scheduled', 'برنامه‌ریزی‌شده')}
@@ -364,7 +358,7 @@ export function FinanceWorkspace({
                 y={chartH - 6}
                 textAnchor="middle"
                 fill="var(--ap-muted)"
-                fontSize="10"
+                fontSize="12"
                 fontWeight="600"
               >
                 {m.label}
@@ -409,7 +403,7 @@ export function FinanceWorkspace({
           </h3>
           <div className="form-grid">
             <div className="field">
-              <label>Select Issued HR Contract</label>
+              <label>{t('Select agreement', 'انتخاب قرارداد')}</label>
               <select
                 value={selectedContract.id}
                 onChange={(e) => {
@@ -429,20 +423,20 @@ export function FinanceWorkspace({
               </select>
             </div>
             <div className="field">
-              <label>Target Installment</label>
+              <label>{t('Target installment', 'قسط مورد نظر')}</label>
               <select
                 value={selectedInstallmentId}
                 onChange={(e) => setSelectedInstallmentId(Number(e.target.value))}
               >
                 {selectedContract.installments.map((inst) => (
                   <option key={inst.id} value={inst.id}>
-                    #{inst.number} {inst.description} (Scheduled: ${inst.scheduledAmount.toLocaleString()} • Paid: ${inst.paidAmount.toLocaleString()} • {inst.status})
+                    #{inst.number} {inst.description} ({t('Scheduled', 'برنامه‌ریزی شده')}: {money(inst.scheduledAmount, selectedContract.currency)} • {t('Paid', 'پرداخت شده')}: {money(inst.paidAmount, selectedContract.currency)} • {financeLabel(inst.status, lang)})
                   </option>
                 ))}
               </select>
             </div>
             <div className="field">
-              <label>Deposit Amount ({selectedContract.currency})</label>
+              <label>{t('Deposit amount', 'مبلغ سپرده')} ({selectedContract.currency})</label>
               <input
                 type="number"
                 min={0.01}
@@ -453,20 +447,20 @@ export function FinanceWorkspace({
               />
             </div>
             <div className="field">
-              <label>Payment Method</label>
+              <label>{t('Payment method', 'روش پرداخت')}</label>
               <select
                 value={paymentMethod}
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as 'Cash' | 'Bank Transfer' | 'Cheque')
                 }
               >
-                <option value="Cash">Cash</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cheque">Cheque</option>
+                <option value="Cash">{financeLabel('Cash', lang)}</option>
+                <option value="Bank Transfer">{financeLabel('Bank Transfer', lang)}</option>
+                <option value="Cheque">{financeLabel('Cheque', lang)}</option>
               </select>
             </div>
             <div className="field">
-              <label>Official Receipt Number</label>
+              <label>{t('Official receipt number', 'شماره رسمی رسید')}</label>
               <input
                 value={receiptNumber}
                 required
@@ -475,7 +469,7 @@ export function FinanceWorkspace({
             </div>
             <label className="field">{t('Payment date','تاریخ پرداخت')}<input type="date" required value={paymentDate} onChange={e => setPaymentDate(e.target.value)}/></label>
             <div className="field">
-              <label>Deposit Verification Notes</label>
+              <label>{t('Deposit verification notes', 'یادداشت‌های بررسی سپرده')}</label>
               <input
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -498,7 +492,7 @@ export function FinanceWorkspace({
 
       {/* Contract Installment Schedules */}
       <h3 style={{ marginTop: 14, marginBottom: 8, color: 'var(--ap-ink)', fontSize: 15 }}>
-        Active HR Contract Installment Schedules ({contracts.length})
+        {t('Active HR contract installment schedules', 'جدول اقساط قراردادهای فعال منابع بشری')} ({contracts.length})
       </h3>
       <div
         className="table-scroll"
@@ -513,14 +507,14 @@ export function FinanceWorkspace({
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--ap-border)', background: 'var(--ap-canvas)' }}>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Buyer</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Installment</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Due Date</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scheduled</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Paid</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Remaining</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Contract', 'قرارداد')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Buyer', 'خریدار')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Installment', 'قسط')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Due date', 'تاریخ سررسید')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Scheduled', 'برنامه‌ریزی شده')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Paid', 'پرداخت شده')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Remaining', 'باقی‌مانده')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Status', 'وضعیت')}</th>
             </tr>
           </thead>
           <tbody>
@@ -540,10 +534,10 @@ export function FinanceWorkspace({
                       <strong style={{ color: 'var(--ap-ink)' }}>#{inst.number} {inst.description}</strong>{' '}
                       <span style={{ color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>({inst.percentage}%)</span>
                     </td>
-                    <td style={{ color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>{inst.dueDate || 'Milestone'}</td>
-                    <td style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>${inst.scheduledAmount.toLocaleString()} {c.currency}</td>
-                    <td style={{ color: 'var(--staff-positive-text)', fontVariantNumeric: 'tabular-nums' }}><strong>${inst.paidAmount.toLocaleString()} {c.currency}</strong></td>
-                    <td style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>${remaining.toLocaleString()} {c.currency}</td>
+                    <td style={{ color: 'var(--ap-muted)', fontVariantNumeric: 'tabular-nums' }}>{inst.dueDate || t('Milestone', 'مرحله پروژه')}</td>
+                    <td style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{money(inst.scheduledAmount, c.currency)}</td>
+                    <td style={{ color: 'var(--staff-positive-text)', fontVariantNumeric: 'tabular-nums' }}><strong>{money(inst.paidAmount, c.currency)}</strong></td>
+                    <td style={{ color: 'var(--ap-ink)', fontVariantNumeric: 'tabular-nums' }}>{money(remaining, c.currency)}</td>
                     <td>
                       <span
                         className={`badge ${inst.status}`}
@@ -553,11 +547,11 @@ export function FinanceWorkspace({
                           border: isOverdue ? '1px solid #FECACA' : '1px solid transparent',
                           borderRadius: 999,
                           padding: '2px 8px',
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 600,
                         }}
                       >
-                        {inst.status}
+                        {financeLabel(inst.status, lang)}
                       </span>
                     </td>
                   </tr>
@@ -570,7 +564,7 @@ export function FinanceWorkspace({
 
       {/* Customer Deposits Ledger & Finance Manager Approval Queue */}
       <h3 style={{ marginBottom: 8, color: 'var(--ap-ink)', fontSize: 15 }}>
-        Customer Deposits & Approval Ledger ({deposits.length})
+        {t('Customer deposits and approval ledger', 'دفتر سپرده‌های مشتریان و تأیید پرداخت‌ها')} ({deposits.length})
       </h3>
       <div
         className="table-scroll"
@@ -585,13 +579,13 @@ export function FinanceWorkspace({
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--ap-border)', background: 'var(--ap-canvas)' }}>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Receipt #</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Contract & Installment</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Customer</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Amount & Method</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Entered / Approved By</th>
-              <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
-              {canApprove && <th style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Finance Manager Action</th>}
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Receipt number', 'شماره رسید')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Contract and installment', 'قرارداد و قسط')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Customer', 'مشتری')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Amount and method', 'مبلغ و روش پرداخت')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Recorded / approved by', 'ثبت‌کننده / تأییدکننده')}</th>
+              <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Status', 'وضعیت')}</th>
+              {canApprove && <th style={{ color: 'var(--ap-muted)', fontSize: 12, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{t('Finance manager action', 'اقدام مدیر مالی')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -616,16 +610,16 @@ export function FinanceWorkspace({
                 </td>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
                   <strong style={{ color: 'var(--ap-ink)' }}>{dep.contractSerial}</strong>
-                  <small style={{ color: 'var(--ap-muted)' }}>Installment #{dep.installmentNumber}</small>
+                  <small style={{ color: 'var(--ap-muted)' }}>{t('Installment', 'قسط')} #{dep.installmentNumber}</small>
                 </td>
                 <td style={{ color: 'var(--ap-ink)' }}>{dep.customerName}</td>
                 <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <strong style={{ color: 'var(--ap-ink)' }}>${dep.amount.toLocaleString()} {dep.currency}</strong>
-                  <small style={{ color: 'var(--ap-muted)' }}>{dep.paymentMethod}</small>
+                  <strong style={{ color: 'var(--ap-ink)' }}>{money(dep.amount, dep.currency)}</strong>
+                  <small style={{ color: 'var(--ap-muted)' }}>{financeLabel(dep.paymentMethod, lang)}</small>
                 </td>
                 <td>
                   <strong style={{ color: 'var(--ap-ink)' }}>{dep.enteredBy}</strong>
-                  <small style={{ color: 'var(--ap-muted)' }}>{dep.approvedBy ? `Approved: ${dep.approvedBy}` : 'Awaiting Approval'}</small>
+                  <small style={{ color: 'var(--ap-muted)' }}>{dep.approvedBy ? `${t('Approved', 'تأیید شده')}: ${dep.approvedBy}` : t('Awaiting approval', 'در انتظار تأیید')}</small>
                 </td>
                 <td>
                   <span
@@ -636,15 +630,15 @@ export function FinanceWorkspace({
                       border: isReversedOrReturned ? '1px solid #FECACA' : '1px solid transparent',
                       borderRadius: 999,
                       padding: '2px 8px',
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
-                    {dep.status}
+                    {financeLabel(dep.status, lang)}
                   </span>
                   {dep.reversalReason && (
                     <small style={{ display: 'block', marginTop: 4, color: '#B91C1C' }}>
-                      Reason: {dep.reversalReason}
+                      {t('Reason', 'دلیل')}: {dep.reversalReason}
                     </small>
                   )}
                 </td>
@@ -660,7 +654,7 @@ export function FinanceWorkspace({
                           onClick={() => handleDepositAction(dep, 'approve')}
                           disabled={busy}
                         >
-                          Approve & Post
+                          {t('Approve and post', 'تأیید و ثبت')}
                         </button>
                         <button
                           type="button"
@@ -669,14 +663,14 @@ export function FinanceWorkspace({
                           onClick={() => handleDepositAction(dep, 'return')}
                           disabled={busy}
                         >
-                          Return
+                          {t('Return', 'مسترد کردن')}
                         </button>
                       </div>
                     )}
                     {dep.status === 'posted' && (
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                         <input
-                          placeholder="Reversal reason..."
+                          placeholder={t('Reversal reason', 'دلیل برگشت پرداخت')}
                           aria-label={t('Reversal reason','دلیل برگشت پرداخت')}
                           value={reversalReasons[dep.id] || ''}
                           onChange={(e) =>
@@ -695,7 +689,7 @@ export function FinanceWorkspace({
                           onClick={() => handleDepositAction(dep, 'reverse')}
                           disabled={busy || !reversalReasons[dep.id]?.trim()}
                         >
-                          Reverse Posted Deposit
+                          {t('Reverse posted deposit', 'برگشت دادن سپرده ثبت شده')}
                         </button>
                       </div>
                     )}
@@ -717,14 +711,14 @@ function PaymentReceipt({contract, payment, lang, onClose}: {contract:HrContract
   return <section className="receipt-sheet" data-testid="finance-payment-receipt" dir={lang==='fa'?'rtl':'ltr'}>
     <div className="no-print modal-actions"><button className="button" type="button" onClick={()=>window.print()}>{t('Print / Save PDF','چاپ / ذخیره PDF')}</button><button className="button secondary" type="button" onClick={onClose}>{t('Close','بستن')}</button></div>
     <h2>{t('Attaie Properties — Payment receipt','املاک عطایی — رسید پرداخت')}</h2>
-    <strong>{payment.receiptNumber}</strong> <span className="badge">{payment.status}</span>
+    <strong>{payment.receiptNumber}</strong> <span className="badge">{financeLabel(payment.status, lang)}</span>
     <dl>
       <dt>{t('Agreement','قرارداد')}</dt><dd>{contract.contractSerial}</dd>
       <dt>{t('Buyer','خریدار')}</dt><dd>{contract.buyers.map(b=>b.name).join(', ')}</dd>
       <dt>{t('Project / apartment','پروژه / آپارتمان')}</dt><dd>{contract.projectName} / {contract.apartmentNumber}</dd>
       <dt>{t('Installment','قسط')}</dt><dd>{payment.installmentNumber}</dd>
       <dt>{t('Amount received','مبلغ دریافتی')}</dt><dd>{payment.amount.toLocaleString()} {payment.currency}</dd>
-      <dt>{t('Payment date / method','تاریخ / روش پرداخت')}</dt><dd>{payment.paymentDate || payment.postedAt?.slice(0,10)} / {payment.paymentMethod}</dd>
+      <dt>{t('Payment date / method','تاریخ / روش پرداخت')}</dt><dd>{payment.paymentDate || payment.postedAt?.slice(0,10)} / {financeLabel(payment.paymentMethod, lang)}</dd>
       <dt>{t('Recorded by','ثبت‌کننده')}</dt><dd>{payment.enteredBy}</dd>
       {totals.historical && <><dt>{t('Paid at receipt issuance','پرداخت‌شده هنگام صدور رسید')}</dt><dd>{totals.paid?.toLocaleString()} {payment.currency}</dd>
         <dt>{t('Balance at receipt issuance','باقی‌مانده هنگام صدور رسید')}</dt><dd>{totals.remaining?.toLocaleString()} {payment.currency}</dd></>}

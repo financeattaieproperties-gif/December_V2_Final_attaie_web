@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useId, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import './FullscreenCalendar.css';
 
 export interface CalendarEventItem {
   id: string | number;
@@ -8,134 +9,62 @@ export interface CalendarEventItem {
   subtitle?: string;
   status?: string;
 }
-
 interface FullscreenCalendarProps {
   events?: CalendarEventItem[];
   onSelectEvent?: (event: CalendarEventItem) => void;
   title?: string;
+  locale?: string;
 }
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-export default function FullscreenCalendar({
-  events = [],
-  onSelectEvent,
-  title = "Appointment Scheduler",
-}: FullscreenCalendarProps) {
+export default function FullscreenCalendar({ events = [], onSelectEvent, title, locale }: FullscreenCalendarProps) {
+  const heading = useId();
+  const language = locale || (typeof document === 'undefined' ? 'en' : document.documentElement.lang) || 'en';
+  const dari = language.startsWith('fa');
+  // The grid follows Gregorian API dates, including when its labels are Dari.
+  const options = { calendar: 'gregory', numberingSystem: 'latn' } as const;
+  const number = new Intl.NumberFormat(language, { numberingSystem: 'latn' });
   const today = new Date();
-  const [cursor, setCursor] = useState(
-    () => new Date(today.getFullYear(), today.getMonth(), 1)
-  );
-
+  const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
-  const monthLabel = cursor.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-
+  const monthLabel = new Intl.DateTimeFormat(language, { ...options, month: 'long', year: 'numeric' }).format(cursor);
+  const fullDate = (day: number) => new Intl.DateTimeFormat(language, { ...options, dateStyle: 'full' }).format(new Date(year, month, day));
+  const weekdays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(language, { ...options, weekday: 'short' }).format(new Date(2026, 10, 1 + index)));
   const eventsByDate = useMemo(() => {
     const map = new Map<string, CalendarEventItem[]>();
-    for (const ev of events) {
-      const key = ev.date.slice(0, 10);
-      const list = map.get(key) ?? [];
-      list.push(ev);
-      map.set(key, list);
+    for (const event of events) {
+      const key = event.date.slice(0, 10);
+      map.set(key, [...(map.get(key) ?? []), event]);
     }
     return map;
   }, [events]);
-
   const cells = useMemo(() => {
-    const firstDayOfWeek = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const list: Array<{ day: number | null; iso: string | null }> = [];
-    for (let i = 0; i < firstDayOfWeek; i++) {
-      list.push({ day: null, iso: null });
-    }
-    for (let d = 1; d <= daysInMonth; d++) {
-      const mm = String(month + 1).padStart(2, "0");
-      const dd = String(d).padStart(2, "0");
-      list.push({ day: d, iso: `${year}-${mm}-${dd}` });
-    }
-    return list;
+    const start = new Date(year, month, 1).getDay();
+    const count = new Date(year, month + 1, 0).getDate();
+    return Array.from({ length: Math.ceil((start + count) / 7) * 7 }, (_, index) => {
+      const day = index - start + 1;
+      return day < 1 || day > count ? null : { day, iso: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}` };
+    });
   }, [year, month]);
-
-  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-
-  return (
-    <div className="w-full rounded-lg border border-slate-200 bg-white p-4">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Previous month"
-            onClick={() => setCursor(new Date(year, month - 1, 1))}
-            className="rounded-md border border-slate-200 bg-slate-50 p-1.5 text-slate-700 hover:bg-slate-100"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <span className="min-w-[140px] text-center text-sm font-semibold text-slate-900 tabular-nums">
-            {monthLabel}
-          </span>
-          <button
-            type="button"
-            aria-label="Next month"
-            onClick={() => setCursor(new Date(year, month + 1, 1))}
-            className="rounded-md border border-slate-200 bg-slate-50 p-1.5 text-slate-700 hover:bg-slate-100"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  return <section className="admin-calendar" aria-labelledby={heading} dir={dari ? 'rtl' : 'ltr'}>
+    <header className="admin-calendar-header"><h2 id={heading}>{title || (dari ? 'تقویم بازدیدها' : 'Appointment schedule')}</h2>
+      <div className="admin-calendar-navigation">
+        <button type="button" aria-label={dari ? 'ماه قبل' : 'Previous month'} onClick={() => setCursor(new Date(year, month - 1, 1))}><ChevronLeft className="admin-calendar-directional" size={18} aria-hidden="true" /></button>
+        <span className="admin-calendar-month" aria-live="polite" aria-atomic="true">{monthLabel}</span>
+        <button type="button" aria-label={dari ? 'ماه بعد' : 'Next month'} onClick={() => setCursor(new Date(year, month + 1, 1))}><ChevronRight className="admin-calendar-directional" size={18} aria-hidden="true" /></button>
       </div>
-
-      <div className="grid grid-cols-7 gap-1 border-b border-slate-200 pb-2 text-center text-xs font-semibold text-slate-500">
-        {WEEKDAYS.map((day) => (
-          <div key={day}>{day}</div>
-        ))}
-      </div>
-
-      <div className="mt-1 grid grid-cols-7 gap-1">
-        {cells.map((cell, idx) => {
-          if (!cell.day || !cell.iso) {
-            return <div key={`empty-${idx}`} className="min-h-[84px] rounded bg-slate-50/60" />;
-          }
-          const dayEvents = eventsByDate.get(cell.iso) ?? [];
-          const isToday = cell.iso === todayIso;
-          return (
-            <div
-              key={cell.iso}
-              className={`min-h-[84px] rounded border p-1.5 ${
-                isToday
-                  ? "border-slate-900 bg-slate-50"
-                  : "border-slate-200 bg-white"
-              }`}
-            >
-              <div className="mb-1 text-xs font-semibold text-slate-700 tabular-nums">
-                {cell.day}
-              </div>
-              <div className="space-y-1">
-                {dayEvents.slice(0, 3).map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={() => onSelectEvent?.(ev)}
-                    className="block w-full truncate rounded bg-slate-100 px-1.5 py-0.5 text-left text-[11px] font-medium text-slate-800 hover:bg-slate-200"
-                    title={ev.subtitle ? `${ev.title} — ${ev.subtitle}` : ev.title}
-                  >
-                    {ev.title}
-                  </button>
-                ))}
-                {dayEvents.length > 3 && (
-                  <div className="text-[10px] font-medium text-slate-500">
-                    +{dayEvents.length - 3} more
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+    </header>
+    <div className="admin-calendar-grid admin-calendar-weekdays" aria-hidden="true">{weekdays.map((day, index) => <div key={index}>{day}</div>)}</div>
+    <div className="admin-calendar-grid admin-calendar-days">{cells.map((cell, index) => {
+      if (!cell) return <div key={`empty-${index}`} className="admin-calendar-blank" aria-hidden="true" />;
+      const records = eventsByDate.get(cell.iso) ?? [];
+      const isToday = cell.iso === todayIso;
+      return <div key={cell.iso} className={`admin-calendar-day${isToday ? ' admin-calendar-today' : ''}`}>
+        <time dateTime={cell.iso} aria-label={fullDate(cell.day)} aria-current={isToday ? 'date' : undefined}>{number.format(cell.day)}</time>
+        {records.length > 0 && <ul className="admin-calendar-events" aria-label={fullDate(cell.day)}>{records.map(event => <li key={event.id}>{onSelectEvent
+          ? <button type="button" onClick={() => onSelectEvent(event)} title={event.subtitle ? `${event.title} — ${event.subtitle}` : event.title} aria-label={`${fullDate(cell.day)}: ${event.title}${event.subtitle ? ` — ${event.subtitle}` : ''}`}><bdi>{event.title}</bdi></button>
+          : <span title={event.subtitle}><bdi>{event.title}</bdi></span>}</li>)}</ul>}
+      </div>;
+    })}</div>
+  </section>;
 }

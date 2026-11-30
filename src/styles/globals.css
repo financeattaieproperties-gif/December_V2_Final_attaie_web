@@ -480,3 +480,13 @@
   .shadow-gold-md  { box-shadow: var(--gold-glow-md); }
   .shadow-gold-lg  { box-shadow: var(--gold-glow-lg); }
 }
+
+/* Mixed contact data keeps its own direction inside Dari text. */
+bdi[dir="ltr"] { unicode-bidi: isolate; }
+html[dir="rtl"] body :is(h1,h2,h3,h4,h5,h6,p,span,a,button,label,legend,li,input,textarea,select) { letter-spacing: 0 !important; }
+html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6) { line-height: 1.4; }
+html[dir="rtl"] :is(p,label,legend,li) { line-height: 1.7; }
+.public-chat-widget { inset-inline-end: 24px; bottom: 96px; }
+@media (max-width: 639px) {
+  .public-chat-widget { inset-inline-end: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+}

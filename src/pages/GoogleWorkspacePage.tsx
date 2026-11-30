@@ -579,8 +579,8 @@ export default function GoogleWorkspacePage() {
     setError(null);
     try {
       const [projects, unitsRes] = await Promise.all([
-        getProjects().catch(() => []),
-        getAllProjectUnits().catch(() => ({ items: [] })),
+        getProjects(),
+        getAllProjectUnits(),
       ]);
       const adaptable = projects.map((proj) =>
         adaptAdminProjectForSheet(

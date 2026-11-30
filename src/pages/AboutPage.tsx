@@ -100,22 +100,6 @@ const MILESTONE_SLIDES = [
   },
 ];
 
-const FALLBACK_BRANCHES: Branch[] = [
-  {
-    id: 1,
-    name: 'Wazir Akbar Khan Headquarters',
-    address: 'Street #13, Wazir Akbar Khan, Kabul, Afghanistan',
-    phone: '+93 782 222 279',
-    email: 'info@attaieproperties.com',
-  },
-  {
-    id: 2,
-    name: 'Shahr-e-Naw Development Sales Office',
-    address: 'Ansari Square, Shahr-e-Naw, Kabul, Afghanistan',
-    phone: '+93 782 222 279',
-    email: 'sales@attaieproperties.com',
-  },
-];
 
 type AboutTab = 'overview' | 'agents' | 'careers' | 'contact';
 
@@ -128,6 +112,15 @@ const ABOUT_TABS: ReadonlyArray<{ id: AboutTab; icon: typeof Building2; labelKey
 
 export default function AboutPage() {
   const { t } = useTranslation();
+  const storyChapters = BRAND_STORY_CHAPTERS.map((chapter, index) => ({ ...chapter,
+    title: t('aboutPage.chapters.' + index + '.title', chapter.title),
+    summary: t('aboutPage.chapters.' + index + '.summary', chapter.summary),
+  }));
+  const milestoneSlides = MILESTONE_SLIDES.map((slide, index) => ({ ...slide,
+    year: t('aboutPage.slides.' + index + '.year', slide.year),
+    title: t('aboutPage.slides.' + index + '.title', slide.title),
+    caption: t('aboutPage.slides.' + index + '.caption', slide.caption),
+  }));
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab');
   const activeTab: AboutTab =
@@ -141,7 +134,7 @@ export default function AboutPage() {
     }
   };
 
-  const [branches, setBranches] = useState<Branch[]>(FALLBACK_BRANCHES);
+  const [branches, setBranches] = useState<Branch[]>([]);
   const [branchesLoading, setBranchesLoading] = useState(true);
   const [activeStoryIdx, setActiveStoryIdx] = useState(0);
 
@@ -153,10 +146,10 @@ export default function AboutPage() {
         if (Array.isArray(list) && list.length > 0) {
           setBranches(list);
         } else {
-          setBranches(FALLBACK_BRANCHES);
+          setBranches([]);
         }
       })
-      .catch(() => setBranches(FALLBACK_BRANCHES))
+      .catch(() => setBranches([]))
       .finally(() => setBranchesLoading(false));
   }, []);
 
@@ -168,9 +161,9 @@ export default function AboutPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative pt-36 pb-16 bg-brand-navy overflow-hidden">
-        <div className="absolute inset-0 islamic-pattern opacity-20" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent" />
+      <section className="relative pt-32 pb-12 bg-brand-navy overflow-hidden">
+
+
         <div className="container-custom relative z-10 text-center">
           <div className="flex justify-center mb-4">
             <Breadcrumbs
@@ -193,7 +186,7 @@ export default function AboutPage() {
               className="w-auto"
             />
           </div>
-          <p className="text-brand-gold text-xs font-bold uppercase tracking-[0.3em] mb-4">
+          <p className="text-white/70 text-sm font-medium mb-4">
             {t('aboutPage.kabulLocation')}
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-6">
@@ -222,7 +215,7 @@ export default function AboutPage() {
         <div className="container-custom py-3 flex items-center justify-center">
           <div
             role="tablist"
-            aria-label="About sections"
+            aria-label={t('aboutPage.sectionsLabel')}
             className="inline-flex flex-wrap items-center justify-center gap-1.5 bg-brand-ivory p-1 rounded-xl border border-brand-navy/10"
           >
             {ABOUT_TABS.map(({ id, icon: TabIcon, labelKey, fallback }) => {
@@ -235,7 +228,7 @@ export default function AboutPage() {
                   aria-selected={selected}
                   data-testid={`about-tab-${id}`}
                   onClick={() => setActiveTab(id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
                     selected
                       ? 'bg-brand-navy text-white shadow-xs'
                       : 'text-neutral-600 hover:text-brand-navy hover:bg-white/70'
@@ -261,8 +254,8 @@ export default function AboutPage() {
         <div className="container-custom py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 tabular-nums">
             {[
-              { icon: Home, value: '500+', label: t('aboutPage.stat1Label') },
-              { icon: Users, value: '1,200+', label: t('aboutPage.stat2Label') },
+              { icon: Home, value: t('aboutPage.stat1Value'), label: t('aboutPage.stat1Label') },
+              { icon: Users, value: t('aboutPage.stat2Value'), label: t('aboutPage.stat2Label') },
               { icon: Award, value: t('aboutPage.stat3Value'), label: t('aboutPage.stat3Label') },
             ].map(({ icon: Icon, value, label }, i) => (
               <motion.div
@@ -288,7 +281,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Sticky / Pinned Left Narrative Anchor */}
           <div className="lg:col-span-5 lg:sticky lg:top-28 bg-brand-navy text-white rounded-2xl p-8 md:p-10 shadow-brand-xl relative overflow-hidden">
-            <div className="absolute inset-0 islamic-pattern opacity-15 pointer-events-none" />
+
             <div className="relative z-10">
               <span className="eyebrow inline-block mb-3">{t('aboutPage.storyEyebrow')}</span>
               <h2 className="text-3xl font-display font-bold text-white leading-tight mb-4">
@@ -300,10 +293,10 @@ export default function AboutPage() {
 
               <div className="p-4 rounded-xl bg-white/10 border border-white/15 mb-6">
                 <p className="text-xs font-bold text-brand-gold uppercase tracking-wider mb-1">
-                  {t('aboutPage.activeChapter')} · {BRAND_STORY_CHAPTERS[activeStoryIdx]?.year}
+                  {t('aboutPage.activeChapter')} · {storyChapters[activeStoryIdx]?.year}
                 </p>
                 <p className="text-base font-bold text-white">
-                  {BRAND_STORY_CHAPTERS[activeStoryIdx]?.title}
+                  {storyChapters[activeStoryIdx]?.title}
                 </p>
               </div>
 
@@ -326,7 +319,7 @@ export default function AboutPage() {
 
           {/* Right Scroll-Scrubbed Editorial Timeline Chapters */}
           <div className="lg:col-span-7 space-y-6">
-            {BRAND_STORY_CHAPTERS.map((ch, idx) => {
+            {storyChapters.map((ch, idx) => {
               const isCurrent = idx === activeStoryIdx;
               return (
                 <motion.div
@@ -337,7 +330,7 @@ export default function AboutPage() {
                   transition={{ duration: 0.5, ease: 'easeOut' }}
                   onViewportEnter={() => setActiveStoryIdx(idx)}
                   onMouseEnter={() => setActiveStoryIdx(idx)}
-                  className={`rounded-2xl p-7 md:p-8 bg-white transition-all duration-300 border ${
+                  className={`rounded-2xl p-7 md:p-8 bg-white transition-colors duration-300 border ${
                     isCurrent
                       ? 'border-brand-gold shadow-brand-lg'
                       : 'border-brand-navy/8 shadow-brand-sm'
@@ -382,17 +375,17 @@ export default function AboutPage() {
           <MotionCarousel
             slidesPerView={{ base: 1, sm: 1.4, lg: 2.2 }}
             gap={24}
-            autoplayDelay={5000}
+            autoplayDelay={0}
             className="pb-4"
           >
-            {MILESTONE_SLIDES.map((slide) => (
+            {milestoneSlides.map((slide) => (
               <div key={slide.title} className="group rounded-2xl overflow-hidden bg-brand-navy border border-brand-navy/10 shadow-brand-md">
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
                     src={slide.image}
                     alt={slide.title}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/90 via-brand-navy/30 to-transparent" />
                   <div className="absolute bottom-4 left-5 right-5 text-white">
@@ -422,13 +415,14 @@ export default function AboutPage() {
           </h2>
         </div>
         {branchesLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label="Loading branches">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label={t('aboutPage.loadingBranches')}>
             {[0, 1].map((item) => (
               <div key={item} className="h-36 rounded-2xl bg-white animate-pulse" />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {branches.length === 0 && <p className="text-neutral-600">{t('aboutPage.noBranches')}</p>}
             {branches.map((branch) => (
               <motion.article
                 key={branch.id}
@@ -453,7 +447,7 @@ export default function AboutPage() {
                           href={`tel:${branch.phone.replace(/[^\d+]/g, '')}`}
                         >
                           <Phone size={15} />
-                          {branch.phone}
+                          <bdi dir="ltr">{branch.phone}</bdi>
                         </a>
                       )}
                       {branch.email && (
@@ -462,7 +456,7 @@ export default function AboutPage() {
                           href={`mailto:${branch.email}`}
                         >
                           <Mail size={15} />
-                          {branch.email}
+                          <bdi dir="ltr">{branch.email}</bdi>
                         </a>
                       )}
                     </div>
@@ -504,7 +498,7 @@ export default function AboutPage() {
                 setActiveTab(id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="group text-start bg-white rounded-2xl border border-brand-navy/10 hover:border-brand-gold p-6 shadow-brand-sm hover:shadow-brand-md transition-all cursor-pointer flex items-start gap-4"
+              className="group text-start bg-white rounded-2xl border border-brand-navy/10 hover:border-brand-gold p-6 shadow-brand-sm hover:shadow-brand-md transition-colors cursor-pointer flex items-start gap-4"
             >
               <div className="w-11 h-11 rounded-xl bg-brand-gold/10 text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-colors flex items-center justify-center shrink-0">
                 <CardIcon size={20} />
@@ -551,7 +545,7 @@ export default function AboutPage() {
                       href={href}
                       className="text-white hover:text-brand-gold transition-colors text-sm font-medium"
                     >
-                      {value}
+                      <bdi dir="ltr">{value}</bdi>
                     </a>
                   ) : (
                     <p className="text-white text-sm font-medium">{value}</p>
@@ -575,7 +569,7 @@ export default function AboutPage() {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-brand-gold/40 transition-all"
+                    className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-brand-gold/40 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-lg bg-brand-gold/15 flex items-center justify-center shrink-0 text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-colors">

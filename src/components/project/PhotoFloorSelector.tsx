@@ -173,7 +173,7 @@ export const PhotoFloorSelector: React.FC<PhotoFloorSelectorProps> = ({
         {/* Bottom Helper Hint */}
         <div className="absolute bottom-3 inset-x-3 z-20 pointer-events-none flex items-center justify-between text-[11px] text-white/75 bg-slate-950/70 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10">
           <span>{t('projects.photoElevationHint', 'Hover or tap any illuminated floor to explore floorplans')}</span>
-          <span className="hidden sm:inline font-mono text-brand-gold">50/50 X-Ray Blueprint</span>
+          <span className="hidden sm:inline font-mono text-brand-gold">{t('projectUi.5050XRayBlueprint')}</span>
         </div>
       </div>
 

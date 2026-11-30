@@ -1,0 +1,50 @@
+[
+  {
+    "key": "customer_individual-mobile-dashboard-rtl",
+    "dir": "rtl",
+    "lang": "fa-AF",
+    "heading": "داشبورد",
+    "overflow": false,
+    "loading": 0
+  },
+  {
+    "key": "customer_individual-mobile-profile-rtl",
+    "dir": "rtl",
+    "lang": "fa-AF",
+    "heading": "پروفایل",
+    "overflow": false,
+    "loading": 0
+  },
+  {
+    "key": "customer_individual-mobile-inquiries-rtl",
+    "dir": "rtl",
+    "lang": "fa-AF",
+    "heading": "درخواست‌ها",
+    "overflow": false,
+    "loading": 0
+  },
+  {
+    "key": "customer_company-mobile-dashboard-rtl",
+    "dir": "rtl",
+    "lang": "fa-AF",
+    "heading": "داشبورد",
+    "overflow": false,
+    "loading": 0
+  },
+  {
+    "key": "customer_company-mobile-profile-rtl",
+    "dir": "rtl",
+    "lang": "fa-AF",
+    "heading": "پروفایل",
+    "overflow": false,
+    "loading": 0
+  },
+  {
+    "key": "customer_company-mobile-inquiries-rtl",
+    "dir": "rtl",
+    "lang": "fa-AF",
+    "heading": "درخواست‌ها",
+    "overflow": false,
+    "loading": 0
+  }
+]

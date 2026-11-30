@@ -1,0 +1,144 @@
+[
+  {
+    "label": "desktop",
+    "route": "/",
+    "headings": [
+      "Find your next property in Kabul.",
+      "Signature Projects",
+      "Latest Properties",
+      "List Your Property With Us",
+      "Popular Districts",
+      "Our Services",
+      "Ready to Find Your Dream Property in Kabul?"
+    ],
+    "overflow": false,
+    "file": "desktop-home.png"
+  },
+  {
+    "label": "desktop",
+    "route": "/properties",
+    "headings": [
+      "Browse properties"
+    ],
+    "overflow": false,
+    "file": "desktop-properties.png"
+  },
+  {
+    "label": "desktop",
+    "route": "/projects",
+    "headings": [
+      "Signature Projects",
+      "Kabul’s Flagship Multi-Unit Developments"
+    ],
+    "overflow": false,
+    "file": "desktop-projects.png"
+  },
+  {
+    "label": "desktop",
+    "route": "/about",
+    "headings": [
+      "About Attaie Properties",
+      "A Decade of Verified Trust in Afghanistan’s Capital",
+      "Shaping Kabul’s Residential & Commercial Skyline",
+      "Our Kabul Branches"
+    ],
+    "overflow": false,
+    "file": "desktop-about.png"
+  },
+  {
+    "label": "desktop",
+    "route": "/contact",
+    "headings": [
+      "Contact Our Team",
+      "Contact Details",
+      "Our Kabul Offices & Interactive Directions"
+    ],
+    "overflow": false,
+    "file": "desktop-contact.png"
+  },
+  {
+    "label": "desktop",
+    "route": "/agents",
+    "headings": [
+      "Meet Our Senior Property Advisors"
+    ],
+    "overflow": false,
+    "file": "desktop-agents.png"
+  },
+  {
+    "label": "desktop",
+    "route": "/careers",
+    "error": "TimeoutError"
+  },
+  {
+    "label": "mobile",
+    "route": "/",
+    "headings": [
+      "Find your next property in Kabul.",
+      "Signature Projects",
+      "Latest Properties",
+      "List Your Property With Us",
+      "Popular Districts",
+      "Our Services",
+      "Ready to Find Your Dream Property in Kabul?"
+    ],
+    "overflow": false,
+    "file": "mobile-home.png"
+  },
+  {
+    "label": "mobile",
+    "route": "/properties",
+    "headings": [
+      "Browse properties"
+    ],
+    "overflow": false,
+    "file": "mobile-properties.png"
+  },
+  {
+    "label": "mobile",
+    "route": "/projects",
+    "headings": [
+      "Signature Projects",
+      "Kabul’s Flagship Multi-Unit Developments"
+    ],
+    "overflow": false,
+    "file": "mobile-projects.png"
+  },
+  {
+    "label": "mobile",
+    "route": "/about",
+    "headings": [
+      "About Attaie Properties",
+      "A Decade of Verified Trust in Afghanistan’s Capital",
+      "Shaping Kabul’s Residential & Commercial Skyline",
+      "Our Kabul Branches"
+    ],
+    "overflow": false,
+    "file": "mobile-about.png"
+  },
+  {
+    "label": "mobile",
+    "route": "/contact",
+    "headings": [
+      "Contact Our Team",
+      "Contact Details",
+      "Our Kabul Offices & Interactive Directions"
+    ],
+    "overflow": false,
+    "file": "mobile-contact.png"
+  },
+  {
+    "label": "mobile",
+    "route": "/agents",
+    "headings": [
+      "Meet Our Senior Property Advisors"
+    ],
+    "overflow": false,
+    "file": "mobile-agents.png"
+  },
+  {
+    "label": "mobile",
+    "route": "/careers",
+    "error": "TimeoutError"
+  }
+]

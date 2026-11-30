@@ -165,6 +165,8 @@ final class App {
         if (!is_string($token) || $token==='') throw new HttpError(401,'Sign-in could not be verified. Please try again.');
         try {
             $identity=(new FirebaseAuth($this->config['firebase_project_id']??'', $this->config['firebase_api_key']??''))->verify($token);
+        } catch (FirebaseAuthUnavailableException $e) {
+            throw new HttpError(503,'Sign-in verification is temporarily unavailable. Please try again.');
         } catch (FirebaseAuthException $e) {
             throw new HttpError(401,$e->getMessage());
         }

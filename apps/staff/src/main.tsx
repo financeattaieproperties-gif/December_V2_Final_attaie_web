@@ -441,6 +441,12 @@ function App() {
   const refresh = useCallback(async () => {
     if (!session) return;
     const current = ++generation.current;
+    // The Vault loads and refreshes its own files using the shared Vault API.
+    if (page === "vault") {
+      setLoading(false);
+      setError("");
+      return;
+    }
     const targetView = page === "profile" ? "overview" : page;
     setLoading(true);
     try {

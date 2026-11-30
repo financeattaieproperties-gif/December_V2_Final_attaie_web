@@ -79,7 +79,7 @@ async function request<T>(
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload || !("data" in payload)) {
-    if (response.status === 401)
+    if (response.status === 401 && path !== "auth/login")
       window.dispatchEvent(new Event("staff-session-expired"));
     const httpErr = new Error(
       payload?.error?.message ||
@@ -133,8 +133,11 @@ export const api = {
     window.dispatchEvent(new Event("attaie-vault-session-ending"));
     const idToken = await signIn(import.meta.env.VITE_STAFF_FIREBASE_API_KEY || "", username, password);
     await this.session();
-    const data = await request<Session>("auth/login", "POST", {
-      idToken,
+    const exchange = () => request<Session>("auth/login", "POST", { idToken });
+    const data = await exchange().catch(async (error: Error & { status?: number }) => {
+      if (error.status !== 503) throw error;
+      await this.session();
+      return exchange();
     });
     csrf = data.csrfToken;
     return data;

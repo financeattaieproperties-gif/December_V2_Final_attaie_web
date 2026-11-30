@@ -6,7 +6,6 @@ import type {
   InventoryProject,
   Role,
 } from '../../../../packages/staff-contracts/types';
-import { isManagerRole } from '../../../../packages/staff-contracts/workflow.mjs';
 
 export interface EngineeringWorkspaceProps {
   deliverables: EngineeringDeliverable[];
@@ -114,7 +113,7 @@ export function EngineeringWorkspace({
   onError,
   t = (s: string) => s,
 }: EngineeringWorkspaceProps) {
-  const canReview = isManagerRole(actorRole);
+  const canReview = actorRole === 'ceo';
   const canUpload = [
     'architect',
     'graphic_designer',
@@ -135,10 +134,8 @@ export function EngineeringWorkspace({
 
   const visibleDeliverables = useMemo(
     () =>
-      canReview
-        ? deliverables
-        : deliverables.filter((d) => d.role === actorRole || !canUpload),
-    [canReview, canUpload, deliverables, actorRole]
+      canUpload ? deliverables.filter((d) => d.role === actorRole) : deliverables,
+    [canUpload, deliverables, actorRole]
   );
 
   // KPI counts
@@ -267,7 +264,7 @@ export function EngineeringWorkspace({
             className="eyebrow"
             style={{ color: 'var(--ap-muted)', fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}
           >
-            {t('Engineering & Graphic Department')} • {canReview ? t('Manager Deliverable Review') : `Role: ${actorRole.replace(/_/g, ' ')}`}
+            {t('Engineering & Graphic Department')} • {canReview ? t('Deliverable Review') : `Role: ${actorRole.replace(/_/g, ' ')}`}
           </p>
           <h2 style={{ color: 'var(--ap-ink)', fontSize: 20, fontWeight: 600, marginTop: 4 }}>
             {t('Project-Linked Tasks & Versioned Deliverables')}
@@ -549,7 +546,7 @@ export function EngineeringWorkspace({
                         </td>
                         <td style={{ padding: '12px 14px' }}>
                           <strong style={{ color: 'var(--ap-ink)' }}>{deliv.title}</strong>
-                          <small style={{ color: 'var(--ap-muted)' }}>{deliv.category.replace(/_/g, ' ')}</small>
+                          {deliv.category && <small style={{ color: 'var(--ap-muted)' }}>{deliv.category.replace(/_/g, ' ')}</small>}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
                           <strong style={{ color: 'var(--ap-ink)' }}>{deliv.assigneeName}</strong>

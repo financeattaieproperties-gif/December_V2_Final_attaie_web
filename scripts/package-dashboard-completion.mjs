@@ -176,7 +176,9 @@ SELECT @uid,@email,@name,'ceo' WHERE @uid<>'' AND @email<>'';
 -- Existing local_ identities require reviewed private UID mapping, never guessed replacements.
 `);
 write('database/05-website-admin.template.sql',"-- WEBSITE database only. Generate a strong password hash privately; never put password text here.\n-- After replacing both placeholders, remove the leading comment from the statement.\n-- INSERT INTO admin_users(username,password_hash) VALUES ('YOUR_ADMIN_USERNAME','YOUR_PASSWORD_HASH');\n");
-copy('docs/deployment/2026-11-28-cpanel-and-android.md','START-HERE.md');
+copy(isProduction
+  ? 'docs/deployment/cpanel-main-domain.md'
+  : 'docs/deployment/2026-11-28-cpanel-and-android.md','START-HERE.md');
 copy('docs/api/customer-v1.md','CUSTOMER-API.md');
 write('BUILD-STATUS.json',JSON.stringify({builtAt:new Date().toISOString(),target:targetOrigin,firebasePublicKeyConfigured:firebaseConfigured,serverUploaded:false,databaseImported:false,serverVerified:false},null,2));
 

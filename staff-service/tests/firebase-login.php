@@ -6,11 +6,12 @@ namespace Staff {
     function curl_init(string $url): object { return (object)['url'=>$url]; }
     function curl_setopt_array(object $curl, array $options): bool { return true; }
     function curl_exec(object $curl): string {
+        if (!empty($GLOBALS['fixtureProviderUnavailable'])) return '{"error":{"message":"UNAVAILABLE"}}';
         return json_encode(str_contains($curl->url, 'metadata/x509')
             ? ['fixture-key'=>$GLOBALS['fixturePublicKey']]
             : ['users'=>[['localId'=>'fixture-agent','email'=>'agent@example.test','validSince'=>'0']]]);
     }
-    function curl_getinfo(object $curl, int $option): int { return 200; }
+    function curl_getinfo(object $curl, int $option): int { return empty($GLOBALS['fixtureProviderUnavailable']) ? 200 : 503; }
     function curl_close(object $curl): void {}
 }
 
@@ -70,6 +71,9 @@ namespace {
     $reject(fn()=>$login->invoke($app,['username'=>'agent@example.test','password'=>'local-password']),401);
     $check(empty($_SESSION['user_id']));
     $reject(fn()=>$login->invoke($app,['idToken'=>'malformed']),401);
+    $GLOBALS['fixtureProviderUnavailable']=true;
+    $reject(fn()=>$login->invoke($app,['idToken'=>$token]),503);
+    $GLOBALS['fixtureProviderUnavailable']=false;
     $database->row['active']=0;
     $reject(fn()=>$login->invoke($app,['idToken'=>$token]),403);
     $database->row['active']=1;

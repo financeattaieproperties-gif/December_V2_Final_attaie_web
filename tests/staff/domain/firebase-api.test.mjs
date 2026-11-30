@@ -47,3 +47,46 @@ test('staff API exchanges password with Firebase and sends only ID token to PHP'
     delete globalThis.__staffTestEnv;
   }
 });
+
+test('staff login retries a temporary verification issue with fresh CSRF and does not retry rejected tokens', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  const browserWindow = new EventTarget();
+  let expiryEvents = 0;
+  browserWindow.addEventListener('staff-session-expired', () => expiryEvents++);
+  globalThis.window = browserWindow;
+  globalThis.__staffTestEnv = { VITE_STAFF_FIREBASE_API_KEY: 'fixture-public-key' };
+  let firebaseCalls = 0;
+  let sessionCalls = 0;
+  let loginCalls = 0;
+  let verificationStatus = 503;
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).startsWith('https://identitytoolkit.googleapis.com/')) {
+      firebaseCalls++;
+      return Response.json({ idToken: 'fixture-token' });
+    }
+    if (String(url).endsWith('/session')) {
+      return Response.json({ data: { csrfToken: 'csrf-' + ++sessionCalls, user: null } });
+    }
+    assert.ok(String(url).endsWith('/auth/login'));
+    assert.equal(options.headers['X-CSRF-Token'], 'csrf-' + sessionCalls);
+    assert.deepEqual(JSON.parse(options.body), { idToken: 'fixture-token' });
+    loginCalls++;
+    if (loginCalls === 2) return Response.json({ data: { csrfToken: 'signed-in', user: { id: 8 } } });
+    return Response.json({ error: { message: 'Fixture verification error' } }, { status: verificationStatus });
+  };
+  try {
+    const api = await loadApi();
+    assert.equal((await api.login('agent@example.test', 'fixture-password')).user.id, 8);
+    assert.deepEqual([firebaseCalls, sessionCalls, loginCalls], [1, 2, 2]);
+    verificationStatus = 401;
+    await assert.rejects(api.login('agent@example.test', 'fixture-password'), { status: 401 });
+    assert.deepEqual([firebaseCalls, sessionCalls, loginCalls], [2, 3, 3]);
+    assert.equal(expiryEvents, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+    delete globalThis.__staffTestEnv;
+  }
+});

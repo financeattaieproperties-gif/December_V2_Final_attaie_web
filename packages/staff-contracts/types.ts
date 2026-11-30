@@ -442,7 +442,7 @@ export interface EngineeringDeliverable {
   projectName: string;
   taskId?: number | null;
   title: string;
-  category:
+  category?:
     | "plan_2d"
     | "furnished_3d"
     | "poster"

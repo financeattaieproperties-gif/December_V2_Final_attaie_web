@@ -10,6 +10,7 @@ final class FirebaseAuthUnavailableException extends FirebaseAuthException {}
  */
 final class FirebaseAuth {
     private const FAILURE_MESSAGE = 'Sign-in could not be verified. Please try again.';
+    private const FUTURE_CLOCK_TOLERANCE_SECONDS = 5;
 
     public function __construct(private string $project, private string $apiKey, private mixed $certificates=null, private mixed $lookup=null) {}
 
@@ -24,11 +25,12 @@ final class FirebaseAuth {
             $claims=json_decode($this->decode($parts[1]),true,32,JSON_THROW_ON_ERROR);
             if (($header['alg']??'')!=='RS256' || !is_string($header['kid']??null)) throw new \RuntimeException('Invalid algorithm.');
             $now=time(); $uid=$claims['sub']??null;
+            $latestTime=$now+self::FUTURE_CLOCK_TOLERANCE_SECONDS;
             if (($claims['aud']??'')!==$this->project || ($claims['iss']??'')!=='https://securetoken.google.com/'.$this->project ||
                 !is_string($uid) || $uid==='' || strlen($uid)>128 || !preg_match('/^[\x21-\x7e]+$/D',$uid) ||
                 !is_int($claims['exp']??null) || $claims['exp']<=$now ||
-                !is_int($claims['iat']??null) || $claims['iat']>$now ||
-                !is_int($claims['auth_time']??null) || $claims['auth_time']>$now) throw new \RuntimeException('Invalid claims.');
+                !is_int($claims['iat']??null) || $claims['iat']>$latestTime ||
+                !is_int($claims['auth_time']??null) || $claims['auth_time']>$latestTime) throw new \RuntimeException('Invalid claims.');
             $signature=$this->decode($parts[2]);
             $certs=$this->provider($this->certificates ?? fn() => $this->http('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'));
             if (!$certs || array_is_list($certs) || array_filter($certs, 'is_string') !== $certs) throw new FirebaseAuthUnavailableException();

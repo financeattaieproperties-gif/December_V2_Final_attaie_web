@@ -126,6 +126,22 @@ const S = {
     gap: 8,
     transition: 'background-color 0.15s, transform 0.1s',
   } as const,
+  googleBtn: {
+    width: '100%',
+    marginTop: '0.75rem',
+    padding: '0.78rem 1rem',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    border: '1px solid var(--admin-control-border)',
+    borderRadius: 10,
+    background: '#FFFFFF',
+    color: 'var(--ap-ink)',
+    fontWeight: 600,
+    fontSize: '0.92rem',
+    cursor: 'pointer',
+  } as const,
   err: {
     background: V1.dangerSoft,
     color: V1.danger,
@@ -392,10 +408,21 @@ export default function Login() {
               </div>
             )}
 
-            <button style={S.btn} disabled={busy}>
+            <button style={S.btn} disabled={busy || googleBusy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
+          {!desktopMode && (
+            <button
+              type="button"
+              style={S.googleBtn}
+              disabled={busy || googleBusy}
+              onClick={handleGoogleSignIn}
+            >
+              <GoogleMark />
+              {googleBusy ? 'Connecting to Google…' : 'Continue with Google'}
+            </button>
+          )}
         </div>
         <footer style={S.footer}>Attaie Properties 2026 - Developed By Mohammad Roheen Ahmadi</footer>
       </div>

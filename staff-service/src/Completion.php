@@ -13,9 +13,17 @@ trait Completion {
     private function moduleWorkspace(string $view): array {
         $role=$this->user['role'];
         if ($role==='admin'||$role==='customer') throw new HttpError(403,'Internal workspace is unavailable.');
-        $required=match($view) {'projects'=>'inventory.read','contracts'=>($role==='ceo'?null:'hr.contracts.manage'),'finance'=>'finance.read','submissions'=>'core.submissions.read',default=>null};
+        $canReadFinance=$role==='manager'||$this->hasPermission('finance.read');
+        $canReadEngineering=in_array($role,['ceo','manager'],true)||$this->hasPermission('engineering.deliverables.submit');
+        $required=match($view) {
+            'projects'=>'inventory.read',
+            'contracts'=>match($role) {'ceo'=>null,'finance_manager'=>'finance.read',default=>'hr.contracts.manage'},
+            'submissions'=>'core.submissions.read',
+            default=>null
+        };
         if ($required) $this->permission($required);
-        if ($view==='deliverables'&&$role!=='ceo'&&!$this->hasPermission('engineering.deliverables.submit')) throw new HttpError(403,'Engineering permission required.');
+        if ($view==='finance'&&!$canReadFinance) throw new HttpError(403,'Finance permission required.');
+        if ($view==='deliverables'&&!$canReadEngineering) throw new HttpError(403,'Engineering permission required.');
         if ($view==='marketing'&&!$this->hasPermission('marketing.submit_property')&&!$this->hasPermission('marketing.edit_and_post')&&!$this->hasPermission('marketing.complete_filming')) throw new HttpError(403,'Marketing permission required.');
         if (!in_array($view,['overview','leaderboard','tasks','team','projects','contracts','finance','marketing','submissions','deliverables'],true)) throw new HttpError(403,'This workspace is unavailable.');
         $data=['leads'=>[],'followups'=>[],'customers'=>[],'tasks'=>[],'assignees'=>[],'branches'=>[],'counts'=>[],'page'=>0,'integration'=>['enabled'=>false,'message'=>'Manual V2 workflows'],'serverTime'=>Domain::iso($this->now)];
@@ -39,7 +47,7 @@ trait Completion {
             if (!$this->isGlobalRole()) { $cWhere[]='project_id IN (SELECT id FROM inv_projects WHERE branch_id=?)'; $cParams[]=$this->requireUserBranchId(); }
             $data['hrContracts']=array_map([$this,'contractDto'],$this->query('SELECT * FROM hr_contracts'.($cWhere?' WHERE '.implode(' AND ',$cWhere):'').' ORDER BY id DESC LIMIT 100',$cParams));
         }
-        if (in_array($view,['overview','finance'],true)&&$this->hasPermission('finance.read')) {
+        if (in_array($view,['overview','finance'],true)&&$canReadFinance) {
             $fWhere=$this->isGlobalRole()?'':' WHERE contract_id IN (SELECT id FROM hr_contracts WHERE project_id IN (SELECT id FROM inv_projects WHERE branch_id=?))';
             $fParams=$this->isGlobalRole()?[]:[$this->requireUserBranchId()];
             $data['financeDeposits']=array_map([$this,'depositDto'],$this->query('SELECT * FROM fin_deposits'.$fWhere.' ORDER BY id DESC LIMIT 100',$fParams));
@@ -49,7 +57,7 @@ trait Completion {
         $data['assignees']=array_map([$this,'publicUser'],$this->query("SELECT u.id,u.name,u.username,u.role,u.active,u.department_code,u.team_leader_id,u.branch_id FROM core_users u WHERE active=1 AND role NOT IN ('customer','admin','finance_assistant')$uWhere ORDER BY name LIMIT 200",$uParams));
         if ($this->hasPermission('core.departments.manage')) $data['departments']=$this->query("SELECT code,name FROM core_departments WHERE code<>'customers'");
         $data['branches']=$this->query("SELECT id,code,name,address,phone,email,active,version FROM core_branches WHERE active=1 ORDER BY id LIMIT 50");
-        if (in_array($view,['overview','deliverables'],true)&&($role==='ceo'||$role==='manager'||$this->hasPermission('engineering.deliverables.submit'))) {
+        if (in_array($view,['overview','deliverables'],true)&&$canReadEngineering) {
             if ($role==='ceo') $eSql='SELECT * FROM eng_deliverables ORDER BY id DESC LIMIT 100';
             elseif ($role==='manager') $eSql='SELECT e.* FROM eng_deliverables e JOIN inv_projects p ON p.id=e.project_id WHERE p.branch_id='.$this->requireUserBranchId().' ORDER BY e.id DESC LIMIT 100';
             else $eSql='SELECT * FROM eng_deliverables WHERE assignee_id='.$this->uid().' ORDER BY id DESC LIMIT 100';

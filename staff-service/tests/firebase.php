@@ -21,6 +21,7 @@ $deny=function(callable $operation, string $expected=FirebaseAuthException::clas
  $expect(false);
 };
 $expect($verifier->verify($token($claims))['uid']==='fixture-agent');
+$expect($verifier->verify($token(array_replace($claims,['iat'=>$now+3,'auth_time'=>$now+3])))['uid']==='fixture-agent');
 foreach(['aud'=>'wrong-project','iss'=>'wrong-issuer','sub'=>'','exp'=>$now-1,'iat'=>$now+500,'auth_time'=>$now+500] as $field=>$value) $deny(fn()=>$verifier->verify($token(array_replace($claims,[$field=>$value]))));
 $deny(fn()=>$verifier->verify($token($claims,'none')));
 $valid=$token($claims); $deny(fn()=>$verifier->verify(substr($valid,0,-8).'tampered'));

@@ -3719,3 +3719,16 @@ html[dir="rtl"] .staff-shell td small {
   gap: .65rem;
   margin-block-start: .85rem;
 }
+
+.staff-skip-link {
+  position: fixed;
+  inset-block-start: .5rem;
+  inset-inline-start: .5rem;
+  z-index: 1000;
+  padding: .6rem .8rem;
+  background: #fff;
+  color: #005e9b;
+  border: 2px solid currentColor;
+  border-radius: .35rem;
+}
+.staff-skip-link:not(:focus) { clip-path: inset(50%); }

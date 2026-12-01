@@ -62,6 +62,7 @@ import {
   generateLeadsPdfDocument,
   isManagerRole,
   summarizeLeadsPipeline,
+  taskState,
 } from "../../../packages/staff-contracts/workflow.mjs";
 import {
   ROLE_DASHBOARD_LAYOUT_MAP,
@@ -450,12 +451,24 @@ function App() {
     const targetView = page === "profile" ? "overview" : page;
     const taskFilter = ["in_progress", "delayed", "overdue", "approval", "completed"].includes(filter) ? filter : "all";
     const taskView = page === "tasks" || page === "team";
-    const cacheQuery = taskView && taskFilter !== "all" ? `${query}\u0000${taskFilter}` : query;
+    const readCachedView = () => {
+      const cached = readOfflineViewData(panelSpec.panelId, targetView, query);
+      if (cached?.data && taskView && taskFilter !== "all") {
+        const snapshot = cached.data as DashboardData;
+        snapshot.tasks = snapshot.tasks.filter((task) => {
+          if (taskFilter === "delayed") return Boolean(task.delayReason);
+          if (taskFilter === "approval") return Boolean(task.proposedDeadlineAt);
+          if (taskFilter === "overdue") return taskState(task, snapshot.serverTime) === "overdue";
+          return task.status === taskFilter;
+        });
+      }
+      return cached;
+    };
     setLoading(true);
     try {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         refreshOutboxCounts(session.user.id);
-        const cached = readOfflineViewData(panelSpec.panelId, targetView, cacheQuery);
+        const cached = readCachedView();
         if (cached?.data && current === generation.current) {
           setData(cached.data as DashboardData);
           setOfflineSavedAt(cached.savedAt);
@@ -477,15 +490,14 @@ function App() {
         setData(result);
         setOfflineSavedAt(null);
         setError("");
-        writeOfflineViewData(panelSpec.panelId, targetView, result, {
-          query: cacheQuery,
-          page: number,
-        });
+        if (!taskView || taskFilter === "all") {
+          writeOfflineViewData(panelSpec.panelId, targetView, result, { query, page: number });
+        }
       }
     } catch (e) {
       if (isNetworkOfflineError(e)) {
         refreshOutboxCounts(session.user.id);
-        const cached = readOfflineViewData(panelSpec.panelId, targetView, cacheQuery);
+        const cached = readCachedView();
         if (cached?.data && current === generation.current) {
           setData(cached.data as DashboardData);
           setOfflineSavedAt(cached.savedAt);
@@ -987,24 +999,24 @@ function App() {
   }[] = [
     {
       id: "command",
-      label: "Command",
+      label: "Overview",
       shortTag: "Core",
       icon: LayoutGrid,
-      pages: ["overview", "projects"],
+      pages: ["overview"],
     },
     {
       id: "sales",
-      label: "Sales & Client CRM",
+      label: "Customers & Sales",
       shortTag: "CRM",
       icon: Briefcase,
       pages: ["leaderboard", "followups", "customers", "leads"],
     },
     {
       id: "operations",
-      label: "Operations & Finance",
+      label: "Projects & Operations",
       shortTag: "Ops",
       icon: Layers,
-      pages: ["contracts", "finance", "marketing", "deliverables", "submissions"],
+      pages: ["projects", "contracts", "finance", "marketing", "deliverables", "submissions", "vault"],
     },
     {
       id: "tasks",
@@ -1043,6 +1055,7 @@ function App() {
       data-sidebar-mode={isCompact ? "compact" : "expanded"}
       data-panel-id={panelSpec.panelId}
     >
+      <a className="staff-skip-link" href="#staff-workspace" onClick={(event) => { event.preventDefault(); workspaceRef.current?.focus(); }}>{t("Skip to workspace")}</a>
       {menu && (
         <button
           className="nav-shade"
@@ -1480,7 +1493,7 @@ function App() {
             </span>
           </div>
         </header>
-        <main className="content" ref={workspaceRef}>
+        <main className="content" id="staff-workspace" ref={workspaceRef} tabIndex={-1}>
           <div className="page-heading" data-ap-motion>
             <div>
               <h1>{t(headings[page][0])}</h1>

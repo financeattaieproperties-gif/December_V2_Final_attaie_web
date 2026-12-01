@@ -657,6 +657,15 @@ export function CrmRecordsWorkspace({
               text={t("Record your first call to create a lead.")}
             />
           ))}
+        {(page === "tasks" || page === "team") && (
+          <div className="filter-bar" aria-label={t("Task filters")}>
+            {[["all", "All"], ["in_progress", "In progress"], ["delayed", "Delayed"], ["overdue", "Overdue"], ["approval", "Pending deadline requests"], ["completed", "Completed"]].map(([id, label]) => (
+              <button key={id} aria-pressed={filter === id} className={filter === id ? "active" : ""} onClick={() => { setNumber(0); setFilter(id); }}>
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        )}
         {(page === "tasks" || page === "team") &&
           (data?.tasks.length ? (
             <div className="task-list">
@@ -684,7 +693,16 @@ export function CrmRecordsWorkspace({
                       </small>
                     </span>
                     {badge(task.priority)}
-                    {badge(taskState(task, data.serverTime))}
+                    <span className="management-task-progress">
+                      {task.progress == null ? t("Progress pending") : (
+                        <><progress value={task.progress} max={100} aria-label={t("Progress")} /><span>{task.progress}%</span></>
+                      )}
+                    </span>
+                    <span className="management-task-flags">
+                      {badge(task.status)}
+                      {task.delayReason && <span className="management-task-flag">{t("Delayed")}</span>}
+                      {taskState(task, data.serverTime) === "overdue" && badge("overdue")}
+                    </span>
                     <ArrowUpRight size={17} />
                   </button>
                 );

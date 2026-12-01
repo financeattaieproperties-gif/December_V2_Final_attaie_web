@@ -16,6 +16,8 @@ import type {
   Session,
   StaffUser,
   SubmissionPost,
+  TaskEvent,
+  TaskUpdate,
 } from "../../../packages/staff-contracts/types";
 
 import { resolveStaffApiEndpoint } from "../../../packages/staff-contracts/role-preference.mjs";
@@ -164,6 +166,9 @@ export const api = {
     request("tasks", "POST", body, key),
   taskStatus: (id: number, status: string, version: number, key?: string) =>
     request(`tasks/${id}`, "PATCH", { status, version }, key),
+  taskHistory: (id: number) => request<TaskEvent[]>(`tasks/${id}`),
+  updateTask: (id: number, body: TaskUpdate, key: string) =>
+    request(`tasks/${id}`, "PATCH", body, key),
   staff: () => request<Session["user"][]>("staff"),
   createDepartment: (body: { code: string; name: string }) =>
     request("departments", "POST", body),

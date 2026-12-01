@@ -31,9 +31,15 @@ trait Completion {
             $data['leaderboard']=$this->weeklyLeaderboardRows();
         }
         if (in_array($view,['overview','tasks','team'],true)) {
-            $this->permission('core.tasks.read_own'); $scope='t.assignee_id=?'; $params=[$this->uid()];
-            if ($view==='team') { $this->permission('core.tasks.assign'); $scope='t.assigned_by=?'; }
-            $data['tasks']=array_map([$this,'taskDto'],$this->query("SELECT t.*,u.name AS assigned_by_name,ua.name AS assignee_name FROM core_management_tasks t JOIN core_users u ON u.id=t.assigned_by LEFT JOIN core_users ua ON ua.id=t.assignee_id WHERE $scope ORDER BY t.id DESC LIMIT 100",$params));
+            $this->permission('core.tasks.read_own');
+            if ($view==='team') $this->permission('core.tasks.assign');
+            $page=max(0,min(10000,(int)($_GET['page'] ?? 0)));
+            $offset=$page*25;
+            $search=trim((string)($_GET['q'] ?? ''));
+            if (strlen($search)>160) throw new InvalidArgumentException('Search is too long.');
+            $like=str_replace(['!','%','_'],['!!','!%','!_'],$search).'%';
+            $data['page']=$page;
+            $data['tasks']=array_map([$this,'taskDto'],$this->taskRows($view,$like,$offset));
         }
         if ($this->hasPermission('inventory.read') && in_array($view,['overview','tasks','team','projects','contracts','finance','deliverables'],true)) {
             $scope='1=1'; $params=[];
@@ -76,6 +82,7 @@ trait Completion {
             $hrParams=$role==='ceo'?[]:[$this->requireUserBranchId()];
             $data['hrWorkItems']=array_map(fn($r)=>['id'=>(int)$r['id'],'dealSerial'=>$r['deal_serial'],'leadId'=>(int)$r['lead_id'],'customerName'=>$r['customer_name'],'phone'=>$r['phone'],'projectId'=>(int)$r['project_id'],'projectCode'=>$r['code'],'projectName'=>$r['name'],'apartmentId'=>(int)$r['apartment_id'],'apartmentNumber'=>$r['unit_number'],'agreedAmount'=>(float)$r['agreed_amount'],'currency'=>$r['currency'],'salesAgentName'=>$r['sales_agent_name'],'buyerPhotoUrl'=>$r['buyer_photo_url'],'tazkiraPhotoUrl'=>$r['tazkira_photo_url'],'status'=>$r['hr_status'],'createdAt'=>Domain::iso($r['closed_at'])],$this->query("SELECT h.*,l.customer_name,l.phone,p.code,p.name,a.unit_number,u.name AS sales_agent_name FROM crm_deal_handoffs h JOIN cc_leads l ON l.id=h.lead_id JOIN inv_projects p ON p.id=h.project_id JOIN inv_apartments a ON a.id=h.apartment_id JOIN core_users u ON u.id=h.sales_agent_id WHERE $hrWhere ORDER BY h.id DESC LIMIT 100",$hrParams));
         }
+        if ($view==='overview' && $this->isGlobalRole()) $data['ceoBusiness']=$this->ceoBusinessOverview();
         return $data;
     }
     private function submissionList(): array {

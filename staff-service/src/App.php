@@ -123,6 +123,7 @@ final class App {
         if ($customerReview !== null) return $customerReview;
         if ($method === 'GET') {
             if (preg_match('#^files/([a-f0-9]{32})$#D',$route,$m)) $this->downloadPrivate($m[1]);
+            if (preg_match('#^tasks/(\d+)$#D',$route,$m)) return $this->taskHistory((int)$m[1]);
             if ($route === 'dashboard') return $this->workspace();
             if (preg_match('#^leads/(\d+)$#', $route, $m)) return $this->leadDetails((int)$m[1]);
             if ($route === 'staff') { $this->permission('core.staff.manage'); return $this->query("SELECT id,name,username,role,department_code,team_leader_id,branch_id,active FROM core_users WHERE role <> 'customer' ORDER BY id LIMIT 200"); }
@@ -194,7 +195,7 @@ final class App {
         $page=max(0,min(10000,(int)($_GET['page'] ?? 0))); $offset=$page*25;
         $like=str_replace(['!','%','_'],['!!','!%','!_'],$search).'%';
         $bucket=$_GET['bucket'] ?? 'all';
-        if (!in_array($bucket,['all','today','due','upcoming','overtime','completed'],true)) throw new InvalidArgumentException('Unknown follow-up filter.');
+        if ($view==='followups' && !in_array($bucket,['all','today','due','upcoming','overtime','completed'],true)) throw new InvalidArgumentException('Unknown follow-up filter.');
         $bucketSql=''; $bucketParams=[];
         if ($bucket==='today') { $start=(new \DateTimeImmutable('today',new \DateTimeZone('Asia/Kabul')))->setTimezone(new \DateTimeZone('UTC')); $bucketSql=' AND f.completed_at IS NULL AND f.scheduled_at>=? AND f.scheduled_at<?'; $bucketParams=[$start->format('Y-m-d H:i:s'),$start->modify('+1 day')->format('Y-m-d H:i:s')]; }
         elseif ($bucket==='completed') $bucketSql=' AND f.completed_at IS NOT NULL';
@@ -210,8 +211,7 @@ final class App {
         $base="SELECT f.*,l.serial,l.customer_name,l.phone,l.requirements FROM cc_followup_tasks f JOIN cc_leads l ON l.id=f.lead_id WHERE $mine";
         $followups=in_array($view,['overview','leaderboard','followups'],true) ? $this->query($base.$bucketSql." AND (l.customer_name LIKE ? ESCAPE '!' OR l.serial LIKE ? ESCAPE '!') ORDER BY f.completed_at IS NOT NULL, f.scheduled_at,f.id LIMIT 25 OFFSET $offset",[...$bucketParams,$like,$like]) : [];
         $leads=in_array($view,['overview','leaderboard','leads'],true) ? $this->query("SELECT l.* FROM cc_leads l WHERE $access AND (l.customer_name LIKE ? ESCAPE '!' OR l.serial LIKE ? ESCAPE '!' OR l.phone LIKE ? ESCAPE '!') ORDER BY l.id DESC LIMIT 25 OFFSET $offset",[$like,$like,$like]) : [];
-        $taskScope=$view==='team' ? ($this->isManager() ? ($this->isGlobalRole() ? '1=1' : 't.branch_id='.$this->requireUserBranchId()) : 't.assigned_by='.$this->uid()) : 't.assignee_id='.$this->uid();
-        $tasks=in_array($view,['overview','tasks','team'],true) && $this->hasPermission('core.tasks.read_own') ? $this->query("SELECT t.*,u.name AS assigned_by_name,ua.name AS assignee_name FROM core_management_tasks t JOIN core_users u ON u.id=t.assigned_by LEFT JOIN core_users ua ON ua.id=t.assignee_id WHERE $taskScope AND t.title LIKE ? ESCAPE '!' ORDER BY t.completed_at IS NOT NULL,t.deadline_at,t.id LIMIT 25 OFFSET $offset",[$like]) : [];
+        $tasks=in_array($view,['overview','tasks','team'],true) && $this->hasPermission('core.tasks.read_own') ? $this->taskRows($view,$like,$offset) : [];
         $customers=$view==='customers' ? $this->query("SELECT c.id,c.name,c.phone,COUNT(l.id) AS lead_count,MAX(l.id) AS latest_lead_id FROM cc_customers c JOIN cc_leads l ON l.customer_id=c.id WHERE $access AND (c.name LIKE ? ESCAPE '!' OR c.phone LIKE ? ESCAPE '!') GROUP BY c.id,c.name,c.phone ORDER BY c.id DESC LIMIT 25 OFFSET $offset",[$like,$like]) : [];
         $recentMap=[]; if ($customers) { $ids=array_column($customers,'latest_lead_id'); foreach($this->query('SELECT id,requirements FROM cc_leads WHERE id IN ('.implode(',',array_fill(0,count($ids),'?')).')',$ids) as $row) $recentMap[$row['id']]=$row['requirements']; }
         foreach($customers as &$customer) { $customer=['id'=>(int)$customer['id'],'name'=>$customer['name'],'phone'=>$customer['phone'],'requirements'=>$recentMap[$customer['latest_lead_id']] ?? '','leadCount'=>(int)$customer['lead_count']]; } unset($customer);
@@ -261,6 +261,7 @@ final class App {
                 'resolutionNote' => $r['manager_note'] ?? null,
             ], $this->query("SELECT r.*, u.name AS requesting_agent_name FROM crm_customer_review_requests r JOIN core_users u ON u.id = r.requesting_agent_id JOIN cc_customers c ON c.id = r.customer_id WHERE 1=1 $cWhere ORDER BY r.id DESC LIMIT 50"));
         }
+        if ($view==='overview' && $this->isGlobalRole()) $out['ceoBusiness']=$this->ceoBusinessOverview();
         return $out;
     }
     private function leadDetails(int $id): array {
@@ -347,21 +348,126 @@ final class App {
         $branchId=(int)($assignee['branch_id'] ?? 0) ?: $this->userBranchId() ?: $projectBranchId;
         if (!$branchId && $this->isGlobalRole()) $branchId=(int)($this->one('SELECT id FROM core_branches WHERE active=1 ORDER BY id LIMIT 1')['id'] ?? 0);
         if (!$branchId) throw new HttpError(503,'Staff branch mapping requires review.');
-        $this->execute('INSERT INTO core_management_tasks(branch_id,title,instructions,priority,assignee_id,assigned_by,deadline_at) VALUES (?,?,?,?,?,?,?)',[$branchId,$title,$instructions,$body['priority'],$assignee['id'],$this->uid(),$deadline]);
+        $this->execute('INSERT INTO core_management_tasks(branch_id,title,instructions,priority,assignee_id,assigned_by,deadline_at,original_deadline_at,progress) VALUES (?,?,?,?,?,?,?,?,0)',[$branchId,$title,$instructions,$body['priority'],$assignee['id'],$this->uid(),$deadline,$deadline]);
         $id=(int)$this->db->lastInsertId();
         $auditDetails=['assigneeId'=>(int)$assignee['id']];
         if ($projectId !== null && $projectId > 0) $auditDetails['projectId']=$projectId;
         $this->audit('task.assigned',$id,json_encode($auditDetails)); return ['id'=>$id];
     }
+    private function taskRows(string $view,string $like,int $offset): array {
+        [$scope,$params]=$this->taskScope($view==='team');
+        $bucket=in_array($view,['tasks','team'],true) ? ($_GET['bucket'] ?? 'all') : 'all';
+        $open="t.status IN ('todo','in_progress')";
+        $filter=match($bucket) {
+            'all'=>'1=1',
+            'delayed'=>"$open AND t.delay_reason IS NOT NULL",
+            'approval'=>"$open AND t.proposed_deadline_at IS NOT NULL",
+            'overdue'=>"$open AND t.deadline_at<?",
+            'in_progress'=>"t.status='in_progress'",
+            'completed'=>"t.status='completed'",
+            default=>throw new InvalidArgumentException('Unknown task filter.')
+        };
+        if ($bucket==='overdue') $params[]=$this->now;
+        return $this->query("SELECT t.*,u.name AS assigned_by_name,ua.name AS assignee_name FROM core_management_tasks t JOIN core_users u ON u.id=t.assigned_by LEFT JOIN core_users ua ON ua.id=t.assignee_id WHERE $scope AND $filter AND t.title LIKE ? ESCAPE '!' ORDER BY t.status IN ('completed','cancelled'),t.deadline_at,t.id LIMIT 25 OFFSET $offset",[...$params,$like]);
+    }
+    private function ceoBusinessOverview(): array {
+        $revenue=$this->query("SELECT p.branch_id,d.currency,SUM(d.amount) AS amount FROM fin_deposits d JOIN hr_contracts c ON c.id=d.contract_id JOIN inv_projects p ON p.id=c.project_id WHERE d.status='posted' GROUP BY p.branch_id,d.currency");
+        $pipeline=$this->query("SELECT branch_id,status,COUNT(*) AS total FROM cc_leads GROUP BY branch_id,status");
+        $requests=$this->query("SELECT branch_id,SUM(proposed_deadline_at IS NOT NULL) AS approvals,SUM(delay_reason IS NOT NULL) AS delayed,SUM(deadline_at<?) AS overdue FROM core_management_tasks WHERE status IN ('todo','in_progress') GROUP BY branch_id",[$this->now]);
+        $branches=$this->query('SELECT id,name FROM core_branches ORDER BY name');
+        return compact('revenue','pipeline','requests','branches');
+    }
+    private function taskScope(bool $team): array {
+        if (!$team) return ['t.assignee_id=?',[$this->uid()]];
+        if ($this->isGlobalRole()) return ['1=1',[]];
+        if ($this->user['role']==='manager') return ['t.branch_id=?',[$this->requireUserBranchId()]];
+        return ['t.assigned_by=?',[$this->uid()]];
+    }
+    private function taskHistory(int $id): array {
+        $this->permission('core.tasks.read_own');
+        [$scope,$params]=$this->hasPermission('core.tasks.assign') ? $this->taskScope(true) : $this->taskScope(false);
+        if (!$this->one("SELECT id FROM core_management_tasks t WHERE t.id=? AND (t.assignee_id=? OR $scope)",[$id,$this->uid(),...$params])) {
+            throw new HttpError(404,'Task not found.');
+        }
+        return array_map(static function(array $row): array {
+            return ['id'=>(int)$row['id'],'action'=>$row['action'],'actor'=>$row['name'],
+                'at'=>Domain::iso($row['created_at']),'details'=>json_decode($row['details'],true) ?: new \stdClass()];
+        },$this->query("SELECT e.id,e.action,e.created_at,e.details,u.name FROM core_audit_events e JOIN core_users u ON u.id=e.actor_id WHERE e.target_id=? AND e.action IN ('task.assigned','task.in_progress','task.completed','task.update','task.delay','task.resume','task.approve','task.reject') ORDER BY e.id DESC LIMIT 100",[$id]));
+    }
     private function updateTask(int $id,array $body): array {
         $this->permission('core.tasks.read_own');
-        $task=$this->one('SELECT * FROM core_management_tasks WHERE id=? AND assignee_id=? FOR UPDATE',[$id,$this->uid()]);
-        if (!$task) throw new HttpError(404,'Task not found.'); $this->version($task,$body);
-        if (in_array($task['status'],['completed','cancelled'],true)) throw new HttpError(409,'This task is already completed.');
-        if (!in_array($body['status'] ?? '',['in_progress','completed'],true)) throw new InvalidArgumentException('Choose In progress or Completed.');
-        if (array_diff(array_keys($body),['version','status'])) throw new InvalidArgumentException('Task assignment fields cannot be changed here.');
-        $this->execute('UPDATE core_management_tasks SET status=?,completed_at=?,version=version+1 WHERE id=?',[$body['status'],$body['status']==='completed' ? $this->now : null,$id]);
-        $this->audit('task.'.$body['status'],$id); return ['success'=>true];
+        $action=$body['action'] ?? $body['status'] ?? '';
+        $decision=in_array($action,['approve','reject'],true);
+        if ($decision) {
+            $this->permission('core.tasks.assign');
+            if (!in_array($this->user['role'],['ceo','manager'],true)) throw new HttpError(403,'Management permission is required.');
+        }
+        [$scope,$params]=$this->taskScope($decision);
+        $task=$this->one("SELECT t.* FROM core_management_tasks t WHERE t.id=? AND $scope FOR UPDATE",[$id,...$params]);
+        if (!$task) throw new HttpError(404,'Task not found.');
+        $this->version($task,$body);
+        if (in_array($task['status'],['completed','cancelled'],true)) throw new HttpError(409,'This task is closed.');
+        if (array_diff(array_keys($body),['version','action','status','progress','comment','reason','proposedDeadlineAt'])) throw new InvalidArgumentException('Unknown task update field.');
+
+        $status=$task['status'];
+        $progress=$task['progress'] === null ? null : (int)$task['progress'];
+        $deadline=$task['deadline_at'];
+        $proposed=$task['proposed_deadline_at'];
+        $delay=$task['delay_reason'];
+        $completed=null;
+        $details=[];
+        switch ($action) {
+            case 'update':
+                $comment=array_key_exists('comment',$body) ? Domain::text($body['comment'],2000) : null;
+                $next=$body['progress'] ?? $progress;
+                if (array_key_exists('progress',$body) && (!is_int($body['progress']) || $next<0 || $next>99)) throw new InvalidArgumentException('Enter progress between 0 and 99.');
+                if ($next===$progress && $comment===null) throw new InvalidArgumentException('Enter an update.');
+                if ($progress!==null && $next<$progress && $comment===null) throw new InvalidArgumentException('Explain why progress decreased.');
+                if ($comment!==null) $details['comment']=$comment;
+                if ($next!==$progress) $details+=['oldProgress'=>$progress,'progress'=>$next];
+                $progress=$next;
+                if ($progress>0) $status='in_progress';
+                break;
+            case 'delay':
+                $delay=Domain::text($body['reason']??null,2000);
+                $details['reason']=$delay;
+                if (isset($body['proposedDeadlineAt'])) {
+                    $proposed=Domain::future($body['proposedDeadlineAt']);
+                    if ($proposed===$deadline) throw new InvalidArgumentException('Choose a different deadline.');
+                    $details['proposedDeadlineAt']=Domain::iso($proposed);
+                }
+                break;
+            case 'resume':
+                if ($delay===null) throw new HttpError(409,'This task has no active delay.');
+                $delay=null;
+                $status='in_progress';
+                break;
+            case 'approve':
+            case 'reject':
+                if ($proposed===null) throw new HttpError(409,'No deadline change is pending.');
+                $details=['oldDeadlineAt'=>Domain::iso($deadline),'proposedDeadlineAt'=>Domain::iso($proposed)];
+                if ($action==='approve') $deadline=Domain::future(Domain::iso($proposed));
+                else $details['reason']=Domain::text($body['reason']??null,2000);
+                $proposed=null;
+                break;
+            case 'in_progress':
+                if ($status!=='todo') throw new HttpError(409,'This task has already started.');
+                $status='in_progress';
+                break;
+            case 'completed':
+                if ($proposed!==null) $details['closedRequestAt']=Domain::iso($proposed);
+                $status='completed';
+                $progress=100;
+                $completed=$this->now;
+                $delay=$proposed=null;
+                break;
+            default:
+                throw new InvalidArgumentException('Choose a task action.');
+        }
+        $this->execute('UPDATE core_management_tasks SET status=?,progress=?,completed_at=?,delay_reason=?,deadline_at=?,proposed_deadline_at=?,version=version+1 WHERE id=?',
+            [$status,$progress,$completed,$delay,$deadline,$proposed,$id]);
+        $this->audit('task.'.$action,$id,json_encode($details,JSON_THROW_ON_ERROR));
+        return ['success'=>true];
     }
     private function createDepartment(array $body): array {
         $this->permission('core.departments.manage');
@@ -475,7 +581,7 @@ final class App {
     private function publicUser(array $row): array { return ['id'=>(int)$row['id'],'name'=>$row['name'],'role'=>$row['role'],'username'=>$row['username'] ?? '','departmentCode'=>$row['department_code']??null,'teamLeaderId'=>empty($row['team_leader_id'])?null:(int)$row['team_leader_id'],'branchId'=>empty($row['branch_id'])?null:(int)$row['branch_id'],'photoUrl'=>$row['photo_url']??null,'active'=>(bool)($row['active'] ?? 1)]; }
     private function leadDto(array $r): array { return ['property'=>!empty($r['property_kind']) && !empty($r['property_id']) ? ['kind'=>$r['property_kind'],'id'=>(int)$r['property_id']] : null,'projectId'=>empty($r['project_id']) ? null : (int)$r['project_id'],'apartmentId'=>empty($r['apartment_id']) ? null : (int)$r['apartment_id'],'id'=>(int)$r['id'],'serial'=>$r['serial'],'customerId'=>$r['customer_id']===null ? null : (int)$r['customer_id'],'customerName'=>$r['customer_name'],'phone'=>$r['phone'],'requirements'=>$r['requirements'],'status'=>$r['status'],'originAgentId'=>(int)$r['origin_agent_id'],'assigneeId'=>(int)$r['assignee_id'],'callAt'=>Domain::iso($r['call_at']),'source'=>$r['source'],'version'=>(int)$r['version']]; }
     private function followupDto(array $r): array { return ['id'=>(int)$r['id'],'leadId'=>(int)$r['lead_id'],'serial'=>$r['serial'],'customerName'=>$r['customer_name'],'phone'=>$r['phone'],'requirements'=>$r['requirements'],'assigneeId'=>(int)$r['assignee_id'],'scheduledAt'=>Domain::iso($r['scheduled_at']),'completedAt'=>Domain::iso($r['completed_at']),'outcome'=>$r['outcome'] ?? null,'notes'=>$r['notes'],'version'=>(int)$r['version']]; }
-    private function taskDto(array $r): array { return ['id'=>(int)$r['id'],'title'=>$r['title'],'instructions'=>$r['instructions'],'priority'=>$r['priority'],'assigneeId'=>(int)$r['assignee_id'],'assigneeName'=>$r['assignee_name'] ?? null,'assignedBy'=>$r['assigned_by_name'],'deadlineAt'=>Domain::iso($r['deadline_at']),'status'=>$r['status'],'completedAt'=>Domain::iso($r['completed_at']),'version'=>(int)$r['version']]; }
+    private function taskDto(array $r): array { return ['id'=>(int)$r['id'],'title'=>$r['title'],'instructions'=>$r['instructions'],'priority'=>$r['priority'],'assigneeId'=>(int)$r['assignee_id'],'assigneeName'=>$r['assignee_name'] ?? null,'assignedBy'=>$r['assigned_by_name'],'deadlineAt'=>Domain::iso($r['deadline_at']),'originalDeadlineAt'=>Domain::iso($r['original_deadline_at']),'proposedDeadlineAt'=>Domain::iso($r['proposed_deadline_at']),'progress'=>$r['progress']===null ? null : (int)$r['progress'],'delayReason'=>$r['delay_reason'],'status'=>$r['status'],'completedAt'=>Domain::iso($r['completed_at']),'version'=>(int)$r['version']]; }
     private function query(string $sql,array $params=[]): array { $s=$this->db->prepare($sql); $s->execute($params); return $s->fetchAll(); }
     private function one(string $sql,array $params=[]): ?array { return $this->query($sql,$params)[0] ?? null; }
     private function execute(string $sql,array $params=[]): void { $s=$this->db->prepare($sql); $s->execute($params); }

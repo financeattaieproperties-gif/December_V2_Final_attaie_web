@@ -448,11 +448,14 @@ function App() {
       return;
     }
     const targetView = page === "profile" ? "overview" : page;
+    const taskFilter = ["in_progress", "delayed", "overdue", "approval", "completed"].includes(filter) ? filter : "all";
+    const taskView = page === "tasks" || page === "team";
+    const cacheQuery = taskView && taskFilter !== "all" ? `${query}\u0000${taskFilter}` : query;
     setLoading(true);
     try {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         refreshOutboxCounts(session.user.id);
-        const cached = readOfflineViewData(panelSpec.panelId, targetView, query);
+        const cached = readOfflineViewData(panelSpec.panelId, targetView, cacheQuery);
         if (cached?.data && current === generation.current) {
           setData(cached.data as DashboardData);
           setOfflineSavedAt(cached.savedAt);
@@ -468,21 +471,21 @@ function App() {
         targetView,
         query,
         number,
-        page === "followups" ? filter : "all",
+        page === "followups" ? filter : taskView ? taskFilter : "all",
       );
       if (current === generation.current) {
         setData(result);
         setOfflineSavedAt(null);
         setError("");
         writeOfflineViewData(panelSpec.panelId, targetView, result, {
-          query,
+          query: cacheQuery,
           page: number,
         });
       }
     } catch (e) {
       if (isNetworkOfflineError(e)) {
         refreshOutboxCounts(session.user.id);
-        const cached = readOfflineViewData(panelSpec.panelId, targetView, query);
+        const cached = readOfflineViewData(panelSpec.panelId, targetView, cacheQuery);
         if (cached?.data && current === generation.current) {
           setData(cached.data as DashboardData);
           setOfflineSavedAt(cached.savedAt);

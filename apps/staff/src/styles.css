@@ -3656,3 +3656,66 @@ html[dir="rtl"] .staff-shell td small {
   color: var(--ap-muted);
   line-height: 1.6;
 }
+
+.management-task-progress,
+.management-task-actions,
+.management-task-flags {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.management-task-progress progress {
+  inline-size: clamp(4rem, 14vw, 9rem);
+  block-size: .65rem;
+  accent-color: var(--ap-primary, #0072bc);
+}
+.management-task-progress span { font-variant-numeric: tabular-nums; }
+.management-task-flag {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: .15rem .55rem;
+}
+.management-task-timeline {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.management-task-timeline li {
+  padding: .65rem .8rem;
+  border-inline-start: 2px solid var(--ap-primary, #0072bc);
+}
+@media (max-width: 760px) {
+  .task-row:has(.management-task-progress) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .task-row:has(.management-task-progress) > .badge { margin-inline-start: 0; }
+  .task-row:has(.management-task-progress) > svg { display: none; }
+  .task-row .management-task-progress,
+  .task-row .management-task-flags { grid-column: 2 / -1; }
+}
+
+.ceo-business-summary { margin-block-end: 1rem; }
+.ceo-business-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .85rem;
+}
+.ceo-business-grid > section {
+  padding: .85rem;
+  border: 1px solid var(--ap-border, #e2e8f0);
+  border-radius: .65rem;
+}
+.ceo-business-grid dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.ceo-business-grid dd { margin-inline-start: 0; }
+.ceo-business-alerts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-block-start: .85rem;
+}

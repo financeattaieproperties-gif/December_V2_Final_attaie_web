@@ -19,9 +19,12 @@ import type {
   Session,
   StaffUser,
   SubmissionPost,
+  TaskEvent,
+  TaskUpdate,
 } from "../../../packages/staff-contracts/types";
 import {
   advanceMarketingProduction,
+  taskState,
   canAssignTask,
   canViewLead,
   createLeadStageSerial,
@@ -41,6 +44,7 @@ import {
 const iso = (hours: number) =>
   new Date(Date.now() + hours * 3600000).toISOString();
 let next = 200;
+const taskEvents = new Map<number, TaskEvent[]>();
 const contractAmendmentHistory = new Map<number, HrContract[]>();
 
 export const INITIAL_DEPARTMENTS: Department[] = [
@@ -352,6 +356,7 @@ let data: DashboardData = {
       assignedBy: "Attaie Management",
       deadlineAt: iso(4),
       status: "todo",
+      progress: 0,
       version: 1,
     },
     {
@@ -424,11 +429,33 @@ export function previewClient(management: boolean, initialRoleOverride?: Role) {
     async session() {
       return { user: activeUser, csrfToken: "preview-csrf", serverTime: iso(0) } as Session;
     },
-    async load(_view: string, q = "", page = 0) {
+    async load(_view: string, q = "", page = 0, bucket = "all") {
       const search = q.toLowerCase();
       const result = structuredClone(data);
       result.serverTime = iso(0);
       result.page = page;
+      if (_view === "overview" && activeUser.role === "ceo") {
+        const branches = [...new Map(data.assignees.flatMap((user) =>
+          user.branchId && user.branchName ? [[user.branchId, { id: user.branchId, name: user.branchName }] as const] : [],
+        )).values()];
+        result.ceoBusiness = {
+          branches,
+          revenue: [],
+          pipeline: [],
+          requests: branches.map(({ id }) => {
+            const open = data.tasks.filter((task) =>
+              !["completed", "cancelled"].includes(task.status) &&
+              data.assignees.find((user) => user.id === task.assigneeId)?.branchId === id);
+            return {
+              branch_id: id,
+              approvals: open.filter((task) => task.proposedDeadlineAt).length,
+              delayed: open.filter((task) => task.delayReason).length,
+              overdue: open.filter((task) => taskState(task, result.serverTime) === "overdue").length,
+            };
+          }),
+        };
+      }
+
 
       const teamAgentIds =
         activeUser.role === "sales_leader"
@@ -475,10 +502,15 @@ export function previewClient(management: boolean, initialRoleOverride?: Role) {
       result.tasks = result.tasks
         .filter(
           (t) =>
-            (isManagerRole(activeUser.role) ||
-              activeUser.role === "manager" ||
-              t.assigneeId === activeUser.id ||
-              (_view === "team" && t.assignedBy === activeUser.name)) &&
+            (_view === "team"
+              ? activeUser.role === "ceo" || (activeUser.role === "manager"
+                ? data.assignees.find((user) => user.id === t.assigneeId)?.branchId === activeUser.branchId
+                : t.assignedBy === activeUser.name)
+              : t.assigneeId === activeUser.id) &&
+            (bucket === "all" || (_view !== "tasks" && _view !== "team") ||
+              (bucket === "delayed" ? Boolean(t.delayReason) :
+                bucket === "overdue" ? taskState(t, result.serverTime) === "overdue" :
+                bucket === "approval" ? Boolean(t.proposedDeadlineAt) : t.status === bucket)) &&
             t.title.toLowerCase().includes(search),
         )
         .slice(page * 25, (page + 1) * 25);
@@ -712,9 +744,52 @@ export function previewClient(management: boolean, initialRoleOverride?: Role) {
       });
       return { id: next };
     },
+    async taskHistory(id: number) {
+      return structuredClone(taskEvents.get(id) ?? []);
+    },
+    async updateTask(id: number, body: TaskUpdate, _key: string) {
+      const task = data.tasks.find((item) => item.id === id);
+      if (!task || task.version !== body.version) throw new Error("Refresh and try again.");
+      const details: TaskEvent["details"] = {};
+      switch (body.action) {
+        case "update":
+          if (body.progress !== undefined) {
+            task.progress = details.progress = body.progress;
+            if (body.progress > 0) task.status = "in_progress";
+          }
+          details.comment = body.comment;
+          break;
+        case "delay":
+          if (!body.reason?.trim()) throw new Error("Enter a delay reason.");
+          task.delayReason = details.reason = body.reason;
+          if (body.proposedDeadlineAt) task.proposedDeadlineAt = details.proposedDeadlineAt = body.proposedDeadlineAt;
+          break;
+        case "resume":
+          task.delayReason = null;
+          task.status = "in_progress";
+          break;
+        case "approve":
+          if (!task.proposedDeadlineAt) throw new Error("No deadline change is pending.");
+          task.originalDeadlineAt ??= task.deadlineAt;
+          task.deadlineAt = details.proposedDeadlineAt = task.proposedDeadlineAt;
+          task.proposedDeadlineAt = null;
+          break;
+        case "reject":
+          details.reason = body.reason;
+          task.proposedDeadlineAt = null;
+          break;
+      }
+      task.version++;
+      taskEvents.set(id, [{ id: ++next, actor: activeUser.name, action: `task.${body.action}`, at: iso(0), details }, ...(taskEvents.get(id) ?? [])]);
+      return { success: true };
+    },
     async taskStatus(id: number, status: string, _version: number) {
       const task = data.tasks.find((t) => t.id === id)!;
       task.status = status as typeof task.status;
+      if (status === "completed") {
+        task.progress = 100;
+        task.delayReason = task.proposedDeadlineAt = null;
+      }
       task.version++;
       return { success: true };
     },

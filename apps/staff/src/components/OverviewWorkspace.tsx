@@ -19,6 +19,7 @@ import type { ModalState, Page, Translate } from "../staffConfig";
 import { AgentConversionChart } from "./AgentConversionChart";
 import { LeadConversionFunnelChart } from "./LeadConversionFunnelChart";
 import { OverviewAnalyticsStrip } from "./OverviewAnalyticsStrip";
+import { CeoBusinessSummary } from "./CeoBusinessSummary";
 import { Empty } from "./StaffUiPrimitives";
 
 export function OverviewWorkspace({
@@ -50,6 +51,14 @@ export function OverviewWorkspace({
 }) {
   return (
     <>
+      {activeRole === "ceo" && (
+        <CeoBusinessSummary
+          data={data?.ceoBusiness}
+          language={language}
+          t={t}
+          openTasks={(filter) => { setFilter(filter); navigate("team"); }}
+        />
+      )}
       <div className="stats-grid">
         {[
           {

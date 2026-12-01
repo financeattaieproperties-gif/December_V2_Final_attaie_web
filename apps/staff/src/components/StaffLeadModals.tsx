@@ -7,6 +7,8 @@ import type {
   Lead,
   ManagementTask,
   StaffUser,
+  TaskEvent,
+  TaskUpdate,
 } from "../../../../packages/staff-contracts/types";
 import { canAssignTask, taskState } from "../../../../packages/staff-contracts/workflow.mjs";
 import {
@@ -640,6 +642,17 @@ export function AssignForm({
   );
 }
 
+const taskEventLabels: Record<string, string> = {
+  "task.assigned": "Task assigned",
+  "task.in_progress": "Task started",
+  "task.completed": "Task completed",
+  "task.update": "Update posted",
+  "task.delay": "Delay reported",
+  "task.resume": "Work resumed",
+  "task.approve": "Deadline approved",
+  "task.reject": "Deadline rejected",
+};
+
 export function TaskDetail({
   t,
   task,
@@ -655,6 +668,23 @@ export function TaskDetail({
   onQueueOffline?: () => void;
   format: (s: string) => string;
 }) {
+  const [events, setEvents] = useState<TaskEvent[]>([]);
+  const [historyState, setHistoryState] = useState<"loading" | "ready" | "error">("loading");
+  const [mode, setMode] = useState<"update" | "delay" | "reject" | null>(null);
+  const [draft, setDraft] = useState({ progress: "", text: "", date: "" });
+  useEffect(() => {
+    let current = true;
+    void client.taskHistory(task.id).then(
+      (result) => {
+        if (!current) return;
+        setEvents(result);
+        setHistoryState("ready");
+      },
+      () => { if (current) setHistoryState("error"); },
+    );
+    return () => { current = false; };
+  }, [task.id, task.version]);
+
   const pendingStatusRef = useRef<string | null>(null);
   const { busy, error, submit } = useSubmission(done, (_err, key) => {
     if (!pendingStatusRef.current) return false;
@@ -672,6 +702,16 @@ export function TaskDetail({
   });
   const own = task.assigneeId === self.id;
   const active = !["completed", "cancelled"].includes(task.status);
+  const canDecide = active && (self.role === "ceo" || self.role === "manager") && task.proposedDeadlineAt;
+  const saveUpdate = (update: Omit<TaskUpdate, "version">) => {
+    pendingStatusRef.current = null;
+    const body = { ...update, version: task.version };
+    void submit(body, (key) => client.updateTask(task.id, body, key));
+  };
+  const startForm = (next: typeof mode) => {
+    setDraft({ progress: "", text: "", date: "" });
+    setMode(next);
+  };
   return (
     <div className="detail">
       <h3>{task.title}</h3>
@@ -697,7 +737,7 @@ export function TaskDetail({
         </div>
         <div>
           <dt>{t("Status")}</dt>
-          <dd>{t(labels[taskState(task)])}</dd>
+          <dd>{t(labels[task.status])}{taskState(task) === "overdue" && ` · ${t("Overdue")}`}</dd>
         </div>
       </dl>
       <p className="form-note">
@@ -705,6 +745,75 @@ export function TaskDetail({
           "This task has an explicit deadline, without a 24-hour grace period.",
         )}
       </p>
+      <div className="management-task-progress">
+        <strong>{t("Progress")}</strong>
+        {task.progress == null ? <span>{t("Progress pending")}</span> : (
+          <><progress max={100} value={task.progress} aria-label={t("Progress")} /><span>{task.progress}%</span></>
+        )}
+      </div>
+      {task.delayReason && <p className="preserve-lines"><strong>{t("Delayed")}</strong> · {task.delayReason}</p>}
+      {task.proposedDeadlineAt && <p>{t("Proposed deadline")} · {format(task.proposedDeadlineAt)}</p>}
+      {task.originalDeadlineAt && task.originalDeadlineAt !== task.deadlineAt && (
+        <p>{t("Original deadline")} · {format(task.originalDeadlineAt)}</p>
+      )}
+      {own && active && (
+        <div className="management-task-actions">
+          <button className="button secondary" disabled={busy} onClick={() => startForm("update")}>{t("Post update")}</button>
+          <button className="button secondary" disabled={busy} onClick={() => startForm("delay")}>{t("Mark delayed")}</button>
+          {task.delayReason && <button className="button secondary" disabled={busy} onClick={() => saveUpdate({ action: "resume" })}>{t("Resume work")}</button>}
+        </div>
+      )}
+      {canDecide && <div className="management-task-actions">
+        <button className="button" disabled={busy} onClick={() => saveUpdate({ action: "approve" })}>{t("Approve deadline")}</button>
+        <button className="button secondary" disabled={busy} onClick={() => startForm("reject")}>{t("Reject deadline")}</button>
+      </div>}
+      {mode && <form className="form-grid" onSubmit={(event) => {
+        event.preventDefault();
+        if (mode === "update") {
+          saveUpdate({
+            action: "update",
+            ...(draft.progress !== "" ? { progress: Number(draft.progress) } : {}),
+            ...(draft.text.trim() ? { comment: draft.text.trim() } : {}),
+          });
+        } else {
+          saveUpdate({
+            action: mode,
+            reason: draft.text.trim(),
+            ...(mode === "delay" && draft.date ? { proposedDeadlineAt: toUtc(draft.date) } : {}),
+          });
+        }
+      }}>
+        {mode === "update" && <Field label={t("Progress (0–99%)")}>
+          <input type="number" min={0} max={99} step={1} value={draft.progress} onChange={(event) => setDraft({ ...draft, progress: event.target.value })} />
+        </Field>}
+        <Field label={t(mode === "update" ? "Comment" : "Reason")}>
+          <textarea required={mode !== "update"} maxLength={2000} value={draft.text} onChange={(event) => setDraft({ ...draft, text: event.target.value })} />
+        </Field>
+        {mode === "delay" && <Field label={t("Proposed deadline")}>
+          <input type="datetime-local" value={draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} />
+        </Field>}
+        <div className="management-task-actions">
+          <button type="submit" className="button" disabled={busy}>{t("Save")}</button>
+          <button type="button" className="button secondary" disabled={busy} onClick={() => setMode(null)}>{t("Cancel")}</button>
+        </div>
+      </form>}
+      <section>
+        <h4>{t("Task activity")}</h4>
+        {historyState === "loading" && <p>{t("Loading")}</p>}
+        {historyState === "error" && <p role="status">{t("Task activity unavailable")}</p>}
+        {historyState === "ready" && events.length === 0 && <p>{t("No activity yet")}</p>}
+        <ul className="management-task-timeline">
+          {events.map((event) => (
+            <li key={event.id}>
+              <strong>{t(taskEventLabels[event.action] || event.action)}</strong> · {event.actor} · {format(event.at)}
+              {event.details.progress != null && <p>{t("Progress")} · {event.details.progress}%</p>}
+              {event.details.proposedDeadlineAt && <p>{t("Proposed deadline")} · {format(event.details.proposedDeadlineAt)}</p>}
+              {event.details.comment && <p className="preserve-lines">{event.details.comment}</p>}
+              {event.details.reason && <p className="preserve-lines">{event.details.reason}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
       <FormError message={error} />
       {own && active && (
         <div className="form-grid">

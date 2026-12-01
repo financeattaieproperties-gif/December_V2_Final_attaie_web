@@ -192,10 +192,36 @@ export interface ManagementTask {
   assigneeName?: string;
   assignedBy: string;
   assignedById?: number;
+  progress?: number | null;
+  delayReason?: string | null;
+  originalDeadlineAt?: string | null;
+  proposedDeadlineAt?: string | null;
   deadlineAt: string;
   status: "todo" | "in_progress" | "completed" | "cancelled";
   version: number;
   completedAt?: string | null;
+}
+
+export interface TaskEvent {
+  id: number;
+  action: string;
+  actor: string;
+  at: string;
+  details: {
+    comment?: string;
+    reason?: string;
+    progress?: number;
+    proposedDeadlineAt?: string;
+  };
+}
+
+export interface TaskUpdate {
+  action: "update" | "delay" | "resume" | "approve" | "reject";
+  version: number;
+  progress?: number;
+  comment?: string;
+  reason?: string;
+  proposedDeadlineAt?: string;
 }
 
 export interface ProjectSeller {
@@ -502,7 +528,15 @@ export interface LeaderboardAgentEntry {
   rank?: number;
 }
 
+export interface CeoBusinessOverview {
+  branches: Array<{ id: number | string; name: string }>;
+  revenue: Array<{ branch_id: number | string; currency: string; amount: string }>;
+  pipeline: Array<{ branch_id: number | string; status: string; total: number | string }>;
+  requests: Array<{ branch_id: number | string; approvals: number | string; delayed: number | string; overdue: number | string }>;
+}
+
 export interface DashboardData {
+  ceoBusiness?: CeoBusinessOverview;
   leads: Lead[];
   followups: Followup[];
   tasks: ManagementTask[];

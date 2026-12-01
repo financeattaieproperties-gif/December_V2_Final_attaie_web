@@ -36,3 +36,18 @@ _Avoid_: Standalone desktop client, native application
 **Production launch**:
 The transition of `attaieproperties.com` to the verified V2 release (preserving existing live business data, or starting with a fresh database when explicitly authorized to replace test-only data).
 _Avoid_: testing deployment
+
+**Management Task**:
+An internal work assignment with an assignee, due date, and completion state.
+
+**Task Update**:
+An assignee's dated report on a Management Task, which may include a comment or a change in progress.
+
+**Reported Delay**:
+An interruption reported by the assignee with a reason. It remains active until work resumes or the task closes.
+
+**Overdue Task**:
+An unfinished Management Task whose effective deadline has passed.
+
+**Deadline Change Request**:
+An assignee's proposed new deadline for a Management Task, subject to approval by the CEO or an authorized Manager.

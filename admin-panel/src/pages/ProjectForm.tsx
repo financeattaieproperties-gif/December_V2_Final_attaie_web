@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { api, type ProjectInput, type ProjectUnit, type ProjectUnitInput } from '../api';
 import ImageUpload from '../components/ImageUpload';
+import ProjectImportReviewPanel from '../components/ProjectImportReviewPanel';
 import { ApartmentGalleryReorder } from '../components/ApartmentGalleryReorder';
 import ExplorerEditor from '../components/visual/ExplorerEditor';
 import { V1 } from '../components/variant1';
@@ -237,6 +238,8 @@ export default function ProjectForm() {
           ← Back to list
         </button>
       </div>
+
+      <ProjectImportReviewPanel />
 
       <form onSubmit={submit}>
         <div style={S.card}>

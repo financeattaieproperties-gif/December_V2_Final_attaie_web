@@ -61,6 +61,14 @@ export function reviewProjectImport(input) {
     seenFloors.add(level);
     assets.add(asset(f.image,'Floor image')); assets.add(asset(f.key_image,'Floor key image'));
     const reported=num(f.reported_floor_area_m2,'Reported floor area'), sum=num(f.sum_unit_total_m2,'Apartment total area');
+    const occupying=units.filter(u=>u.levels.includes(level));
+    const computed=round(occupying.reduce((s,u)=>{
+      const layout=layouts.get(u.typeId);
+      const p=layout.plans.find(p=>p.floor===level) || (layout.plans.length===1 && layout.plans[0].floor===null ? layout.plans[0] : null);
+      if(!p) fail(`Missing level plan for ${u.id} on floor ${level}`);
+      return s+p.total;
+    },0));
+    if(!near(computed,sum)) fail(`Apartment totals do not reconcile with inventory on floor ${level}`);
     const diff=round(reported-sum);
     if(typeof f.floor_less_sum_unit_total_m2!=='number'||!near(diff,f.floor_less_sum_unit_total_m2)) fail(`Area audit mismatch on floor ${level}`);
     return {floor:level,reported,sum,difference:diff,sourcePage:sourcePage(f.source_page,'Floor source page')};

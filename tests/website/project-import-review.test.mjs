@@ -91,3 +91,5 @@ d=>d.floor_templates[0].floor_less_sum_unit_total_m2=9,
 d=>d.proposed_inventory[0].source_page=4,
 d=>d.unit_types[0].plans[0].net_m2=99];
 for (const [i,mutate] of mutations.entries()) test('reject invalid manifest '+(i+1),()=>{const d=structuredClone(fixture);mutate(d);assert.throws(()=>reviewProjectImport(d));});
+
+test('reject internally consistent audit with false unit sum',()=>{const d=structuredClone(fixture);d.floor_templates[0].sum_unit_total_m2=111;d.floor_templates[0].floor_less_sum_unit_total_m2=9;assert.throws(()=>reviewProjectImport(d));});
